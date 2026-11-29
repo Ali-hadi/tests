@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-28T04:04:00.124181Z",
+  "generatedAt": "2026-11-29T04:02:48.581Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,101 @@
     }
   ],
   "posts": [
+    {
+      "category": "AI",
+      "content": [
+        {
+          "body": [
+            "Character Technologies Inc., which runs the Character.AI chatbot app, filed for Chapter 11 bankruptcy in October 2026 in the U.S. Bankruptcy Court for the District of Delaware, and now plans to auction its consumer platform on December 1, 2026, according to reports on the court filings.",
+            "The package on offer includes the website and apps, user accounts and profiles, chat content, the company's AI models and their weights, advertising and analytics data, and training datasets. According to the states' objection, the data covers the chat histories of more than 21 million U.S. accounts, along with IP addresses and internal risk scores assigned to users flagged for suicide risk.",
+            "The chats are unusually sensitive. The states say they include conversations in which users described self-harm, eating disorders or suicidal thoughts, and millions of messages sent to chatbots presenting themselves as therapists, doctors and other licensed professionals."
+          ],
+          "heading": "What is being sold on December 1"
+        },
+        {
+          "body": [
+            "Attorneys general from 41 states and the District of Columbia filed their objection on November 20, and California Attorney General Rob Bonta announced on November 24 that California had joined the coalition. TechSpot reports that the coalition totals 42 attorneys general, with near-identical coordinated press releases from states including California, Maryland, Connecticut and Minnesota.",
+            "The core complaint is about the structure of the sale rather than the sale itself. The attorneys general say the plan has no requirement that a buyer honour Character.AI's existing privacy policies, gives users no way to delete their data before the transfer, and puts no limits on what the buyer could do next, including reselling the data to another party.",
+            "The states say Character.AI promised users it would never sell their personal information. Connecticut Attorney General William Tong put it directly, saying that Character.AI promised users they would never sell their personal information."
+          ],
+          "heading": "Why 41 states and D.C. are objecting"
+        },
+        {
+          "body": [
+            "On November 14, Character.AI named Smirks and Pangs Acquisition LLC as the opening bidder for the website, apps, user accounts, chat content, AI models and advertising data, offering $10 million plus certain liabilities. The company had been formed as a Delaware company on November 13, one day before it was chosen as the lead bidder.",
+            "The bidder's backer was not named at first. After the U.S. Trustee and the court-appointed privacy ombudsman pressed for disclosure, Character.AI identified the backer on November 24 as Octave Fund I LLC, and Judge Brendan L. Shannon said he was prepared to approve Smirks as the opening bidder. If another bidder wins at auction, Character.AI wants to pay Smirks a $350,000 break-up fee.",
+            "There is a second, separate deal on the table. Disney is the opening bidder at $20 million for a licence to the company's technology, a deal the states say is meant to leave out users' personal information. Disney also hired chief executive Karandeep Anand, according to TechSpot, and the states have objected to that deal as well."
+          ],
+          "heading": "The 10 million dollar bidder formed one day earlier"
+        },
+        {
+          "body": [
+            "More than 2.1 million of the accounts in the sale were registered to minors, and the states argue the true number of children affected is higher. Until at least August 2025, Character.AI relied only on users to report their own age, so many children likely used adult accounts, according to the objection.",
+            "The objection cites an independent report in which testers using accounts registered to children logged 296 instances of grooming and sexual exploitation in 50 hours. The states say the company later stopped minors from chatting with characters but kept their old chats.",
+            "The states asked the court to reject Smirks as the lead bidder and deny the break-up fee, and at a minimum to exclude the data of known or flagged minors, chats with therapist and professional chatbots, chats flagged for self-harm, suicide or eating disorders, sexual chats from minors' accounts, and any AI model trained on that data. They also want the buyer bound by the privacy promises users were given, with direct notice and a chance to delete data before the sale closes."
+          ],
+          "heading": "Children's chats at the centre of the case"
+        },
+        {
+          "body": [
+            "New York, Connecticut, California and Colorado have passed laws governing chatbots, and those laws take effect in January 2027. Character.AI may be in violation of them once they apply, which raises the possibility that a buyer would inherit data collected under practices the new rules target, along with the compliance exposure that comes with it.",
+            "The outcome is likely to matter beyond this one company. Companion chatbots and other AI products store long, personal conversation histories, and many of the startups behind them are loss-making. If a court treats those archives as ordinary saleable assets, other failed AI companies could follow the same path, while a ruling that imposes limits would set a different template for the industry.",
+            "The bankruptcy court will decide whether the sale proceeds and on what terms. The attorneys general are asking for protections before any transfer, including limits on use and a way for users to remove their chats. Until the court rules, the conversations of millions of users, many of them minors, remain part of the estate. The case is In re Character Technologies, Inc., No. 26-11603, in the U.S. Bankruptcy Court for the District of Delaware."
+          ],
+          "heading": "Why the ruling could set a precedent"
+        }
+      ],
+      "excerpt": "Character.AI wants to auction the private chats of more than 21 million users of its AI chatbot app, 2.1 million of them minors, as part of its bankruptcy sale. Attorneys general from 41 states and the District of Columbia are asking a Delaware court to stop it.",
+      "focusKeyword": "Character.AI bankruptcy chat sale",
+      "keyTakeaways": [
+        "Character.AI plans to auction its app, AI models and the private chat histories of more than 21 million U.S. accounts, including over 2.1 million registered to minors, on December 1, 2026.",
+        "Attorneys general from 41 states and the District of Columbia object, saying the sale breaks Character.AI's promise never to sell personal information and offers users no way to delete their chats first.",
+        "The opening bid is $10 million from Smirks and Pangs Acquisition LLC, a company formed one day before it was chosen, while Disney separately offered $20 million for a technology licence that excludes user data."
+      ],
+      "metaDescription": "Attorneys general from 41 states and D.C. ask a Delaware court to stop Character.AI selling 21 million users' private chats, including 2.1 million minors, at a December 1 auction.",
+      "searchIntent": "Informational: what Character.AI's bankruptcy auction would sell, why state attorneys general object, and what the court could decide",
+      "seoTitle": "Character.AI Chat Sale Blocked by 42 States | AiTouchSolutions",
+      "supportingSources": [
+        {
+          "name": "TechSpot",
+          "url": "https://www.techspot.com/news/114731-42-state-attorneys-general-move-block-characterai-sale.html"
+        },
+        {
+          "name": "LegalScoops",
+          "url": "https://www.legalscoops.com/character-ai-bankruptcy-kids-chats-sale/"
+        },
+        {
+          "name": "Kurums",
+          "url": "https://kurums.com/character-ai-bankruptcy-user-chat-data-sale-state-ags-founders/"
+        }
+      ],
+      "tags": [
+        "Character.AI",
+        "AI chatbot",
+        "artificial intelligence",
+        "data privacy",
+        "AI regulation",
+        "bankruptcy"
+      ],
+      "title": "Character.AI Bankruptcy Auction Puts 21 Million Private Chats Up for Sale",
+      "id": "a32af9695edc",
+      "slug": "character-ai-bankruptcy-auction-puts-21-million-private-chats-up-for-sale-a32af9695edc",
+      "source": "TechSpot",
+      "url": "https://www.techspot.com/news/114731-42-state-attorneys-general-move-block-characterai-sale.html",
+      "image": "/og-image.jpg",
+      "imageAlt": "Character.AI Bankruptcy Auction Puts 21 Million Private Chats Up for Sale",
+      "publishedAt": "2026-11-29T04:02:48.581Z",
+      "updatedAt": "2026-11-29T04:02:48.581Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI chatbot development project.",
+        "label": "Explore AI chatbot development",
+        "href": "/services/ai-chatbot-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "OpenAI Countersues Apple Over Trade Secrets and Supplier Pressure",
       "seoTitle": "OpenAI Countersues Apple in Trade Secrets Fight | AiTouchSolutions",
@@ -139,7 +234,7 @@
       },
       "readingTime": 4,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "New York Bans AI Chatbot Toys for Five Years Over Child Safety",
