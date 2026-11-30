@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-29T04:02:48.581Z",
+  "generatedAt": "2026-11-30T04:04:51.888Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,99 @@
     }
   ],
   "posts": [
+    {
+      "category": "AI",
+      "title": "Anthropic Engineer's Vague Post Sparks Panic Over AI Cracking Encryption",
+      "seoTitle": "AI Encryption Panic: What Really Happened | AiTouchSolutions",
+      "metaDescription": "An Anthropic engineer's vague post about a new cryptography review group set off viral claims that AI had broken RSA encryption. Here is what the evidence actually shows.",
+      "excerpt": "One link posted by Anthropic security engineer Steve Weis set off a weekend of viral claims that artificial intelligence had broken the encryption protecting banks and Bitcoin. No such break has been demonstrated, and the experts involved say the panic went far beyond the facts.",
+      "focusKeyword": "AI encryption panic",
+      "searchIntent": "Informational: what happened when an Anthropic engineer's post sparked claims that AI broke encryption, and what the evidence actually shows",
+      "tags": [
+        "Anthropic",
+        "artificial intelligence",
+        "cybersecurity",
+        "encryption",
+        "RSA",
+        "AI safety"
+      ],
+      "keyTakeaways": [
+        "Anthropic engineer Steve Weis shared a link to the new Cryptography Incident Review Group on X without context, and social media turned it into viral claims that AI had broken RSA encryption.",
+        "No one has publicly demonstrated that AI can break RSA encryption or blockchain digital signatures, and Bitcoin does not use RSA encryption at all.",
+        "The 21-member review group, led by cryptographers from Stanford, MIT and Johns Hopkins, exists to plan how a real breakthrough would be disclosed, not to announce one."
+      ],
+      "supportingSources": [
+        {
+          "name": "New York Post",
+          "url": "https://nypost.com/2026/11/29/tech/anthropic-engineer-sparks-ai-cybersecurity-panic-with-vague-cryptography-post/"
+        },
+        {
+          "name": "CoinDesk",
+          "url": "https://www.coindesk.com/tech/2026/11/29/top-cryptographers-form-review-group-as-rumors-swirl-over-ai-breakthroughs-in-encryption"
+        }
+      ],
+      "content": [
+        {
+          "heading": "One link, no context, and a weekend of panic",
+          "body": [
+            "On Sunday, November 29, 2026, Steve Weis, a security engineer at Anthropic, posted a link on X to the newly formed Cryptography Incident Review Group. He added no explanation, and the post landed in the middle of days of online speculation that artificial intelligence labs had found a way to break the encryption that protects the internet.",
+            "The reaction was fast and loud. Social media feeds filled with claims that banking encryption was dead and that Bitcoin was heading to zero, and retail traders reacted with alarm. Some users called the post irresponsible, with one writing that vagueposting about cryptography was a very irresponsible way to go about it.",
+            "Weis followed up hours later after the backlash. He said the review group is an independent academic body, not an Anthropic initiative, and that his post was not an announcement of a break. He wrote that he was just posting the link to the new group of cryptographers volunteering to review and help navigate cryptanalytic advances, adding that he should have included that context in the first place."
+          ]
+        },
+        {
+          "heading": "What the Cryptography Incident Review Group actually is",
+          "body": [
+            "The Cryptography Incident Review Group, or CIRG, is a group of 21 prominent cryptographers formed to review advances in code-breaking research and to advise researchers on how to disclose security weaknesses and notify the organisations affected. Its members include Stanford University's Dan Boneh, Johns Hopkins University's Matthew Green, and MIT researchers Yael Tauman Kalai and Vinod Vaikuntanathan.",
+            "The group's website says it advises on how to disclose a break, communicate with those affected, and plan for cryptographic resilience. Its first public statement is listed as forthcoming, with no details given about its contents or when it will be published, and the group has not identified any compromised encryption system or connected its formation to a particular discovery by an AI laboratory.",
+            "Vaikuntanathan, one of the group's members, cautioned against accepting unverified claims about AI breaking cryptographic systems, writing that some of the speculation on social media was blown up and some of it was flat out wrong. He urged researchers to use advanced AI models to test existing cryptographic systems before attackers find weaknesses, and to have backup systems ready, writing that we should have Plan B and Plan C ready before Plan A breaks."
+          ]
+        },
+        {
+          "heading": "Where the rumours came from",
+          "body": [
+            "The speculation did not start with Weis's post. According to Galaxy Digital research head Alex Thorn, the claims began circulating around November 15, evolving from an alleged attack on the digital-signature technology used by some cryptocurrencies into reports that AI laboratories had found efficient ways to factor large numbers, which could threaten RSA encryption.",
+            "The rumours gained momentum from a series of real AI-assisted mathematical results. On November 20, Anthropic mathematician Levent Alpöge announced that he and Claude had developed a proof of the Riemann hypothesis, a 167-year-old problem about the distribution of prime numbers. Proving that hypothesis, however, does not provide a method for breaking RSA encryption or Bitcoin's digital signatures.",
+            "Computer scientist Scott Aaronson of the University of Texas at Austin added fuel when he wrote that he had specific information that AI labs would soon release a major breakthrough in theoretical cryptanalysis, while also saying the advance would not lead to imminent danger for any currently deployed cryptosystems. He later acknowledged hearing rumours about more consequential discoveries but said he had no specific, actionable information to substantiate them.",
+            "In September 2026, Weis had used Anthropic's Claude to factor an 896-bit RSA test key, a smaller version of the keys banks use. That result fed speculation that AI had cracked modern encryption, even though the write-up said the work did not affect deployed RSA-2048 keys. Elon Musk also weighed in, replying that he had heard this from a few people to a post claiming a leading AI laboratory might have cracked 2,048-bit RSA encryption, without adding evidence."
+          ]
+        },
+        {
+          "heading": "What the evidence actually shows",
+          "body": [
+            "As of November 29, no one has publicly demonstrated that AI can break widely used RSA encryption or the digital signatures that protect major blockchains. That is the consistent position across the reporting: the rumours have produced no paper, no code, no factored challenge number and no statement from any AI laboratory claiming such a break.",
+            "Bitcoin, the asset at the centre of much of the panic, does not use RSA encryption at all. Its transactions are authorised with elliptic-curve digital signatures, and mining relies on the SHA-256 hashing algorithm, so a breakthrough in factoring large numbers would not by itself undermine the signatures that authorise its transactions.",
+            "Coinbase said in a blog post on November 28 that it had found no evidence that AI researchers could defeat the cryptography protecting digital assets, writing that it did not currently believe there is an AI breakthrough posing an immediate and practical threat to the cryptography modern systems rely on. The exchange added that, as of today, no one has publicly demonstrated a practical break of any major blockchain's signature scheme.",
+            "Other cryptography leaders pushed back in similar terms. Adam Back, chief executive of bitcoin infrastructure company Blockstream, wrote on X that the cryptography sky is not falling, arguing that the mathematical advances being discussed were unlikely to compromise SHA-256 or elliptic-curve cryptography."
+          ]
+        },
+        {
+          "heading": "Why businesses should still pay attention",
+          "body": [
+            "The panic itself is the useful lesson. A single unexplained link from a credible engineer was enough to move traders and dominate a weekend of discussion, which shows how quickly unverified claims about artificial intelligence can turn into market-moving narratives. For companies that build on AI, the episode is a reminder to check a claim against primary evidence before acting on it.",
+            "The review group's formation also points to a real, longer-term question. AI systems are already being used to test cryptographic designs: Coinbase noted research in which Claude helped discover weaknesses in an experimental post-quantum signature design before it was deployed. Organisations that depend on encryption should be planning now for crypto-agility, the ability to move to new algorithms when the evidence says it is time, rather than waiting for a crisis.",
+            "For now, the facts are narrower than the headlines. A group of experts has organised to handle a future disclosure responsibly, a handful of rumours have been amplified by real but unrelated mathematical progress, and no deployed encryption has been shown to be broken. The encryption protecting banks, businesses and blockchains still holds, and the people best placed to know say the sky is not falling."
+          ]
+        }
+      ],
+      "id": "74fe629fafaf",
+      "slug": "anthropic-engineer-s-vague-post-sparks-panic-over-ai-cracking-encryption-74fe629fafaf",
+      "source": "New York Post",
+      "url": "https://nypost.com/2026/11/29/tech/anthropic-engineer-sparks-ai-cybersecurity-panic-with-vague-cryptography-post/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Anthropic Engineer's Vague Post Sparks Panic Over AI Cracking Encryption",
+      "publishedAt": "2026-11-30T04:04:51.888Z",
+      "updatedAt": "2026-11-30T04:04:51.888Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a cybersecurity services project.",
+        "label": "Explore cybersecurity services",
+        "href": "/services/cybersecurity-services"
+      },
+      "readingTime": 6,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "category": "AI",
       "content": [
@@ -144,7 +237,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "OpenAI Countersues Apple Over Trade Secrets and Supplier Pressure",
