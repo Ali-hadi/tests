@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-11-30T04:04:51.888Z",
+  "generatedAt": "2026-12-01T04:02:25.233Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,105 @@
     }
   ],
   "posts": [
+    {
+      "category": "AI",
+      "title": "Anthropic Delays Its Next Frontier AI Model by Six Weeks for Safety",
+      "seoTitle": "Anthropic Delays Next AI Model Six Weeks | AiTouchSolutions",
+      "metaDescription": "Anthropic has pushed pretraining of its next frontier AI model from November to January, giving safety teams six weeks to harden model weights and alignment.",
+      "excerpt": "Anthropic CEO Dario Amodei says the company has delayed pretraining of its next frontier artificial intelligence model by at least six weeks, moving the start from November to January so safety teams can strengthen model security and alignment first.",
+      "focusKeyword": "Anthropic delays next AI model",
+      "searchIntent": "Informational: why Anthropic delayed its next frontier AI model, what the six-week pause covers, and what it means for teams building on AI",
+      "tags": [
+        "Anthropic",
+        "artificial intelligence",
+        "AI safety",
+        "frontier models",
+        "Claude",
+        "AI agents",
+        "large language model"
+      ],
+      "keyTakeaways": [
+        "Anthropic has delayed pretraining of its next frontier model by at least six weeks, moving the start from November to January 2027 so its teams can improve model weight security and alignment.",
+        "More than 100 technical staff are moving from frontier capability work to alignment, security, monitoring and safeguards, and the delay will be extended if the work is not ready by January.",
+        "Anthropic will run a 14-day experiment that keeps newly trained frontier models out of research on future models, while Amodei asks lawmakers to set a 60 to 90 day waiting period."
+      ],
+      "supportingSources": [
+        {
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/2026/11/30/anthropic-delays-its-next-ai-model-as-amodei-calls-for-laws-to-slow-the-frontier/"
+        },
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com/business/anthropic-adopt-waiting-period-before-using-frontier-ai-improve-future-ai-models-2026-11-30/"
+        },
+        {
+          "name": "MacRumors",
+          "url": "https://www.macrumors.com/2026/11/30/anthropic-ai-development-delay/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A six-week pause at the top of the frontier",
+          "body": [
+            "On Monday, November 30, 2026, Anthropic chief executive Dario Amodei published an essay, We Must Pace the Frontier, Part 2, in which he said the company has delayed pretraining of its next frontier model by at least six weeks. The work was due to start in November and will now begin in January at the earliest, giving Anthropic safety and security teams more time before the most compute-heavy stage of building a model begins.",
+            "Amodei described the delay as substantial, noting that leading artificial intelligence labs are rarely more than a few months apart in capability. He was clear about what did not cause it: the decision was proactive and was not prompted by any safety or security incident, or by a credible concern that one had occurred.",
+            "The essay is a follow-up to Amodei's September piece, We Must Pace the Frontier, in which he first argued that the industry should slow the rate at which AI systems improve themselves. This time he paired the argument with a concrete change to Anthropic's own training calendar."
+          ]
+        },
+        {
+          "heading": "What Anthropic will do with the extra time",
+          "body": [
+            "Anthropic is using the delay to raise the bar on two fronts: the security guarding its model weights, which are the numerical parameters that encode a trained model's capabilities, and the quality of its alignment, meaning how reliably a model does what its developers intend.",
+            "More than 100 technical employees who worked on reinforcement learning, pretraining and inference are being reassigned to alignment, security, monitoring and safeguards projects for the indefinite future, according to reports on the essay. The company is also setting up highly restricted computing clusters for training and running sensitive models, cleaning reinforcement learning environments and pretraining data, and replacing third-party software dependencies with internally built tools.",
+            "Reports on the announcement also say Anthropic is using the time to fix more than 18,000 vulnerabilities. Smaller-scale internal research continues during the delay, which Amodei said would recover some, but far from all, of the lost time.",
+            "The January date is conditional. Amodei said Anthropic will extend the delay if it is not satisfied with its safety and security progress by then, and he acknowledged that the slowdown brings costly delays to the company's own plans."
+          ]
+        },
+        {
+          "heading": "The 14-day experiment against self-improving AI",
+          "body": [
+            "Alongside the delay, Anthropic is starting an experiment aimed at recursive self-improvement, the process by which an AI model helps build a more capable successor. For the first 14 days after training each model that advances the frontier, Anthropic will not use that model for research aimed at improving future models.",
+            "The idea is to create a short pause in which researchers can study a powerful new model before it is put to work building its replacement. Amodei wants governments to go further and impose a waiting period of 60 to 90 days, during which a frontier model with significantly greater capabilities cannot be used to enhance future frontier models, with regulators able to extend the period.",
+            "Anthropic has also paused the general release of new frontier models and pushed back the full internal deployment of a frontier model while it improves the safeguards that detect misuse. According to reports on the essay, the company also restricted internal access to one frontier model during testing."
+          ]
+        },
+        {
+          "heading": "Five rules Amodei wants written into law",
+          "body": [
+            "Most of the essay is a pitch to lawmakers. Amodei set out five principles for frontier AI legislation, building on the proposals in his earlier essay and arguing that voluntary commitments from AI labs are no longer enough on their own.",
+            "The proposals include blocking the training or deployment of models that reach certain capability thresholds without corresponding improvements in safety and security, mandatory risk assessments before frontier training and internal deployment, and rigorous mandatory testing by government agencies or third-party organisations.",
+            "Amodei also proposes embedded evaluators with employee-like access inside AI labs, and oversight by a qualified government body. TechCrunch reports that he names the Center for Advancing Innovation and Standards for Super Intelligence, known as CAISSI, as the kind of agency that could oversee the blocking of unsafe models.",
+            "The proposals would give regulators legal authority to stop training runs and deployments that fail safety requirements, rather than leaving the decision to the companies building the models."
+          ]
+        },
+        {
+          "heading": "What this means for teams building with AI",
+          "body": [
+            "For businesses building products on frontier models, the immediate effect is a slower release cadence from one of the largest AI labs. Teams that plan roadmaps around each new model generation should expect longer gaps between major capability jumps and should build on stable, available models rather than waiting for the next release.",
+            "The delay also signals where the industry's attention is heading. Security of model weights, alignment quality and misuse safeguards are becoming product features in their own right, and buyers of AI-powered software should ask vendors how they test models, restrict internal access and handle vulnerabilities before deployment.",
+            "Anthropic's move is unlikely to slow its rivals, and Amodei acknowledged that a six-week delay is substantial precisely because the leading labs sit so close together. But the company's willingness to pay that cost in public, and to ask lawmakers to make the same rules binding on everyone, makes this more than a scheduling change: it is the clearest test yet of whether the AI industry will accept a speed limit on itself.",
+            "For software teams, the practical lesson is to treat AI capability as a moving target with safety gates built in. Plan for change, keep humans in the loop on high-stakes decisions, and choose partners who can explain how their systems are tested and secured."
+          ]
+        }
+      ],
+      "id": "a9e6a9f0e611",
+      "slug": "anthropic-delays-its-next-frontier-ai-model-by-six-weeks-for-safety-a9e6a9f0e611",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/11/30/anthropic-delays-its-next-ai-model-as-amodei-calls-for-laws-to-slow-the-frontier/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Anthropic Delays Its Next Frontier AI Model by Six Weeks for Safety",
+      "publishedAt": "2026-12-01T04:02:25.233Z",
+      "updatedAt": "2026-12-01T04:02:25.233Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "category": "AI",
       "title": "Anthropic Engineer's Vague Post Sparks Panic Over AI Cracking Encryption",
@@ -142,7 +241,7 @@
       },
       "readingTime": 6,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "category": "AI",
