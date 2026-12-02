@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-01T04:02:25.233Z",
+  "generatedAt": "2026-12-02T04:02:39.042Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,99 @@
     }
   ],
   "posts": [
+    {
+      "category": "AI",
+      "content": [
+        {
+          "body": [
+            "Amazon Web Services introduced Amazon Ergo on December 1, 2026, at its AWS re:Invent conference in Las Vegas, presenting it as a large open-weight artificial intelligence model designed to carry out complex, long-running tasks on its own. The announcement pairs the model with new custom hardware aimed at making that kind of autonomous work faster and cheaper.",
+            "Ergo uses a mixture-of-experts architecture, which splits the model into smaller networks that are activated selectively as needed. The model contains 1.1 trillion parameters in total but uses only 55 billion of them for each token it processes, which keeps the computational cost down while drawing on the capacity of a much larger network.",
+            "Amazon already offers more than 100 open-weight models through its Bedrock platform, but SiliconANGLE reports that Ergo is the first Amazon has built from scratch. That detail matters because it signals that Amazon is now competing directly as a model builder, not only as a distributor of other companies' models."
+          ],
+          "heading": "What Amazon announced at re:Invent"
+        },
+        {
+          "body": [
+            "Ergo runs at more than 400 output tokens per second on Amazon Bedrock using AWS Trainium3 processors, according to the company. AWS also introduced Trainium3SR, a system that pairs Trainium3 with a second processor built specifically to accelerate output generation, and the combination pushes Ergo to 2,200 output tokens per second, about 5.5 times the standard speed.",
+            "That speed is not a side detail for the workloads Ergo targets. Autonomous agents can generate large volumes of text and code across many steps before a task is finished, so faster generation shortens execution times and improves the economics of computationally heavy work. AWS calls the fast configuration Ergo Turbo, and describes it as the same model running in a new mode on the new hardware.",
+            "For software teams, the practical question is how that throughput translates into shorter agent runs and lower bills. A coding agent that iterates through planning, implementation and verification in minutes rather than hours changes which tasks are worth handing to an agent at all, and it changes how teams budget for agent-driven development."
+          ],
+          "heading": "Speed is the headline: Trainium3SR and Ergo Turbo"
+        },
+        {
+          "body": [
+            "On AWS infrastructure, Ergo costs $1 per million input tokens and $3 per million output tokens. Peter DeSantis, senior vice president of AWS Utility Computing Products, said in the re:Invent keynote that this is a fraction of the cost of models with similar capabilities, adding that the price is not a promotion and will stand until AWS finds a way to reduce customer AI costs further.",
+            "Ergo is released under the Amazon Ergo Open Weight License, which permits organisations to run, fine-tune, modify and redistribute the model free of licensing charges, subject to an acceptable use policy. Organisations can also build it into commercial products, deploy it on their own hardware and customise it with proprietary data.",
+            "That combination of low usage pricing and downloadable weights is aimed squarely at enterprises that want control over where their models run. Teams that need to keep data inside their own infrastructure, adapt a model to their own domain, or avoid being tied to a single vendor's API now have a credible option from one of the largest cloud providers."
+          ],
+          "heading": "Pricing that undercuts the frontier"
+        },
+        {
+          "body": [
+            "AWS describes Ergo as a model built for agentic coding and multi-step professional work, designed to operate with a high degree of autonomy. Rather than needing a user to guide it through successive prompts, the model is designed to explore a problem, execute multiple steps, verify its own work and decide when a task is complete.",
+            "SiliconANGLE reports the example use cases AWS put forward: a software developer could submit a design document and have the model implement a working feature, while other applications include checking legal documents against corporate policies, identifying errors in data sets and creating interactive demonstrations for research and education.",
+            "DeSantis was candid about where Ergo stands against the best closed models, saying in the keynote that it is not quite as good as the latest generation of closed-weight models but close, and ahead of the best models from just a few months ago. AWS also said Ergo delivers performance competitive with leading open-weight models across coding benchmarks, although it did not publish the detailed results."
+          ],
+          "heading": "What Ergo is built to do"
+        },
+        {
+          "body": [
+            "The launch underlines a wider shift in the industry toward open-weight models for enterprise work. Technology leaders are taking greater interest in open weights as a way to reduce costs, strengthen data privacy and keep operational flexibility, and the performance gap between open and proprietary models has narrowed rapidly.",
+            "For teams building AI agents and automation, Ergo is worth a structured evaluation rather than an immediate switch. The reported strengths are clear: low token pricing, very high output speed on AWS hardware, and the freedom to fine-tune and self-host. The open questions are equally clear: the detailed benchmark results were not published, and real-world performance on a team's own codebase is the only test that matters.",
+            "A sensible next step is a small pilot: give Ergo a bounded coding task, such as implementing a feature from a design document or reviewing a data set for errors, and measure the result against the team's current model on quality, speed and cost. If it holds up, the pricing and the open license make it a strong candidate for production agent workloads, especially where data control matters."
+          ],
+          "heading": "What Ergo means for software teams"
+        }
+      ],
+      "excerpt": "Amazon has launched Ergo, a 1.1-trillion-parameter open-weight artificial intelligence model built for agentic coding and long-running autonomous work, unveiled at AWS re:Invent 2026 in Las Vegas.",
+      "focusKeyword": "Amazon Ergo open-weight AI model",
+      "keyTakeaways": [
+        "Amazon launched Ergo on December 1, 2026 at AWS re:Invent, a 1.1-trillion-parameter open-weight model that activates only 55 billion parameters per token.",
+        "Ergo runs at more than 400 output tokens per second on Amazon Bedrock, and paired with the new Trainium3SR hardware it reaches 2,200 tokens per second, according to AWS.",
+        "The model costs $1 per million input tokens and $3 per million output tokens on Bedrock, and its open-weight license allows commercial use, fine-tuning and self-hosting."
+      ],
+      "metaDescription": "Amazon's Ergo is a 1.1-trillion-parameter open-weight AI model for agentic coding, priced at $1 per million input tokens on AWS Bedrock.",
+      "searchIntent": "Informational: what Amazon Ergo is, how it performs and is priced, and what it means for software teams building AI agents",
+      "seoTitle": "Amazon Ergo: Open-Weight AI for Agentic Coding",
+      "supportingSources": [
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/01/aws-adds-open-weight-ai-model-ergo-for-agentic-coding-and-complex-workloads/"
+        },
+        {
+          "name": "YourStory",
+          "url": "https://yourstory.com/2026/12/amazon-unveils-ergo-custom-hardware-to-fuel-agentic-cloud-era"
+        }
+      ],
+      "tags": [
+        "Amazon Ergo",
+        "artificial intelligence",
+        "AI agents",
+        "agentic coding",
+        "software development",
+        "open-weight models",
+        "AWS",
+        "large language model"
+      ],
+      "title": "Amazon Ergo Brings Open-Weight AI to Agentic Coding",
+      "id": "0812ef7f95b8",
+      "slug": "amazon-ergo-brings-open-weight-ai-to-agentic-coding-0812ef7f95b8",
+      "source": "SiliconANGLE",
+      "url": "https://siliconangle.com/2026/12/01/aws-adds-open-weight-ai-model-ergo-for-agentic-coding-and-complex-workloads/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Amazon Ergo Brings Open-Weight AI to Agentic Coding",
+      "publishedAt": "2026-12-02T04:02:39.042Z",
+      "updatedAt": "2026-12-02T04:02:39.042Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "category": "AI",
       "title": "Anthropic Delays Its Next Frontier AI Model by Six Weeks for Safety",
@@ -148,7 +241,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "category": "AI",
