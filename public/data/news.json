@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-03T04:02:00.628Z",
+  "generatedAt": "2026-12-04T04:04:30.788Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,104 @@
     }
   ],
   "posts": [
+    {
+      "category": "AI",
+      "title": "Eight Tech Giants Urge Urgent Move to Post-Quantum Encryption After NSA AI Warning",
+      "seoTitle": "Tech Giants Back Post-Quantum Encryption Push | AiTouchSolutions",
+      "metaDescription": "Eight major tech companies backed the U.S. call to adopt post-quantum cryptography after the NSA warned that recent AI advances affect some encryption in use today.",
+      "excerpt": "On December 2, 2026, the NSA warned that recent advances in artificial intelligence affect the security of some encryption in use today. Within a day, eight tech giants backed an urgent move to post-quantum cryptography, and Cloudflare pulled its deadline forward to 2027.",
+      "focusKeyword": "post-quantum cryptography",
+      "searchIntent": "Informational: what the joint post-quantum cryptography statement means for businesses",
+      "tags": [
+        "post-quantum cryptography",
+        "cybersecurity",
+        "artificial intelligence",
+        "encryption",
+        "cloud security"
+      ],
+      "keyTakeaways": [
+        "Eight major tech companies publicly backed the U.S. government's call to move to NIST post-quantum cryptography standards as soon as possible.",
+        "The NSA said recent AI advances affect some encryption in use today, while assessing that they do not present an immediate and widespread threat.",
+        "Cloudflare moved its own post-quantum deadline forward by two years, to the end of 2027, after originally planning the shift for 2029."
+      ],
+      "supportingSources": [
+        {
+          "name": "Anthropic",
+          "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography"
+        },
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/03/tech-giants-ai-labs-back-push-to-accelerate-post-quantum-cryptography-adoption/"
+        },
+        {
+          "name": "Digital Trends",
+          "url": "https://www.digitaltrends.com/computing/your-passwords-and-private-chats-are-why-the-us-wants-post-quantum-encryption-sooner/"
+        },
+        {
+          "name": "Breitbart",
+          "url": "https://www.breitbart.com/tech/2026/12/03/tech-giants-urge-rapid-shift-to-quantum-resistant-encryption-after-nsa-warning-on-ai/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "What the eight tech giants actually agreed to",
+          "body": [
+            "On December 2, 2026, eight of the world's largest technology companies put their names to a single short statement: they strongly support the U.S. government's guidance urging organizations to move to the National Institute of Standards and Technology's post-quantum cryptography standards, and to accelerate the migration as soon as possible. The companies, Amazon, Anthropic, Apple, Cloudflare, Google, Microsoft, OpenAI and Oracle, said they are working to support organizations and governments in implementing the change across the internet.",
+            "The statement was published on Anthropic's website, where the list of signatories also includes Meta, making nine names in total on the published version. The wording itself is brief and gives no deadlines, no named algorithms and no compliance mechanism. Its weight comes from who signed it: rivals that rarely agree in public lined up behind the same government guidance on the same day.",
+            "Post-quantum cryptography, usually shortened to PQC, is a set of encryption algorithms designed to resist attacks from future large-scale quantum computers. The U.S. National Institute of Standards and Technology finalized the first three PQC standards in August 2024, published as FIPS 203, 204 and 205, covering key exchange and digital signatures."
+          ]
+        },
+        {
+          "heading": "Why the NSA sounded the alarm this week",
+          "body": [
+            "The industry statement followed a joint statement on December 2 from three U.S. federal agencies, the National Security Agency, the Cybersecurity and Infrastructure Security Agency and the Office of the National Cyber Director, urging the public and private sectors to expedite upgrades to digital infrastructure and cybersecurity capabilities, with particular emphasis on cryptography.",
+            "According to the agencies, American AI companies, which the government calls Super Intelligence companies, recently disclosed discoveries that affect the security of some cryptographic systems currently in use. Their assessment was measured: in consultation with the technology companies, they said the recent advances do not present an immediate and widespread threat to that cryptography. The NSA's own release nevertheless described the combined AI and quantum computing threat as significant, according to Digital Trends.",
+            "The distinction matters. Nothing in the official statements says current encryption is broken today. What changed is the timeline: the agencies want the migration work to move faster, and the companies agreed in public within hours."
+          ]
+        },
+        {
+          "heading": "The Anthropic research that set it off",
+          "body": [
+            "The immediate trigger was research from Anthropic. The company recently released a set of papers generated with the help of a large language model about lattices, the mathematical structures that underpin two of the most important post-quantum algorithms, ML-KEM and ML-DSA. One of the papers introduces a relatively fast method for solving certain lattice-related math problems.",
+            "The finding is narrower than the headlines suggest. Anthropic's method cannot break real-world ML-KEM and ML-DSA implementations; it only works with encryption keys that are larger than the ones enterprises actually use to protect their data. Even so, the discovery drew wide attention because it showed that AI systems are now producing new mathematics with implications for the foundations of encryption.",
+            "That is the context for the unusual public alignment. The same companies whose models produced the new results are now publicly urging the world to move to the standards those results put under the microscope."
+          ]
+        },
+        {
+          "heading": "Cloudflare moves first, and markets react",
+          "body": [
+            "Cloudflare, one of the signatories, moved first with a concrete commitment. The company had originally planned to shift its content delivery network away from traditional encryption by 2029; on December 3 it moved that deadline forward to the end of 2027.",
+            "Cloudflare chief executive Matthew Prince added a personal note on X that drew wide attention. He wrote that people should not ignore or underestimate the situation, that the company had been briefed on something big that it cannot yet detail, and that it is urgent to move encrypted systems to post-quantum standards, which he suggested might be better described as post-AI standards. Elon Musk added his own warning on the same platform, saying it is very important to upgrade cryptography because older protocols are no longer secure.",
+            "Markets reacted the same day. SiliconANGLE reported that Bitcoin fell about 11 percent, while Ether and Solana dropped more than 4 percent, as the Anthropic findings drew the attention of crypto investors. Shares of cybersecurity and quantum computing companies moved the other way, rising between six and ten percent in premarket trading on Thursday, with CrowdStrike, Palo Alto Networks, IBM and IonQ among those climbing, according to Breitbart."
+          ]
+        },
+        {
+          "heading": "What businesses should do now",
+          "body": [
+            "For businesses, the practical message is to start the migration work now rather than wait for a deadline. Muhammad Yahya Patel, a virtual chief information security officer for the EMEA region at cybersecurity company Huntress, put it plainly: the agencies are not saying current encryption is broken and everything can be decrypted today, but the migration work needs to start now, particularly for older systems that are hard to update, because the work is substantial and the window is finite.",
+            "Nicole Carignan, senior vice president of security and AI strategy at Darktrace, said one positive outcome of the heightened attention is that post-quantum readiness is back at the forefront of conversations among executives and boards, after years of competing with more immediate security threats for resources.",
+            "The sensible first steps follow directly from that advice: inventory where encryption is used across systems and data, identify the long-lived data and hard-to-update systems that would be hardest to migrate later, and ask vendors and cloud providers about their post-quantum roadmaps. The eight companies have now said publicly that they will help organizations make the change; the open question is how quickly each organization takes them up on it."
+          ]
+        }
+      ],
+      "id": "2c2962b82cb6",
+      "slug": "eight-tech-giants-urge-urgent-move-to-post-quantum-encryption-after-nsa-ai-2c2962b82cb6",
+      "source": "Anthropic",
+      "url": "https://www.anthropic.com/news/joint-statement-post-quantum-cryptography",
+      "image": "/og-image.jpg",
+      "imageAlt": "Eight Tech Giants Urge Urgent Move to Post-Quantum Encryption After NSA AI Warning",
+      "publishedAt": "2026-12-04T04:04:30.788Z",
+      "updatedAt": "2026-12-04T04:04:30.788Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a business systems development project.",
+        "label": "Explore business systems development",
+        "href": "/services/crm-erp-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "category": "AI",
       "title": "Bernie Sanders Declares AI a National Emergency and Demands a Pause",
@@ -138,7 +236,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "category": "AI",
