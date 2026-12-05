@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-04T04:04:30.788Z",
+  "generatedAt": "2026-12-05T04:04:27.713Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,101 @@
     }
   ],
   "posts": [
+    {
+      "category": "AI",
+      "content": [
+        {
+          "body": [
+            "On December 3, 2026, the White House AI task force met with the six companies that signed its voluntary frontier artificial intelligence accord and gave the agreement its first firm dates. Director of National Intelligence Jay Clayton, who chairs the task force, led the meeting, and the dates were first reported by Semafor from details shared by an administration official.",
+            "By December 31, 2026, each company will aim to form an internal safety team and hire an external auditor to monitor model safety. The companies will also announce by that day how they plan to use internal controls to monitor the alignment of their models around critical areas, according to the White House account of the meeting.",
+            "A second deadline follows on January 31, 2027. By then, each company will aim to have an independent committee of its board meet to review its compliance with the accord, and minimum standards for the internal controls are due by the end of that month."
+          ],
+          "heading": "The first deadlines land on the voluntary accord"
+        },
+        {
+          "body": [
+            "The deadlines apply to all six signatories of the accord: SpaceX, Google, Meta, Nvidia, OpenAI and Anthropic. The group spans the companies building the most capable models, the chips that train them, and the platforms that distribute them, which is why the timetable drew attention across the industry.",
+            "The accord itself was announced in September 2026 without any firm dates, asking signatories for four layers of safety practice: internal controls, an internal team, an independent external auditor and independent board oversight. The December 3 meeting is the first time those commitments have carried calendar dates.",
+            "Coordination will now run through the Frontier Model Forum, an industry body, rather than through separate channels with each company, according to the administration official who briefed Semafor. That detail matters for how the deadlines will be tracked in practice."
+          ],
+          "heading": "Who the deadlines apply to"
+        },
+        {
+          "body": [
+            "The internal controls are meant to cover critical areas including cybersecurity, biosecurity and chemical threats, the subjects named in the accord. But Semafor reported that the full definition of those critical areas remains unclear, leaving open what exactly the auditors and board committees will be asked to measure.",
+            "The White House said the controls are intended to prevent models from accessing digital or technical systems in unexpected ways. That framing puts the emphasis on containment and oversight of model behaviour, rather than on the capabilities of the models themselves.",
+            "For now, there is no published test, threshold or benchmark attached to any of the monitored areas. The absence of defined standards is one reason the January 31 deadline for minimum standards matters: the controls cannot be audited in any consistent way until the companies say what they are measuring."
+          ],
+          "heading": "What the auditors and committees are meant to watch"
+        },
+        {
+          "body": [
+            "The most important caveat is that the accord remains voluntary. The White House described the measures as voluntary commitments, and its statement outlines no formal penalties for companies that miss the deadlines.",
+            "Task force vice chair Scott Kupor said on December 1 that the administration wants principles that could serve as a roadmap for Congress, a sign that the White House sees the accord as a template for future legislation rather than as enforcement in itself.",
+            "The meeting comes amid growing public concern about the risks of powerful AI models. President Donald Trump has referred to the technology as superintelligence, and the task force was set up to turn that concern into a workable set of expectations for the companies building the most capable systems."
+          ],
+          "heading": "A pledge, not a penalty"
+        },
+        {
+          "body": [
+            "Voluntary or not, the dates set an expectation the whole industry will be measured against. Frontier labs will now need safety teams, external auditors and board-level compliance reviews on a public timetable, and the documentation that work produces will shape what enterprise customers ask for when they buy or build on these models.",
+            "For companies developing software with artificial intelligence, the direction of travel is toward auditable AI. Keeping evaluation records, documenting model behaviour and maintaining internal controls are becoming part of delivery, not an afterthought, and the January standards will give teams a clearer picture of what good looks like.",
+            "The practical step is to watch what the six companies publish by December 31. Their auditor appointments and internal-control plans will show whether the deadlines produce real oversight or remain a statement of intent, and businesses planning AI projects should factor that answer into their own timelines."
+          ],
+          "heading": "What businesses should take from the deadlines"
+        }
+      ],
+      "excerpt": "At a December 3 meeting, the White House AI task force set the first deadlines under its voluntary artificial intelligence accord: six frontier labs must form internal safety teams and hire external auditors by December 31, 2026, with board reviews due by January 31, 2027.",
+      "focusKeyword": "White House AI safety deadlines",
+      "keyTakeaways": [
+        "Six frontier AI companies, SpaceX, Google, Meta, Nvidia, OpenAI and Anthropic, must form internal safety teams and hire external auditors by December 31, 2026, according to Semafor's report of the meeting.",
+        "By January 31, 2027, each company must have an independent board committee review its compliance with the accord and set minimum standards for internal controls.",
+        "The accord remains voluntary, with no clear penalties for missing the deadlines, and the definition of the critical areas the controls must monitor is still unsettled."
+      ],
+      "metaDescription": "The White House AI task force gave six frontier AI companies until December 31, 2026 to hire external safety auditors, with board compliance reviews due January 31, 2027.",
+      "searchIntent": "Informational: what the White House AI safety deadlines require of frontier labs",
+      "seoTitle": "White House AI Safety Deadlines for Six Labs | AiTouchSolutions",
+      "supportingSources": [
+        {
+          "name": "AI Affairs",
+          "url": "https://www.aiaffairs.com/government/white-house-ai-task-force-safety-teams-auditors-december-deadline/"
+        },
+        {
+          "name": "TipRanks",
+          "url": "https://www.tipranks.com/news/white-house-sets-dec-31-ai-audit-targets-for-nvidia-alphabet-meta-and-spacex"
+        },
+        {
+          "name": "Bloomberg Tax",
+          "url": "https://news.bloombergtax.com/financial-accounting/trump-ai-task-force-asks-labs-to-hire-auditors-by-2027-semafor"
+        }
+      ],
+      "tags": [
+        "artificial intelligence",
+        "AI safety",
+        "AI regulation",
+        "cybersecurity",
+        "frontier AI",
+        "AI governance"
+      ],
+      "title": "White House Sets December 31 Deadline for Six Frontier AI Labs to Hire Safety Auditors",
+      "id": "52b21bf6b43d",
+      "slug": "white-house-sets-december-31-deadline-for-six-frontier-ai-labs-to-hire-safety-auditors-52b21bf6b43d",
+      "source": "AI Affairs",
+      "url": "https://www.aiaffairs.com/government/white-house-ai-task-force-safety-teams-auditors-december-deadline/",
+      "image": "/og-image.jpg",
+      "imageAlt": "White House Sets December 31 Deadline for Six Frontier AI Labs to Hire Safety Auditors",
+      "publishedAt": "2026-12-05T04:04:27.713Z",
+      "updatedAt": "2026-12-05T04:04:27.713Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a cybersecurity services project.",
+        "label": "Explore cybersecurity services",
+        "href": "/services/cybersecurity-services"
+      },
+      "readingTime": 4,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "category": "AI",
       "title": "Eight Tech Giants Urge Urgent Move to Post-Quantum Encryption After NSA AI Warning",
@@ -147,7 +242,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "category": "AI",
