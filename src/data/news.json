@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-05T04:04:27.713Z",
+  "generatedAt": "2026-12-06T04:02:30.440Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,97 @@
     }
   ],
   "posts": [
+    {
+      "title": "OpenAI and Anthropic Confirm AI Models Found Weaknesses in Internet Encryption",
+      "seoTitle": "OpenAI and Anthropic Confirm AI Found Encryption Weaknesses",
+      "metaDescription": "OpenAI and Anthropic confirmed unreleased AI models found weaknesses in internet cryptography. What changed, why it is not an immediate threat, and what businesses should do next.",
+      "excerpt": "OpenAI and Anthropic confirmed on December 5 that researchers testing unreleased AI models independently found weaknesses in the cryptography protecting the internet. Both labs are accelerating their move to post-quantum cryptography, and businesses should pay attention.",
+      "focusKeyword": "AI models found encryption weaknesses",
+      "searchIntent": "Informational — understand the OpenAI and Anthropic encryption announcement and what it means for businesses",
+      "category": "AI",
+      "tags": [
+        "artificial intelligence",
+        "cybersecurity",
+        "post-quantum cryptography",
+        "AI safety",
+        "software development"
+      ],
+      "keyTakeaways": [
+        "Anthropic and OpenAI confirmed on December 5 that unreleased models at both companies independently found weaknesses in the cryptography protecting the internet.",
+        "Both labs say the flaws are not an immediate threat to the public and do not affect NIST post-quantum standards, but they are accelerating their own migration to the first half of 2027.",
+        "Businesses should treat the announcement as a deadline signal: inventory where encryption is used, ask vendors about post-quantum plans, and build crypto-agility into new systems."
+      ],
+      "supportingSources": [
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet/"
+        },
+        {
+          "name": "Engadget",
+          "url": "https://www.engadget.com/2337128/openai-and-anthropic-confirm-their-models-found-weaknesses-in-the-internets-encryption/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "What the two AI labs actually announced",
+          "body": [
+            "On Saturday, December 5, 2026, Anthropic and OpenAI published a joint statement confirming that researchers at both companies had separately found weaknesses in some of the cryptography that protects the internet. The discoveries were made in recent months while testing AI models that have not been released to the public.",
+            "The two labs said they reported their findings to the United States government as soon as they were made. According to the statement, these findings were the ones behind a warning issued on December 2 by the National Security Agency, which urged operators of national security systems to accelerate their migration to post-quantum cryptography.",
+            "The joint announcement is unusual because the two companies are direct competitors. That they disclosed the findings together, and in coordination with the government, underlines how seriously both labs and federal agencies are treating the issue."
+          ]
+        },
+        {
+          "heading": "Why the labs say there is no immediate threat",
+          "body": [
+            "Both companies stressed that the weaknesses are in the underlying mathematics of the affected cryptographic systems and have always existed. They are not newly introduced flaws, and the labs said the findings do not affect the post-quantum cryptography standards developed by the National Institute of Standards and Technology, known as NIST.",
+            "The statement also made clear that the discoveries are not an immediate threat to the public. Neither company named the affected cryptographic algorithms, and both said they are withholding technical details about what their models found, including the methods used and the exact dates of the discoveries.",
+            "The companies also confirmed that the findings are unrelated to Anthropic's research papers on lattice cryptography published earlier in the week. Those papers had already prompted days of speculation online, including unfounded claims that an AI model had cracked widely used encryption."
+          ]
+        },
+        {
+          "heading": "The post-quantum timetable just moved to 2027",
+          "body": [
+            "The most concrete consequence of the announcement is speed. Anthropic and OpenAI said they are significantly accelerating their own migrations to post-quantum cryptography, bringing forward timelines that originally spanned several years to the first half of 2027, with their most critical systems moving even sooner.",
+            "The two labs also echoed the government's call for a faster industry-wide transition, saying they strongly support moving to post-quantum standards because the new standards rely on different mathematical principles that do not share the same weaknesses.",
+            "Other major technology companies, including Amazon, Apple, Cloudflare, Google, Meta, Microsoft and Oracle, publicly backed the government's guidance earlier in the week. Separately, Google announced that its Chrome browser will stop trusting digital certificates issued by certificate authorities using ECDSA P-256 keys starting March 15, 2027."
+          ]
+        },
+        {
+          "heading": "What the labs are locking down",
+          "body": [
+            "Anthropic and OpenAI said they have restricted access to the findings, tightened security around their most capable models, and are adding safeguards to prevent their AI models from being used to develop attacks against widely used cryptography.",
+            "That combination of disclosure and restraint is the central tension in the story. The labs want the industry to move quickly, but they do not want the details of the weaknesses to spread before defences are in place. Coordinating the disclosure with the government, rather than publishing the research, is how they are managing that risk.",
+            "For now, the public record contains the fact of the discoveries and the new timetable, but not the technical substance. Independent cryptographers will have to wait for the coordinated disclosure process to run its course before they can assess exactly which systems are affected."
+          ]
+        },
+        {
+          "heading": "What this means for software teams and businesses",
+          "body": [
+            "For most businesses, the announcement is a planning signal rather than an emergency. The labs themselves say there is no immediate threat, and the post-quantum standards they point to are already published by NIST. The risk is to organisations that delay: migration of encryption across real systems takes years, which is why the 2027 timetable matters.",
+            "A practical first step is an inventory. Teams should map where encryption is used across their products, from customer logins and payment flows to stored data, backups and third-party integrations, and note which systems depend on algorithms that may need replacing.",
+            "The second step is to ask vendors direct questions about their post-quantum roadmaps, including cloud providers, payment processors and software suppliers. The third is to build crypto-agility into new systems, so encryption algorithms can be swapped without rebuilding the product when standards change.",
+            "AiTouchSolutions helps businesses modernise software with security built in from the start, including reviewing existing systems and planning upgrades before deadlines arrive. If your product handles sensitive data, now is the right time to check how ready it is for the post-quantum transition."
+          ]
+        }
+      ],
+      "id": "04d7e5045d22",
+      "slug": "openai-and-anthropic-confirm-ai-models-found-weaknesses-in-internet-encrypt-04d7e5045d22",
+      "source": "BleepingComputer",
+      "url": "https://www.bleepingcomputer.com/news/security/anthropic-openai-confirm-flaws-in-cryptography-securing-the-internet/",
+      "image": "/og-image.jpg",
+      "imageAlt": "OpenAI and Anthropic Confirm AI Models Found Weaknesses in Internet Encryption",
+      "publishedAt": "2026-12-06T04:02:30.440Z",
+      "updatedAt": "2026-12-06T04:02:30.440Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a business systems development project.",
+        "label": "Explore business systems development",
+        "href": "/services/crm-erp-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "category": "AI",
       "content": [
@@ -144,7 +235,7 @@
       },
       "readingTime": 4,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "category": "AI",
