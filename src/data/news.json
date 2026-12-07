@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-06T04:02:30.440Z",
+  "generatedAt": "2026-12-07T04:00:45.881Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,97 @@
     }
   ],
   "posts": [
+    {
+      "title": "FBI Warns Hackers Are Using AI to Automate Cyberattacks",
+      "seoTitle": "FBI Warns AI Cyberattacks Are Automating | AiTouchSolutions",
+      "metaDescription": "The FBI says hackers are using AI agents to automate attacks on government and business systems. What the warning covers and how teams should respond.",
+      "excerpt": "The FBI has warned that hackers are using artificial intelligence to automate cyberattacks against government agencies and private companies, urging defenders to automate their own response to keep pace.",
+      "focusKeyword": "AI-powered cyberattacks",
+      "searchIntent": "Informational — understand the FBI warning about AI-automated cyberattacks and what businesses should do next",
+      "category": "AI",
+      "tags": [
+        "artificial intelligence",
+        "cybersecurity",
+        "AI agents",
+        "FBI",
+        "software development"
+      ],
+      "keyTakeaways": [
+        "The FBI says AI-driven attack campaigns have been running since at least October 2026, targeting government, law enforcement, and critical infrastructure worldwide.",
+        "The ARTEX framework lets AI agents run most intrusion steps with minimal human input, from reconnaissance through data theft, according to the FBI.",
+        "Defenders should automate credential revocation and system isolation, replace persistent machine credentials with short-lived tokens, and watch identity logs closely."
+      ],
+      "supportingSources": [
+        {
+          "name": "FBI Internet Crime Complaint Center",
+          "url": "https://www.ic3.gov/PSA/2026/PSA261205"
+        },
+        {
+          "name": "BleepingComputer",
+          "url": "https://www.bleepingcomputer.com/news/security/fbi-urges-automated-defenses-against-ai-powered-cyberattacks/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "What the FBI announced",
+          "body": [
+            "The Federal Bureau of Investigation published a public service announcement on Saturday, December 5, 2026, warning that hackers are using artificial intelligence to automate cyberattacks against government agencies and private-sector organizations worldwide. The announcement, titled Cyber Actors Use Super Intelligence to Automate Attacks Against US Government and Private Sector, was issued through the FBI Internet Crime Complaint Center.",
+            "According to the FBI, threat actors have weaponized what the bureau calls Super Intelligence to conduct agentic attacks, using ARTEX and other AI frameworks to streamline multiple phases of a cyber intrusion, from reconnaissance through data exfiltration. The bureau says these campaigns have been running since at least October 2026 and have targeted organizations across multiple critical infrastructure sectors, including government and law enforcement.",
+            "The warning urges defenders to automate incident response to match the speed of these attacks. The FBI notes that AI-enabled attacks operate at a speed significantly faster than human-enabled activity, so containment actions must happen automatically rather than waiting for a person to respond."
+          ]
+        },
+        {
+          "heading": "ARTEX and the shift to largely automated attacks",
+          "body": [
+            "ARTEX is an open-source penetration testing framework that uses AI agents to automate cyberattacks with minimal human intervention. It was originally built for authorized security testing, but the FBI says threat actors adopted it to run intrusion steps automatically. The framework has been linked to several previously disclosed security incidents, including the ConnectWise Cloud Backup supply-chain attack and data breaches at South Korean financial institutions.",
+            "The FBI describes ARTEX as one example of a broader shift toward largely automated cyberattacks rather than a single tool to block and forget. The December announcement updates an earlier FBI advisory from November 13, 2026, titled Threat Overview of ARTEX Autonomous Penetration Testing Framework, and the bureau asks readers to study both documents together.",
+            "The same pattern is now visible across more than one framework. The FBI says the new announcement covers ARTEX alongside other AI-powered hacking frameworks, and it shared updated indicators of compromise and defensive recommendations for the whole class of attacks."
+          ]
+        },
+        {
+          "heading": "How defenders can spot AI-driven intrusions",
+          "body": [
+            "The FBI published a list of 102 IP addresses associated with AI-powered attack activity, along with network and behavioral indicators that defenders can use to investigate possible intrusions. The bureau cautions that cloud addresses can be reassigned, so teams should corroborate indicators against current network telemetry before blocking anything.",
+            "Indicators specific to ARTEX include references to the framework in HTTP User-Agent strings, such as artex-auth-pentest, suspicious file names, and multiple user accounts created within seconds of one another using similar naming conventions. Other signs include sudden spikes in network traffic, rapid API requests in quick succession, authentication probing, password spraying, and attempts to use recently discovered credentials.",
+            "The FBI also warns that these signals are not fully reliable on their own. Attackers may change their User-Agent strings after completing reconnaissance, and AI agents can impersonate legitimate security scanners or use the targeted organization domain name in user agents to appear as a company tool. Behavioral patterns, such as rapid modifications of failed requests and higher-speed decisions, matter as much as any single fingerprint."
+          ]
+        },
+        {
+          "heading": "What the FBI recommends organizations do now",
+          "body": [
+            "The central recommendation is automation on the defensive side. Core containment actions, like revoking compromised credentials and isolating affected systems, should be configured to execute automatically so an attack can be slowed quickly, with security staff reviewing the activity afterward. The FBI also recommends replacing persistent machine credentials with short-lived tokens that carry narrowly scoped permissions.",
+            "Identity monitoring is a second priority. Organizations should monitor identity logs for unexpected credentials, permission changes, and privileged role assignments, and review successful and failed service principal sign-ins separately. Attackers are bypassing traditional malware to hijack non-human identities, service accounts, and API tokens that blend into normal business operations, according to the announcement.",
+            "The FBI further recommends implementing API rate limits and monitoring for abnormal request volumes, reducing internet-facing services, restricting access to administrative interfaces, and continuously scanning code repositories, software packages, and delivery systems for exposed secrets. Teams should also prioritize fixing combinations of seemingly minor misconfigurations that together provide a path to sensitive data and critical systems.",
+            "There is also a warning for organizations deploying internal AI tools. When internal AI systems ingest unvetted outside data, such as emails, vendor invoices, or customer tickets, adversaries can embed hidden prompts that trick the tool into unauthorized actions. The FBI says any internal system that reads untrusted external information must require human validation before initiating payments, modifying records, or changing system settings."
+          ]
+        },
+        {
+          "heading": "What this means for software teams and businesses",
+          "body": [
+            "The warning matters beyond security teams because the targets include internet-exposed applications, self-service portals, cloud infrastructure, and partner and supplier systems. The FBI specifically encourages organizations operating those systems to implement the recommended actions to reduce the likelihood and impact of AI-enabled intrusions.",
+            "For software teams, the practical lesson is that attack speed has changed. Traditional penetration testing often occurs periodically and only measures resilience against human-paced attacks, the FBI notes, while automated attacks are becoming more frequent. Automated security testing in network environments can help uncover logical privilege-escalation routes before automated adversaries find and exploit them.",
+            "Businesses do not need to panic, but they should treat the announcement as a prompt to check the basics: short-lived credentials, automated containment, tight API controls, and human approval wherever an internal AI tool touches money, records, or settings. Organizations that detect suspected AI-powered attacks should preserve logs and report the activity to their local FBI field office or the Internet Crime Complaint Center."
+          ]
+        }
+      ],
+      "id": "301bca6d58da",
+      "slug": "fbi-warns-hackers-are-using-ai-to-automate-cyberattacks-301bca6d58da",
+      "source": "FBI Internet Crime Complaint Center",
+      "url": "https://www.ic3.gov/PSA/2026/PSA261205",
+      "image": "/og-image.jpg",
+      "imageAlt": "FBI Warns Hackers Are Using AI to Automate Cyberattacks",
+      "publishedAt": "2026-12-07T04:00:45.881Z",
+      "updatedAt": "2026-12-07T04:00:45.881Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "OpenAI and Anthropic Confirm AI Models Found Weaknesses in Internet Encryption",
       "seoTitle": "OpenAI and Anthropic Confirm AI Found Encryption Weaknesses",
@@ -140,7 +231,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "category": "AI",
