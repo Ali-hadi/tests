@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T04:00:45.881Z",
+  "generatedAt": "2026-12-08T04:00:52.891Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,97 @@
     }
   ],
   "posts": [
+    {
+      "title": "OpenAI, Nvidia, Microsoft and Notion Launch AI Agent Context Standard",
+      "seoTitle": "AI Agent Context Standard: OpenAI, Nvidia, Microsoft, Notion",
+      "metaDescription": "OpenAI, Nvidia, Microsoft and Notion launched the Interoperable Context group so AI agent skills, plugins and instructions can move between tools.",
+      "excerpt": "Four of the biggest names in AI have agreed on one thing: the context you build inside an AI agent should travel with you. The new Interoperable Context working group aims to make agent skills, plugins and instructions portable across products.",
+      "focusKeyword": "AI agent interoperability",
+      "searchIntent": "Informational — understand the new Interoperable Context standard and what it means for teams using AI agents",
+      "category": "AI",
+      "tags": [
+        "artificial intelligence",
+        "AI agents",
+        "software development",
+        "MCP",
+        "open standards"
+      ],
+      "keyTakeaways": [
+        "OpenAI, Nvidia, Microsoft and Notion launched the Interoperable Context working group on December 7, 2026, to make AI agent context portable across different products.",
+        "Knowledge bases, skills, plugins, instructions and documents are meant to travel between agents, while conversation histories, memories and personalization stay private to each platform.",
+        "The group builds on existing standards including MCP, AGENTS.md, Agent Skills and Agent Plugins, and it has invited other companies across the industry to join."
+      ],
+      "supportingSources": [
+        {
+          "name": "PYMNTS",
+          "url": "https://www.pymnts.com/news/artificial-intelligence/2026/tech-giants-team-up-to-make-ai-data-portable/"
+        },
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/07/nvidia-microsoft-openai-and-notion-form-ai-data-interoperability-consortium/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "Four AI giants agree your agent context should travel with you",
+          "body": [
+            "OpenAI, Nvidia, Microsoft and Notion announced on Monday, December 7, 2026, that they are working together on standards to let customers carry information between artificial intelligence agents instead of losing it when they switch tools. The four companies set out the plan in a joint letter published on the website interoperable-context.org, and they invited partners across the industry to join the working group behind it.",
+            "The companies call the idea interoperable context. In practical terms, it means the setup a person or team builds around an agent — the documents it draws on, the instructions that shape how it works, and the tools connected to it — should be usable in a different agent without being rebuilt from scratch. That matters because the most useful part of an AI agent is often not the model itself but the context layered on top of it.",
+            "The announcement lands as AI agents move from experiments into everyday work. Teams now use agents to scan code, draft documents, answer customers and automate routine tasks, and each of those uses accumulates context. When that context is locked to a single product, switching to a better tool means starting over, which quietly locks customers in."
+          ]
+        },
+        {
+          "heading": "What moves between agents, and what stays behind",
+          "body": [
+            "According to the joint letter, interoperable context covers knowledge bases, plug-ins, skills, instructions and documents that are shared across many agents. SiliconANGLE reports that it also covers AI-generated output and artifacts an agent produces, so work created in one tool can be picked up and used in another.",
+            "The letter is equally specific about what it does not promise. Conversation histories, memories, personalization and other internal states do not have to be made interoperable, and neither do providers' proprietary model and system information. In other words, the working setup travels, but the personal history of how a user and an agent worked together stays inside each platform for now.",
+            "That boundary is the most important detail in the announcement. The memory an agent builds about a user is often the most valuable part of the relationship, and it is exactly the part this initiative does not cover yet. Businesses planning around agent portability should treat the shared setup as portable and the accumulated memory as still tied to the platform where it was created."
+          ]
+        },
+        {
+          "heading": "Built on standards developers already use",
+          "body": [
+            "The working group is not starting from scratch. The companies said the foundations are already taking shape through growing adoption of standards such as MCP, the Model Context Protocol for connecting agents to tools and data; AGENTS.md, the convention for giving coding agents repository-level instructions; Agent Skills, the format for portable skill definitions; and Agent Plugins, the format for packaged agent capabilities.",
+            "The letter commits the four companies to a simple rule: where standards already exist, they will adopt and extend them, and where they do not exist, the companies will develop them together as AI evolves. SiliconANGLE reports that the group plans to address compatibility with common file formats for agent context, so files stay readable when they move from one agent to another instead of needing manual conversion.",
+            "Microsoft and OpenAI already have a record in this area. They earlier created Agent Plugins, a common file format for agent plugins, and OpenAI led the development of AGENTS.md. The new working group extends that pattern from individual formats to a shared direction for the whole agent ecosystem."
+          ]
+        },
+        {
+          "heading": "The notable absence: Anthropic",
+          "body": [
+            "Anthropic is notably absent from the consortium, even though the company developed MCP and Agent Skills, two of the standards the new group says it will build on. That absence is worth watching, because a standard for moving context between agents only works if the major agent builders adopt it.",
+            "The four founding companies have invited other companies to join, and the letter frames the effort as open to partners across the industry. Whether Anthropic, Google and the open-source agent community sign on will decide whether interoperable context becomes a genuine industry standard or remains a pact between four companies.",
+            "For now, what exists is a public letter, a working group and an open invitation. No new product ships with the announcement, and the group has not published a new technical specification. The significance is in who signed it: four of the largest names in AI agreeing publicly on a direction and asking competitors to join them."
+          ]
+        },
+        {
+          "heading": "What this means for software teams and businesses",
+          "body": [
+            "The immediate effect is a signal, not a feature. Teams that build products around AI agents should expect portability of agent context to become a buying criterion, much like data export became a standard expectation for software as a service. When evaluating agent platforms, it is now reasonable to ask how skills, instructions and knowledge bases can be exported and reused elsewhere.",
+            "For software teams, the practical lesson is to keep agent context in open, portable formats wherever possible. Instructions stored in AGENTS.md, skills written to the Agent Skills format, and plugins packaged as Agent Plugins are already the pieces the new group says it will build on, so adopting those formats now is a low-risk way to stay compatible with whatever the working group produces.",
+            "Businesses should also note the limits. Because conversation histories and memories are out of scope, switching agents will still mean losing the personal history an agent built up. Teams that depend on a single agent's memory should keep their own records of important decisions and preferences rather than assuming they will transfer.",
+            "The longer-term question is whether the working group turns a letter into specifications that other companies adopt. If it does, agent lock-in weakens and teams gain real freedom to choose the best agent for each job. If it stalls, the announcement still marks a shift: the biggest AI companies now agree in public that customers, not platforms, should own the context that powers their agents."
+          ]
+        }
+      ],
+      "id": "28817957e0c1",
+      "slug": "openai-nvidia-microsoft-and-notion-launch-ai-agent-context-standard-28817957e0c1",
+      "source": "PYMNTS",
+      "url": "https://www.pymnts.com/news/artificial-intelligence/2026/tech-giants-team-up-to-make-ai-data-portable/",
+      "image": "/og-image.jpg",
+      "imageAlt": "OpenAI, Nvidia, Microsoft and Notion Launch AI Agent Context Standard",
+      "publishedAt": "2026-12-08T04:00:52.891Z",
+      "updatedAt": "2026-12-08T04:00:52.891Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 6,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "FBI Warns Hackers Are Using AI to Automate Cyberattacks",
       "seoTitle": "FBI Warns AI Cyberattacks Are Automating | AiTouchSolutions",
@@ -140,7 +231,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "OpenAI and Anthropic Confirm AI Models Found Weaknesses in Internet Encryption",
