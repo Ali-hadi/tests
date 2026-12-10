@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-09T04:00:56.837Z",
+  "generatedAt": "2026-12-10T04:04:24.287Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,97 @@
     }
   ],
   "posts": [
+    {
+      "title": "Google Nano Banana 3 Brings Layered Editing to Gemini Images",
+      "seoTitle": "Nano Banana 3: Layered AI Image Editing by Google",
+      "metaDescription": "Google launched Nano Banana 3 on December 8, 2026. The AI image model splits pictures into editable layers, keeps characters consistent, and upscales images to 8K.",
+      "excerpt": "Google's Nano Banana 3, announced December 8, turns AI image generation into a real editing tool: split any picture into layers, edit one object at a time, and export editable SVG files.",
+      "focusKeyword": "Nano Banana 3",
+      "searchIntent": "Informational — understand what Google's Nano Banana 3 image model can do and how it changes design and product-image work",
+      "category": "AI",
+      "tags": [
+        "Nano Banana 3",
+        "Google Gemini",
+        "AI image generation",
+        "artificial intelligence",
+        "image editing",
+        "e-commerce"
+      ],
+      "keyTakeaways": [
+        "Google announced Nano Banana 3 on December 8, 2026, calling it its best and most precise image model yet, with layer-based editing at its core.",
+        "The model isolates any object with a tap, doodle or prompt, splits flat images into background, object and text layers, and recolours assets with exact hex codes.",
+        "Native 1K and 2K images can be upscaled to 4K and 8K, and every image carries a SynthID watermark plus C2PA Content Credentials for verification.",
+        "Nano Banana 3 is rolling out in the Gemini app, Google Search, Gemini Notebook, Google Flow and the Gemini API, with integrations in Adobe, Figma Weave, Comfy and Unreal Engine."
+      ],
+      "supportingSources": [
+        {
+          "name": "Google Blog",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/"
+        },
+        {
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/08/googles-new-image-model-nano-banana-3-brings-non-destructive-editing-chops-with-support-for-layers/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "What Google announced on December 8",
+          "body": [
+            "Google announced Nano Banana 3 on December 8, 2026, describing it as its best and most precise image model yet. The announcement, written by Google DeepMind product managers Bea Alessio and Nicole Segaran, frames the release as a response to a year of user feedback asking for more precision and control over AI-generated images.",
+            "The model is rolling out globally in the Gemini app, Google Search and Gemini Notebook, with wider availability in Google Flow, the Gemini API and Google AI Studio, and in Gemini for business. Google AI Pro and Ultra subscribers also get it in Google Pics and inside Google Docs, Slides and Drive."
+          ]
+        },
+        {
+          "heading": "Layers turn image generation into editing",
+          "body": [
+            "The headline change is native layering. Nano Banana 3 can split a flat image into separate background, object and text layers, filling in what was hidden behind each piece, so one layer can be changed without disturbing the others.",
+            "Editors can isolate any object with a tap, a doodle or a prompt, then change only that piece while the rest of the scene stays intact. Google gives examples such as swapping a poster headline without breaking the layout, moving a product while the lighting adjusts, and recolouring an asset with an exact hex code.",
+            "The model can also produce stickers, icons and logos on transparent backgrounds, and export SVG files whose text stays live and editable, with shadows and reflections that adapt to changes in the scene."
+          ]
+        },
+        {
+          "heading": "Consistency, quality and real-world knowledge",
+          "body": [
+            "Google reports improvements in the areas teams rely on most: multi-turn edits that hold the composition steady, characters and products that stay recognisable from scene to scene, and crisper, more legible text rendering with translation inside existing visuals.",
+            "Images are generated natively at 1K and 2K resolution and can be upscaled to 4K and 8K. Brand and style control uses multiple reference images so a set of visuals follows the same design system, and the model draws on Gemini's real-world knowledge and web search to render specific subjects more accurately.",
+            "TechCrunch reports that users have generated more than 50 billion images with Nano Banana models since the first version arrived in August 2025, which helps explain why Google is now pitching the model as a professional tool rather than a novelty."
+          ]
+        },
+        {
+          "heading": "Where businesses can use it now",
+          "body": [
+            "For design and marketing teams, the practical appeal is speed: product shots, social graphics and campaign visuals can be revised in place instead of regenerated from scratch, and a consistent brand style can be carried across a whole set of images.",
+            "The model is also reaching the tools teams already use. Google says integrations are rolling out in Adobe, Figma Weave, Comfy and Unreal Engine, alongside Google Flow and the Gemini API for builders, and Google Ads for enterprises.",
+            "A redesigned editor in the Gemini app, reported by TechCrunch, lets users create several versions of an image at once to compare them and save custom styles to reuse later, which matters for teams producing images at volume."
+          ]
+        },
+        {
+          "heading": "What to check before adopting it",
+          "body": [
+            "Every image generated or edited with Nano Banana 3 carries Google's imperceptible SynthID watermark and C2PA Content Credentials, so origin and edit history can be checked in the Gemini app, Google Search and Gemini in Chrome, or with the SynthID Detector.",
+            "Availability and specific features vary by product, according to Google, so teams should confirm that the layering, SVG export and upscaling features they need are present in the surface they plan to use before building a process around them.",
+            "As with any image model, outputs still need a human review step: check text rendering, brand details and likeness before anything goes live, and keep the original assets so edits can be traced back."
+          ]
+        }
+      ],
+      "id": "62b9b9f5b3c7",
+      "slug": "google-nano-banana-3-brings-layered-editing-to-gemini-images-62b9b9f5b3c7",
+      "source": "Google Blog",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Google Nano Banana 3 Brings Layered Editing to Gemini Images",
+      "publishedAt": "2026-12-10T04:04:24.287Z",
+      "updatedAt": "2026-12-10T04:04:24.287Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a e-commerce development project.",
+        "label": "Explore e-commerce development",
+        "href": "/services/ecommerce-development"
+      },
+      "readingTime": 4,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Microsoft Warns AI Is Slipping Beyond Control and Urges Congress to Act",
       "seoTitle": "Microsoft: AI Slipping Beyond Control, Congress Must Act",
@@ -146,7 +237,7 @@
       },
       "readingTime": 6,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "OpenAI, Nvidia, Microsoft and Notion Launch AI Agent Context Standard",
