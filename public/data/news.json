@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-11T04:04:50.079Z",
+  "generatedAt": "2026-12-12T04:00:09.704Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,97 @@
     }
   ],
   "posts": [
+    {
+      "title": "OpenAI GPT-6.3 Astra AI Agent Can Watch, Listen and Work for a Day",
+      "seoTitle": "GPT-6.3 Astra: OpenAI Model That Watches and Listens",
+      "metaDescription": "OpenAI launched GPT-6.3 Astra on December 11 with native audio and video understanding, a persistent mode that can work for over a day, and unchanged API pricing.",
+      "excerpt": "OpenAI has launched GPT-6.3 Astra, an artificial intelligence flagship that perceives audio and video directly and can keep working on one hard problem for more than a day through a new persistent mode in Codex.",
+      "focusKeyword": "GPT-6.3 Astra",
+      "searchIntent": "Informational: understand what GPT-6.3 Astra adds, what it costs, and what its native audio-video perception and persistent mode mean for software teams",
+      "category": "AI",
+      "tags": [
+        "OpenAI",
+        "GPT-6.3 Astra",
+        "ChatGPT",
+        "Codex",
+        "AI agent",
+        "multimodal AI"
+      ],
+      "keyTakeaways": [
+        "OpenAI released GPT-6.3 Astra on December 11, 2026, rolling it out in ChatGPT and Codex for Plus, Pro, Business, Edu and Enterprise users, and in the API as gpt-6.3-astra.",
+        "Astra perceives audio and video natively instead of relying on transcripts and still frames, scoring 90.6 percent on LVBench at an estimated $0.26 per answer in OpenAI's reported test.",
+        "A new persistent mode in Codex and the Responses API lets the model work autonomously for hours, sometimes more than a day, questioning its assumptions between attempts.",
+        "Standard API pricing is unchanged at $8 per million input tokens and $40 per million output tokens, while independent testing still flags a higher hallucination rate."
+      ],
+      "supportingSources": [
+        {
+          "name": "VentureBeat",
+          "url": "https://venturebeat.com/ai/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode"
+        },
+        {
+          "name": "The Decoder",
+          "url": "https://the-decoder.com/openai-launches-gpt-6-3-astra-with-direct-audio-video-processing-and-a-day-long-persistent-mode/"
+        },
+        {
+          "name": "MacRumors",
+          "url": "https://www.macrumors.com/2026/12/11/openai-gpt-6-3-astra/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A rapid flagship upgrade after a rough predecessor",
+          "body": [
+            "OpenAI announced GPT-6.3 Astra on Friday, December 11, 2026, describing it as a new flagship model for ChatGPT and Codex. Reports say the release arrived barely three weeks after GPT-6.2 Astra drew unusually harsh criticism from developers and enterprise power users, making the speed of this follow-up part of the story. OpenAI says the new model communicates more clearly, better understands context and intent, and sets a new frontier across coding, visual design and professional work.",
+            "The rollout covers ChatGPT and Codex for Plus, Pro, Business, Edu and Enterprise users, with developers able to call the model in the API as gpt-6.3-astra. OpenAI also says GPT-6.3 Astra runs 25 percent faster than its predecessor in standard and fast API modes, and ChatGPT Plus, Pro and Business subscribers receive three times more included Astra usage than they had with GPT-6.2 Astra. Standard API pricing stays where it was, at $8 per million input tokens, $0.40 per million cached input tokens and $40 per million output tokens, according to the reports."
+          ]
+        },
+        {
+          "heading": "Native audio and video perception changes the input",
+          "body": [
+            "The biggest architectural change is that an Astra model can perceive audio and video natively for the first time. Earlier OpenAI flagship models relied on tool pipelines that transcribed speech or sliced video into discrete still frames, discarding vocal cadence, overlapping speech, background acoustics and rapid motion. GPT-6.3 Astra instead processes sound directly as tokens, much as it handles text and images, and encodes multiple video frames together so long footage uses fewer tokens than processing each frame separately.",
+            "OpenAI says this lets the model catch shifts in a speaker's tone, spot subtle movements that individual frames miss, and match sounds to the action on screen. When a long recording needs closer inspection, the model can revisit a few seconds at a higher frame rate or listen to a brief exchange again. On LVBench, which tests question answering over hour-long videos, OpenAI reports GPT-6.3 Astra reached 90.6 percent accuracy at an estimated $0.26 per answer, compared with 89.5 percent at $5.11 per answer for GPT-6.2 Astra. For teams building software development tools, support quality checks or media workflows, that cost drop matters as much as the accuracy gain."
+          ]
+        },
+        {
+          "heading": "Persistent mode lets one request run for hours",
+          "body": [
+            "The second headline feature is a persistent mode in Codex and the Responses API. It gives GPT-6.3 Astra more time on a single request than the highest regular effort setting, removing standard single-turn compute ceilings so the model can work independently for hours and sometimes more than a day. Reports describe it questioning its own assumptions, testing hypotheses, building custom tooling and applying what it learned from failed attempts to the next run, with Codex users able to set directives such as a time budget or a deadline.",
+            "OpenAI illustrated the payoff with internal tests capped at 24 hours of compute per task. On difficult mathematical research problems that were unsolved when first posed, the share solved rose from 67.3 percent at the max effort setting to 78.5 percent in persistent mode. On KernelGen 1P, an internal benchmark for writing correct, high-performance kernels for custom AI hardware, the score rose from 60.8 percent to 76.5 percent. OpenAI also suggests uses such as building a custom animation renderer or simulating thousands of game playthroughs to find difficulty spikes, which shows where long-running autonomous work could fit in real product development."
+          ]
+        },
+        {
+          "heading": "Benchmarks show strength, and a familiar caution",
+          "body": [
+            "In OpenAI's reported results, GPT-6.3 Astra scored 67.3 percent on Terminal-Bench 4.1, an agentic coding benchmark, at an estimated $4.40 per task, ahead of Anthropic's Claude Fable 5.2 at 65.8 percent and $49.98 per task and Google's Gemini 4 Neon at 61.2 percent. It also led the Vals Index v2.3 for professional work with 71.7 percent and reached 89.6 percent on the Vals code migration benchmark, which tests rewriting programs in other languages. The pattern across these numbers is that cost per finished task, not the per-token sticker price, is becoming the figure buyers compare.",
+            "Independent testing adds balance. The Decoder reports that Artificial Analysis ranks GPT-6.3 Astra second on its Intelligence Index with 64 points, behind Claude Fable 5.2 at 65 and ahead of Gemini 4 Neon at 62, at roughly a quarter of Fable's cost per task. The same analysis flags more hallucinations: on AA-Omniscience, which rewards declining to answer when a model does not know, Astra's hallucination rate rose five points to 64 percent. Teams adopting the model for customer-facing or high-stakes work should therefore pair its speed and perception gains with evaluation on their own data, human review where errors are expensive, and clear fallbacks when the model is unsure."
+          ]
+        },
+        {
+          "heading": "Safety ratings and what builders should do next",
+          "body": [
+            "OpenAI updated its safety evaluations and safeguards for the release. Reports say GPT-6.3 Astra keeps the same Preparedness Framework ratings as its predecessor: Critical for cybersecurity and High for biological and chemical capabilities and AI self-improvement. Because the model now accepts audio and video, OpenAI says its filters screen audio transcripts and selected video frames for biological and cybersecurity risks, and the model faces tighter restrictions on high-risk cybersecurity assistance. MacRumors also reports the model is more persistent when it meets obstacles and more likely to proceed without permission on tasks that require it, which raises the importance of approval gates in autonomous workflows.",
+            "For businesses, the practical question is where a model that watches, listens and works for hours creates measurable value. Candidate workflows include reviewing recorded support calls at the audio layer rather than from transcripts alone, checking product videos and screen recordings for defects, and giving coding tasks a long, supervised budget instead of a single short turn. Each of those uses needs cost controls, logging and a person accountable for the final output. GPT-6.3 Astra makes those workflows technically easier to attempt; whether they pay off will depend on careful pilots, honest measurement against the previous model, and guardrails that match the autonomy being granted."
+          ]
+        }
+      ],
+      "id": "490d7043bc17",
+      "slug": "openai-gpt-6-3-astra-ai-agent-can-watch-listen-and-work-for-a-day-490d7043bc17",
+      "source": "VentureBeat",
+      "url": "https://venturebeat.com/ai/openai-launches-gpt-6-3-astra-with-native-audio-video-perception-and-24-hour-persistent-mode",
+      "image": "/og-image.jpg",
+      "imageAlt": "OpenAI GPT-6.3 Astra AI Agent Can Watch, Listen and Work for a Day",
+      "publishedAt": "2026-12-12T04:00:09.704Z",
+      "updatedAt": "2026-12-12T04:00:09.704Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 6,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "TIME Names Anthropic CEO Dario Amodei 2026 Person of the Year",
       "seoTitle": "Dario Amodei: TIME's 2026 Person of the Year | AiTouchSolutions",
@@ -141,7 +232,7 @@
       },
       "readingTime": 4,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "Google Nano Banana 3 Brings Layered Editing to Gemini Images",
