@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T04:00:09.704Z",
+  "generatedAt": "2026-12-13T04:01:35.457Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,93 @@
     }
   ],
   "posts": [
+    {
+      "title": "Maryland Declares Emergency Over AI-Driven Cyberattacks",
+      "seoTitle": "Maryland Emergency Over AI-Driven Cyberattacks Explained",
+      "metaDescription": "Maryland declared a state of emergency on December 11 after AI-driven cyberattacks forced its unemployment system offline amid outages in at least a dozen states.",
+      "excerpt": "Maryland has declared a state of emergency after artificial intelligence driven cybersecurity incidents forced its unemployment insurance system offline, as at least a dozen US states report disrupted benefits systems.",
+      "focusKeyword": "AI-driven cyberattacks Maryland",
+      "searchIntent": "Informational: understand why Maryland declared a state of emergency, which systems were disrupted, and what the AI-driven cyberattack wave means for cybersecurity planning",
+      "category": "AI",
+      "tags": [
+        "Maryland",
+        "cybersecurity",
+        "artificial intelligence",
+        "unemployment systems",
+        "National Guard",
+        "public sector IT"
+      ],
+      "keyTakeaways": [
+        "Maryland Governor Wes Moore declared a state of emergency on December 11, 2026, after what he called AI-driven cybersecurity incidents forced the state unemployment insurance system offline.",
+        "Maryland is one of at least a dozen states whose online unemployment or benefits systems were at least partially offline this week, according to Governor Moore at a press conference.",
+        "The emergency declaration lets Maryland respond with greater flexibility, surge resources and use the Maryland National Guard's cyber expertise, while federal investigators examine the incidents.",
+        "Officials say about 90 percent of Maryland claimants had already recertified before the portal closed, and the state labor department is working on backdated claims for those affected."
+      ],
+      "supportingSources": [
+        {
+          "name": "USA TODAY",
+          "url": "https://www.usatoday.com/story/news/nation/2026/12/12/md-state-of-emergency-cybersecurity-incident/93206310007/"
+        },
+        {
+          "name": "The Hindu BusinessLine",
+          "url": "https://www.thehindubusinessline.com/news/world/maryland-governor-declares-state-of-emergency-amid-cyberattacks-on-unemployment-insurance-system/article71806883.ece"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A state of emergency over an unemployment portal",
+          "body": [
+            "Maryland Governor Wes Moore declared a state of emergency on Friday, December 11, 2026, in connection with what he described as AI-driven cybersecurity incidents. The incidents forced state officials to temporarily pull Maryland's unemployment insurance system offline, turning a benefits portal outage into a formal emergency response. Moore said Maryland is one of at least a dozen states whose online unemployment insurance or benefits systems were at least partially offline during the same week.",
+            "The declaration is designed to change how quickly the state can move. Moore announced that the state of emergency will allow Maryland to respond with greater flexibility, surge resources and leverage the Maryland National Guard's cyber expertise. That framing matters because the problem is not presented as a single website failure. It is being treated as a coordinated, nationwide pattern of threats against systems that people depend on for essential public services."
+          ]
+        },
+        {
+          "heading": "What happened to claimants and other states",
+          "body": [
+            "Officials said the unemployment portal was taken offline to safeguard data. About 90 percent of Maryland claimants had already recertified before the shutdown, and the Maryland Department of Labor is working to process backdated claims for people affected by the outage. Those two details show the practical trade-off in incident response: taking a system offline can protect records, but it also interrupts access for residents who still need to file or certify claims.",
+            "The disruption extended well beyond Maryland. Portals in Kansas, Maryland, Missouri, New Jersey, Texas and Wisconsin were unavailable when checked on the afternoon of December 10, and the New Jersey Department of Labor said more than a dozen departments of labor had been targeted by threat actors. Moore stressed that the issue is nationwide, with well over a dozen states hit, and said investigators are still working to understand the point of origin before systems return online."
+          ]
+        },
+        {
+          "heading": "Federal investigation and a separate vendor incident",
+          "body": [
+            "Maryland said it is consulting with the federal Labor Department and the FBI. The Labor Department said its inspector general is leading an active criminal investigation into the unemployment insurance systems, while the FBI referred questions to the Labor Department and the Cybersecurity and Infrastructure Security Agency did not respond to a request for comment. For now, the public record establishes the scale of disruption more clearly than it establishes who is responsible or exactly which artificial intelligence tools were used.",
+            "A second incident added to the confusion but appears to be distinct. CGI, a Montreal-based IT consulting and software development company, took accounting and financial systems in several states offline in connection with a cyber incident at the company, and a CGI spokesperson said that issue is distinct from the unemployment systems incidents. Reports named Arizona, Colorado, Illinois, Iowa, Michigan and Wyoming among states where CGI took down certain financial systems, with Michigan saying its system was taken down as a safety precaution after suspicious activity was detected."
+          ]
+        },
+        {
+          "heading": "Why officials say this is the new normal",
+          "body": [
+            "Moore cited a 60 percent increase in reported cybersecurity incidents in Maryland in recent months and described such events as becoming a daily occurrence. The reports link the wider concern to artificial intelligence making it easier for hackers to identify security weaknesses and launch attacks that disrupt essential public services. Hannah Quay-de la Vallee, a senior technologist with the Center for Democracy and Technology, warned that attacks will become more common as AI makes it easier for bad actors to disrupt public infrastructure that is already vulnerable.",
+            "That warning should be read carefully. Calling an incident AI-driven describes how officials characterise the threat, but the published reports do not yet identify the attackers, the models or tools involved, or a confirmed chain of attribution. The responsible conclusion is narrower and still serious: multiple states had benefits systems disrupted in the same week, at least one governor judged the situation serious enough for emergency powers, and federal investigators are treating the unemployment system incidents as a criminal matter."
+          ]
+        },
+        {
+          "heading": "What software and business teams should take from this",
+          "body": [
+            "For organisations that run customer portals, payment workflows or public-facing services, the Maryland case is a reminder that incident response is a product feature, not only a security team task. Teams need a rehearsed way to take a service offline without losing track of users mid-transaction, communicate clearly about what is paused, and process backdated or delayed work once systems return. Maryland's focus on recertification rates and backdated claims shows how operational continuity becomes part of the security story.",
+            "It also underlines vendor and dependency risk. A separate incident at a large IT provider affected financial systems in multiple states during the same week, even though it was reported as distinct from the unemployment attacks. Businesses should know which external providers can take a critical workflow offline, how quickly they disclose incidents, and what manual fallback exists. As artificial intelligence lowers the cost of probing for weaknesses, the advantage shifts to organisations that patch quickly, monitor aggressively and can keep essential services running under pressure."
+          ]
+        }
+      ],
+      "id": "869141089a84",
+      "slug": "maryland-declares-emergency-over-ai-driven-cyberattacks-869141089a84",
+      "source": "USA TODAY",
+      "url": "https://www.usatoday.com/story/news/nation/2026/12/12/md-state-of-emergency-cybersecurity-incident/93206310007/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Maryland Declares Emergency Over AI-Driven Cyberattacks",
+      "publishedAt": "2026-12-13T04:01:35.457Z",
+      "updatedAt": "2026-12-13T04:01:35.457Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a cybersecurity services project.",
+        "label": "Explore cybersecurity services",
+        "href": "/services/cybersecurity-services"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "OpenAI GPT-6.3 Astra AI Agent Can Watch, Listen and Work for a Day",
       "seoTitle": "GPT-6.3 Astra: OpenAI Model That Watches and Listens",
@@ -140,7 +227,7 @@
       },
       "readingTime": 6,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "TIME Names Anthropic CEO Dario Amodei 2026 Person of the Year",
