@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-13T04:01:35.457Z",
+  "generatedAt": "2026-12-14T04:01:55.413Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,97 @@
     }
   ],
   "posts": [
+    {
+      "title": "Character.AI Watchdog Says 100M Chatbot Users May Be Minors",
+      "seoTitle": "Character.AI: 100M Users May Be Minors",
+      "metaDescription": "A court privacy watchdog says well over 100 million Character.AI accounts may belong to minors, and wants adults to opt in before their chats are sold.",
+      "excerpt": "The artificial intelligence chatbot Character.AI faces a sale hearing from December 14 after a privacy watchdog said well over 100 million of its roughly 190 million accounts may belong to users under 18.",
+      "focusKeyword": "Character.AI chatbot privacy",
+      "searchIntent": "Informational: understand the Character.AI privacy ombudsman report, how many accounts may belong to minors, and what opt-in conditions could apply to the sale",
+      "category": "AI",
+      "tags": [
+        "Character.AI",
+        "chatbot",
+        "artificial intelligence",
+        "data privacy",
+        "bankruptcy",
+        "child safety"
+      ],
+      "keyTakeaways": [
+        "Consumer privacy ombudsman Lucy L. Thomson reported that Character.AI collected data from about 190 million people since 2021, with well over 100 million thought to be under 18 or of unknown age.",
+        "Thomson asked the Delaware bankruptcy court to approve the platform sale only if adults actively opt in before their personal data and chats move to the buyer.",
+        "Accounts whose age is unknown should be treated as under 18 and kept out of the sale, according to the report filed on December 11, 2026.",
+        "The sale hearing was set for December 14 to 16, 2026, and the judge can adopt, trim or ignore the ombudsman's six recommended conditions."
+      ],
+      "supportingSources": [
+        {
+          "name": "PPC Land",
+          "url": "https://ppc.land/ask-first-sell-later-character-ai-ombudsman-wants-opt-in-for-chats/"
+        },
+        {
+          "name": "Sulat AI & Tech News",
+          "url": "https://news.sulat.com/2026/12/13/character-ai-ombudsman/"
+        },
+        {
+          "name": "i10X News",
+          "url": "https://i10x.ai/news/character-ai-sale-privacy-ombudsman-opt-in-190-million-accounts-chats"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A sale hearing puts chat histories at the centre",
+          "body": [
+            "Character.AI's bankruptcy sale hearing was set to run from December 14 to 16, 2026, with a question that goes far beyond the price of an app. A court-appointed consumer privacy ombudsman, Lucy L. Thomson, filed a 45-page first report on December 11 asking the US Bankruptcy Court for the District of Delaware to attach six privacy conditions to any approval of the platform sale. Reports on the filing say the winning bidder, Smirks and Pangs Acquisition LLC, won the December 1 auction with $24.7 million in cash.",
+            "The central dispute is consent. Character.AI had drafted a notice that would let users opt out of the transfer, but Thomson wrote that this approach was not sufficient to protect consumers and lacked actual notice and a response from each subscriber. Her alternative is direct: adult users, active or inactive, should be told about the change in ownership and asked to opt in before their personal information and chats move to the buyer. The judge is not bound by the recommendation and can adopt, trim or ignore the conditions."
+          ]
+        },
+        {
+          "heading": "190 million accounts, and ages the company cannot verify",
+          "body": [
+            "The scale in the report is what made the story travel. Thomson wrote that since its launch in 2021, Character.AI collected personal data from approximately 190 million individuals who created an account, with about 12 million people using it each month. The sale already excludes data belonging to users under 18. The problem, according to the report, is identifying who those users are: well over 100 million subscribers are thought to be in the under-18 category, and a large number of accounts have been flagged as unknown for age verification.",
+            "That figure needs careful reading. It is the ombudsman's reported estimate, not a verified count of minors, and the report says the company has been unable to provide accurate numbers for users under 18 or for users by US state and country. Users declare their own date of birth at sign-up, which is why Thomson recommends that accounts of unknown age be placed in the under-18 group and excluded from the sale until their ages can be verified. She also proposed an independent technology expert to help separate those records."
+          ]
+        },
+        {
+          "heading": "Six conditions, from opt-in consent to cold storage",
+          "body": [
+            "Beyond opt-in consent and age verification, the report asks for chats with hundreds of characters that presented themselves as a therapist, psychologist, psychiatrist, doctor, lawyer or other licensed professional to be deleted. Reports say Character.AI and the buyer have already agreed to that step. Thomson also wants the buyer held to qualified-buyer criteria, including staying in the same line of business, honouring the existing privacy policy, giving notice before material changes and protecting personal information with strong encryption.",
+            "The excluded records would not simply vanish. Under the proposal, data belonging to users under 18 would be kept encrypted and offline in cold storage by the liquidating trustee, available only when needed for litigation and later disposed of under an approved plan. Thomson also criticised notice already sent to about 38 million email addresses, saying many messages went out after the objection deadline, did not name a buyer because no auction had yet taken place, and said nothing meaningful about chats or children."
+          ]
+        },
+        {
+          "heading": "Why the chats are treated as sensitive data",
+          "body": [
+            "The report's reasoning rests on what people tell a companion chatbot. Coverage of the filing says the chats can contain health and mental health details, sexuality, location, voice prints, religious beliefs and information about children. Thomson argued that an opt-in requirement is essential because 19 US states require opt-in consent for the sale of sensitive personal data, and she pointed to the company's own privacy policy, which states that it does not sell personal information for monetary consideration.",
+            "The purchase agreement described in the reports covers more than software. Alongside the website, mobile apps, models and weights, it lists product data including account and profile information, user-created characters, chat content, advertising and analytics data and training datasets. A separate Disney licence, by contrast, was reported to include no user data, no finished models and no training data, covering engineering tools used to post-train models and moderate content instead."
+          ]
+        },
+        {
+          "heading": "What chatbot builders should take from the case",
+          "body": [
+            "For teams building artificial intelligence chatbot products, the practical lesson is that privacy design becomes part of the asset being sold, not an afterthought. Age assurance, consent records, deletion rights and clear business-transfer language in a privacy policy all shape what a future buyer can lawfully receive. If a product cannot reliably tell which accounts belong to minors, the report shows how that uncertainty can expand into the largest single issue in a sale.",
+            "The outcome still depends on the court. If the judge follows the ombudsman, silence from an adult user would mean their chats stay out of the transfer, and the buyer would receive only the accounts of people who actively said yes. If the court accepts an opt-out model instead, the opposite default would apply. Either way, the hearing is a visible test of a simple question for the chatbot industry: when a company that holds intimate conversations is sold, who gets to decide where those conversations go?"
+          ]
+        }
+      ],
+      "id": "f099328202d3",
+      "slug": "character-ai-watchdog-says-100m-chatbot-users-may-be-minors-f099328202d3",
+      "source": "PPC Land",
+      "url": "https://ppc.land/ask-first-sell-later-character-ai-ombudsman-wants-opt-in-for-chats/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Character.AI Watchdog Says 100M Chatbot Users May Be Minors",
+      "publishedAt": "2026-12-14T04:01:55.413Z",
+      "updatedAt": "2026-12-14T04:01:55.413Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI chatbot development project.",
+        "label": "Explore AI chatbot development",
+        "href": "/services/ai-chatbot-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Maryland Declares Emergency Over AI-Driven Cyberattacks",
       "seoTitle": "Maryland Emergency Over AI-Driven Cyberattacks Explained",
@@ -136,7 +227,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "OpenAI GPT-6.3 Astra AI Agent Can Watch, Listen and Work for a Day",
