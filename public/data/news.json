@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-14T04:01:55.413Z",
+  "generatedAt": "2026-12-15T04:01:01.127Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,93 @@
     }
   ],
   "posts": [
+    {
+      "title": "Perplexity Hits $35B Valuation as Nvidia Backs Its AI Agent Push",
+      "seoTitle": "Perplexity $35B Valuation, Nvidia Backing",
+      "metaDescription": "Perplexity says its latest round closed at a $35 billion valuation with substantial Nvidia backing, as enterprise AI agent work drives most of its token use.",
+      "excerpt": "Perplexity chief executive Aravind Srinivas says the artificial intelligence search company's last round closed at a $35 billion valuation with substantial backing from Nvidia, while enterprise customers now account for 48% of revenue.",
+      "focusKeyword": "Perplexity $35 billion valuation",
+      "searchIntent": "Informational: understand Perplexity's $35 billion valuation, Nvidia's backing, and the enterprise AI agent numbers behind the round",
+      "category": "AI",
+      "tags": [
+        "Perplexity",
+        "Nvidia",
+        "AI agent",
+        "artificial intelligence",
+        "enterprise AI",
+        "funding"
+      ],
+      "keyTakeaways": [
+        "Perplexity CEO Aravind Srinivas said the company's last funding round closed at a $35 billion valuation with substantial backing from Nvidia, without disclosing the round size or Nvidia's stake.",
+        "The new mark is well above the $20 billion valuation at which Perplexity raised $200 million in September 2025, according to both TechCrunch and SiliconANGLE.",
+        "Srinivas reported revenue up 4.5 times year over year, burn down 47%, and enterprise customers providing 48% of revenue, including 52 of the Fortune 100.",
+        "Perplexity says it has processed more than one quadrillion tokens this year, with 74% consumed by agent tasks in its Computer and Teammates products."
+      ],
+      "supportingSources": [
+        {
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia/"
+        },
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/14/perplexity-ai-reveals-nvidia-backed-it-with-fresh-funding-at-a-cool-35b-valuation/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A year-end post reveals a much higher valuation",
+          "body": [
+            "Perplexity has closed a funding round at a $35 billion valuation, chief executive Aravind Srinivas said in a year-end update shared on December 14. Both TechCrunch and SiliconANGLE report that Srinivas described the round as carrying substantial backing from Nvidia, but neither report gives the amount raised, because Srinivas did not disclose it. SiliconANGLE also notes that he did not say how large a stake Nvidia has taken in the company, so the headline valuation is the clearest hard number in the announcement.",
+            "The jump is large even by artificial intelligence standards. Perplexity previously raised $200 million at a $20 billion valuation in September 2025, according to both outlets. A move from that mark to $35 billion in a little over a year suggests investors are pricing the company less as a consumer search experiment and more as an enterprise software business, although the undisclosed round size means readers cannot tell how much fresh capital actually came in or on what terms the valuation was set."
+          ]
+        },
+        {
+          "heading": "Enterprise agents, not consumer search, drive the numbers",
+          "body": [
+            "The operating figures Srinivas shared explain why the story is resonating. He said revenue is up 4.5 times year over year, cash burn is down 47%, gross margins are up 19 points, and more than half of revenue is now usage-based. Enterprise customers account for 48% of revenue, including 52 of the Fortune 100, according to the figures reported by TechCrunch and SiliconANGLE. Those are company-reported numbers rather than audited results, but they point to a business increasingly sold to large organisations.",
+            "Usage tells a similar story. Srinivas said Perplexity has processed more than one quadrillion tokens year to date, and that 74% of them are agent tasks in its Computer or Teammates products. That split matters because it shows customers are not only asking questions and reading answers; they are delegating multi-step work to an AI agent. For software teams, token volume tied to completed tasks is a different signal from page views, since it reflects workflows people are willing to hand over and pay for by usage."
+          ]
+        },
+        {
+          "heading": "Why Nvidia's backing carries extra weight",
+          "body": [
+            "Nvidia is not a stranger to Perplexity. SiliconANGLE reports that Perplexity post-trains its AI agents to perform business-related tasks and that several of them are powered by Nvidia's open-weight Nemotron models. Earlier this month, Nvidia named Perplexity one of its launch partners for Nemotron 4, alongside Mistral AI, BaseTenLabs and Naver, with partners contributing tools, datasets and training environments for AI agents. That makes the investment look strategic as well as financial, tying a large agent workload to Nvidia's model and compute ecosystem.",
+            "Perplexity also takes a different technical route from frontier labs. As SiliconANGLE notes, it does not develop its own foundation models; instead it takes third-party models and fine-tunes them for its needs, with its Sonar search model based on Meta's Llama. That approach can keep a company flexible as models improve, but it also means differentiation has to come from product design, enterprise deployment, data handling and agent reliability rather than from owning the base model itself."
+          ]
+        },
+        {
+          "heading": "A rebound after AI browser scepticism",
+          "body": [
+            "The funding news lands after a period of doubt. TechCrunch reports that Perplexity had faced scepticism as interest in the AI browser market trailed off, and SiliconANGLE similarly points to the perceived failure of its AI-native browser experiment and questions about whether consumer AI would drive revenue. Against that backdrop, a $35 billion valuation backed by enterprise numbers reads as evidence that the money has moved toward agents that do work inside companies rather than new ways to browse the web.",
+            "That shift is the broader lesson for businesses watching this space. Consumer-facing novelty can attract attention quickly and lose it just as fast, while tools embedded in daily enterprise workflows can produce usage-based revenue that investors can measure. Perplexity's reported mix, with enterprise near half of revenue and agent tasks consuming most tokens, fits the second pattern. Whether those figures hold up under scrutiny is still an open question, since the company has shared ratios and percentages rather than dollar revenue."
+          ]
+        },
+        {
+          "heading": "What software and business teams should take from this",
+          "body": [
+            "For companies building AI products, the Perplexity update underlines three practical points. First, an AI agent that completes a defined business task can be easier to charge for than a general chatbot, because the value is visible in time saved or work finished. Second, usage-based pricing aligns revenue with that value, which is consistent with Srinivas saying more than half of revenue is now usage-based. Third, partnerships with model and infrastructure providers can matter as much as the model choice itself, especially when deployment and post-training decide quality.",
+            "There are also reasons for caution. The round size, Nvidia's stake and any other investors remain undisclosed, and the growth figures come from the chief executive's own post rather than audited accounts. A valuation is a price agreed in a private round, not proof of durable profit. Still, the direction is clear: enterprise AI agent work is attracting serious capital, and Perplexity's latest numbers suggest customers inside large companies are already using it at very large scale."
+          ]
+        }
+      ],
+      "id": "1cdfa47ebbf3",
+      "slug": "perplexity-hits-35b-valuation-as-nvidia-backs-its-ai-agent-push-1cdfa47ebbf3",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/14/perplexity-raises-at-35-billion-valuation-with-participation-from-nvidia/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Perplexity Hits $35B Valuation as Nvidia Backs Its AI Agent Push",
+      "publishedAt": "2026-12-15T04:01:01.127Z",
+      "updatedAt": "2026-12-15T04:01:01.127Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Character.AI Watchdog Says 100M Chatbot Users May Be Minors",
       "seoTitle": "Character.AI: 100M Users May Be Minors",
@@ -140,7 +227,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "Maryland Declares Emergency Over AI-Driven Cyberattacks",
