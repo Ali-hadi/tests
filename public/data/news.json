@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-16T04:01:39.628Z",
+  "generatedAt": "2026-12-17T04:00:59.416Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,100 @@
     }
   ],
   "posts": [
+    {
+      "title": "Google Gemini Titanium AI Found 100 Zero-Days in 48 Hours",
+      "seoTitle": "Gemini Titanium: Google AI Finds 100+ Zero-Days",
+      "metaDescription": "Google says five research groups using its new Gemini Titanium cybersecurity AI reported more than 100 zero-days in 48 hours. Access is vetted partners only.",
+      "excerpt": "Google has launched Gemini Titanium, a dedicated artificial intelligence model for cybersecurity, and says five research groups used it to report more than 100 zero-day flaws in critical systems within 48 hours.",
+      "focusKeyword": "Google Gemini Titanium cybersecurity AI",
+      "searchIntent": "Informational: understand what Google Gemini Titanium is, the 100 zero-days claim, who can access it, and what it means for software security teams",
+      "category": "AI",
+      "tags": [
+        "Google",
+        "Gemini",
+        "cybersecurity",
+        "artificial intelligence",
+        "zero-day",
+        "vulnerability research"
+      ],
+      "keyTakeaways": [
+        "Google announced Gemini Titanium on December 16 as its first dedicated frontier cybersecurity model, and there are no plans to make it a mainstream Gemini model.",
+        "Google says five cyber researchers and research groups reported more than 100 zero-days on critical systems during 48 hours of early access, with responsible disclosure under way.",
+        "Inside Google, Titanium reportedly found 140 previously unknown vulnerabilities in Chromium and five times more verified flaws than competing models in its class.",
+        "Access is limited to vetted Fairwind Beacon partners such as critical infrastructure operators and allied governments, priced at $6 per million input tokens and $30 per million output tokens."
+      ],
+      "supportingSources": [
+        {
+          "name": "TechCrunch",
+          "url": "https://techcrunch.com/2026/12/16/google-launches-titanium-its-first-dedicated-frontier-cyber-model/"
+        },
+        {
+          "name": "9to5Google",
+          "url": "https://9to5google.com/2026/12/16/gemini-titanium/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A cybersecurity model, not another chatbot",
+          "body": [
+            "Google announced Gemini Titanium on Wednesday, December 16, describing it as the company's first dedicated frontier model built specifically for cybersecurity. TechCrunch reports that the model is being released only to a small group of partner organizations, while 9to5Google notes there are no plans right now to offer it as a mainstream Gemini model for general users.",
+            "That separation is the point. Google says Titanium is built to go beyond what general-purpose models can safely offer, concentrating on the hardest security-testing workflows instead of everyday questions. The company frames the move as a response to attackers beginning to use automated systems for cyberattacks, arguing that standard defense is no longer enough on its own."
+          ]
+        },
+        {
+          "heading": "More than 100 zero-days in two days",
+          "body": [
+            "The headline claim comes from an early testing program. Google says it shared Titanium for 48 hours with five leading cyber researchers and research groups to collect feedback, and that what was meant to be a routine testing session ended with them discovering and reporting more than 100 zero-day vulnerabilities on critical systems across the internet.",
+            "Both TechCrunch and 9to5Google report the same figure, and both attribute it to Google. The findings are going through responsible disclosure, which means the affected systems and the severity of each flaw are not public yet. Until maintainers confirm the reports and ship fixes, the honest reading is narrow: five expert groups found a large number of serious-looking flaws very quickly, according to the company that built the model."
+          ]
+        },
+        {
+          "heading": "What Titanium is trained to do",
+          "body": [
+            "Titanium is designed around seven areas of security work: vulnerability discovery, exploitation to validate whether a flaw is real, penetration testing, bug patching, malware reverse engineering, security operations assistance, and red-teaming other artificial intelligence systems. That end-to-end scope matters, because finding a flaw is only the first step; proving it can be reached and writing a correct fix are usually the slow parts.",
+            "Google's reported benchmark scores are high across those tasks: 92.2 percent on SEC-bench Pro for vulnerability discovery, 63.5 percent on ExploitBench PLUS for validation, 76.9 percent on CWE-Bench v2 for patching, and 99.2 percent on SRE-Bench for reverse engineering. Google also says Titanium is more efficient than its predecessor, cutting token usage by 16 percent and tool calls by 40 percent. These are company-reported results, not independent verification, and should be read that way."
+          ]
+        },
+        {
+          "heading": "The Chromium test inside Google",
+          "body": [
+            "The most concrete internal example involves Chromium, the open-source browser codebase behind Chrome. Google says its Chrome team gave Titanium access to Chromium's multi-process C++ codebase and that the model discovered five times more verified vulnerabilities than competing models in its class, including 140 previously unknown vulnerabilities and cross-component flaws that earlier models had missed.",
+            "On the repair side, Google says Titanium generated higher-quality patches than other leading models tested in over 97 percent of cases. If those numbers hold up under outside scrutiny, the practical effect is significant: the bottleneck in browser security has rarely been a shortage of suspected bugs, but the expert time needed to confirm, understand, and safely fix them at production scale."
+          ]
+        },
+        {
+          "heading": "Invite-only access through Fairwind Beacon",
+          "body": [
+            "Almost nobody can use Titanium today. Access runs through Fairwind Beacon, a new and more tightly governed tier of Google's existing Fairwind Program for trusted partners. Google says eligibility is limited to vetted critical infrastructure operators, allied governments, and authorized red-team and security research providers, with heightened governance, stricter eligibility criteria, and tailored safeguards for high-assurance testing.",
+            "For those approved partners, 9to5Google reports pricing of $6 per million input tokens and $30 per million output tokens, with availability through Google's CodeMender tool and an API offered with Gemini for business. TechCrunch notes Titanium joins a growing market of dedicated cyber models, including OpenAI's GPT Astra and Anthropic's Claude Fable, which Google claims Titanium outperforms on several prominent security benchmarks."
+          ]
+        },
+        {
+          "heading": "What this means for software teams",
+          "body": [
+            "For most businesses, the lesson is not to wait for access to a frontier cyber model. If five research groups can surface more than 100 zero-days in two days, discovery capacity is starting to outrun the disclosure and patching pipeline built to absorb it. Teams that ship web applications should expect vulnerability reports to arrive faster and in larger batches, and should make sure dependency updates, security testing, and incident response can keep pace.",
+            "The vetted-access model also creates an asymmetry worth watching. Defenders of critical infrastructure get the strongest tool first, which is a defensible safety choice, but smaller companies still defend the same internet with ordinary tools. The practical response is unglamorous and effective: keep frameworks and libraries current, test authentication and access control seriously, log what matters, and treat patching speed as a product feature rather than an afterthought."
+          ]
+        }
+      ],
+      "id": "916443aabe83",
+      "slug": "google-gemini-titanium-ai-found-100-zero-days-in-48-hours-916443aabe83",
+      "source": "TechCrunch",
+      "url": "https://techcrunch.com/2026/12/16/google-launches-titanium-its-first-dedicated-frontier-cyber-model/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Google Gemini Titanium AI Found 100 Zero-Days in 48 Hours",
+      "publishedAt": "2026-12-17T04:00:59.416Z",
+      "updatedAt": "2026-12-17T04:00:59.416Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a cybersecurity services project.",
+        "label": "Explore cybersecurity services",
+        "href": "/services/cybersecurity-services"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Anthropic AI Agents Now Outnumber Staff Eight to One",
       "seoTitle": "Anthropic AI Agents Outnumber Staff 8 to 1",
@@ -136,7 +230,7 @@
       },
       "readingTime": 6,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "Perplexity Hits $35B Valuation as Nvidia Backs Its AI Agent Push",
