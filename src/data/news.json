@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-17T04:00:59.416Z",
+  "generatedAt": "2026-12-18T04:01:17.445Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,96 @@
     }
   ],
   "posts": [
+    {
+      "title": "Anthropic Offers $100M to Test Claude AI Agent Biology Ideas",
+      "seoTitle": "Claude Conjectures: Anthropic $100M AI Biology Grants",
+      "metaDescription": "Anthropic launched Claude Conjectures, a catalog of AI agent biology leads, with up to $100 million in grants for scientists to test them in labs.",
+      "excerpt": "Anthropic has launched Claude Conjectures, an open catalog of artificial intelligence leads from thousands of Claude AI agents, and is offering up to $100 million in grants for scientists to test them.",
+      "focusKeyword": "Claude Conjectures Anthropic AI agents",
+      "searchIntent": "Informational: understand what Claude Conjectures is, how the AI agents found the biology leads, how the $100 million grants work, and what remains unproven",
+      "category": "AI",
+      "tags": [
+        "Anthropic",
+        "Claude",
+        "AI agent",
+        "artificial intelligence",
+        "biology",
+        "research grants"
+      ],
+      "keyTakeaways": [
+        "Anthropic launched Claude Conjectures on December 17, an open catalog of several hundred biology research candidates identified with Claude AI agents.",
+        "The company is offering up to $100 million in grants, with accepted academic or nonprofit projects receiving $120,000 in cash plus $100,000 in Claude credits.",
+        "None of the conjectures is confirmed yet: Anthropic and reporting outlets stress that the leads still need experimental testing, and some will prove false."
+      ],
+      "supportingSources": [
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com/science/anthropic-offers-scientists-up-100-million-grants-test-biology-conjectures-2026-12-17/"
+        },
+        {
+          "name": "Nature",
+          "url": "https://www.nature.com/articles/d41586-026-04156-y"
+        },
+        {
+          "name": "WIRED",
+          "url": "https://www.wired.com/story/anthropic-wants-to-solve-biology-it-needs-scientists-help"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A public catalog of unproven biology leads",
+          "body": [
+            "Anthropic launched Claude Conjectures on December 17, describing it in reporting by Reuters, Nature and WIRED as an open catalog of several hundred candidate biological discoveries. The entries are deliberately called conjectures rather than discoveries: Anthropic says they are supported by computational analysis of biological data and existing scientific literature, which makes them more developed than ordinary hypotheses, but they have not been confirmed by experiment.",
+            "That distinction is the center of the announcement. Nature reported that a handful of the ideas have been tested in biochemical experiments that support their predicted activities, while none has been confirmed in a living organism. Reuters likewise noted Anthropic's own caution that some conjectures will undoubtedly prove false and that others may already be known to scientists who have not published the work."
+          ]
+        },
+        {
+          "heading": "Thousands of Claude agents mined public data",
+          "body": [
+            "According to the reports, Anthropic's molecular biology team spent about two months using thousands of Claude agents to search publicly available genomics and protein-structure data. Reuters said the agents narrowed tens of thousands of leads into refined conjectures, while Nature reported that the process began with millions of raw leads that were filtered, ranked and scrutinized before Anthropic's human scientists winnowed the list to several hundred entries.",
+            "WIRED described one method Anthropic calls genome gazing, in which Claude was given up to 64,000 letters of raw DNA from public databases and asked to identify noteworthy patterns without specialist software. The catalog entries reportedly set out each claim, the evidence behind it, why it might matter, and ideas for further research, giving outside labs a starting point rather than a finished result."
+          ]
+        },
+        {
+          "heading": "From shark smell receptors to unusual genetic codes",
+          "body": [
+            "The catalog spans bacteria, archaea, viruses, fungi, plants and animals, according to WIRED, and Reuters summarized the range as running from microbes to animals. Reported examples include unconventional genetic codes, naturally occurring gene editors, a previously overlooked gene that may be active in the human brain, and possible shark smell receptors that could help explain the animals' keen sense of smell.",
+            "Nature also highlighted possible codes for making proteins that are read with eight or even 16 DNA letters instead of the usual three, alongside novel genes that could encode new biological tools. Anthropic's companion paper, as reported by Reuters, describes preliminary lab evidence for four conjectures, including FRIDGE, a new family of RNA-guided DNA-cutting enzymes. Preliminary evidence is still not confirmation, and the technical report described by Nature has not yet been peer reviewed."
+          ]
+        },
+        {
+          "heading": "Up to $100 million to run the experiments",
+          "body": [
+            "The funding is what separates this launch from a simple research dump. Anthropic is offering up to $100 million in grants for scientists to test the conjectures, and Reuters reported that accepted academic or nonprofit projects receive an initial $120,000 in cash and $100,000 in Claude credits, with reviews starting in January. WIRED added that grantees who share progress publicly within six months can apply for additional funding.",
+            "Nature reported that outside researchers who receive funding will retain ownership of their results and will be encouraged to share them publicly, including findings that fail to support the original claims. Anthropic also open-sourced VIA-align, a protein-shape comparison tool, and released a public version of its protein and DNA database as a Claude connector, according to Reuters, extending the release beyond the catalog itself."
+          ]
+        },
+        {
+          "heading": "Why software teams should watch the verification model",
+          "body": [
+            "The reaction reported by Nature and WIRED was not uniformly enthusiastic. Some researchers worried that a frontier lab could flood biology with AI-generated leads while academic labs do the slow work of separating genuine discoveries from dead ends, and others questioned whether AI agents should help set research priorities at all. That skepticism is a useful reminder that generating candidates is now much cheaper than validating them.",
+            "For teams building AI agent systems in any industry, the practical lesson is the workflow around the model: broad automated search, ranking, human review, explicit evidence for each claim, funded follow-up testing, and publication of negative results. Claude Conjectures will be judged not by how many leads the agents produced, but by how many survive contact with a laboratory, and that verdict will take far longer than the two months the agents spent searching."
+          ]
+        }
+      ],
+      "id": "3b87a4e9c453",
+      "slug": "anthropic-offers-100m-to-test-claude-ai-agent-biology-ideas-3b87a4e9c453",
+      "source": "Reuters",
+      "url": "https://www.reuters.com/science/anthropic-offers-scientists-up-100-million-grants-test-biology-conjectures-2026-12-17/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Anthropic Offers $100M to Test Claude AI Agent Biology Ideas",
+      "publishedAt": "2026-12-18T04:01:17.445Z",
+      "updatedAt": "2026-12-18T04:01:17.445Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 4,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Google Gemini Titanium AI Found 100 Zero-Days in 48 Hours",
       "seoTitle": "Gemini Titanium: Google AI Finds 100+ Zero-Days",
@@ -143,7 +233,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "Anthropic AI Agents Now Outnumber Staff Eight to One",
