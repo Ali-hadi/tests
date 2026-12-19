@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-18T04:01:17.445Z",
+  "generatedAt": "2026-12-19T04:01:28.678Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,99 @@
     }
   ],
   "posts": [
+    {
+      "title": "Google Launches Gemini Helium, a Faster AI Agent Model",
+      "seoTitle": "Gemini Helium: Google's Faster AI Agent Model Explained",
+      "metaDescription": "Google launched Gemini Helium on December 18, a faster AI agent model with 40% fewer output tokens, $1.50/$7.50 pricing and a 1 million-token context window.",
+      "excerpt": "Google introduced Gemini Helium on December 18, an artificial intelligence model built for high-volume workloads and parallel AI agent subagents, matching Gemini Hydrogen intelligence while using over 40% fewer output tokens.",
+      "focusKeyword": "Gemini Helium AI agent model",
+      "searchIntent": "Informational: understand what Gemini Helium is, how it compares with Gemini Hydrogen on speed, cost and benchmarks, where it is available, and what software teams should check before migrating",
+      "category": "AI",
+      "tags": [
+        "Google",
+        "Gemini Helium",
+        "AI agent",
+        "artificial intelligence",
+        "software development",
+        "AI automation"
+      ],
+      "secondaryKeywords": [
+        "Gemini Helium pricing",
+        "Gemini Hydrogen replacement",
+        "parallel subagents",
+        "Gemini API"
+      ],
+      "keyTakeaways": [
+        "Google introduced Gemini Helium on December 18 as a faster, more efficient model for high-volume workloads, parallel subagents and complex everyday tasks.",
+        "At its default thinking setting, Google says Helium matches Gemini Hydrogen's top intelligence score while using over 40% fewer output tokens.",
+        "Helium costs $1.50 per million input tokens and $7.50 per million output tokens, with a 1 million-token context window, and is rolling out across the Gemini API, AI Studio, Antigravity and the Gemini app.",
+        "Independent coverage notes the trade-offs: Helium is a closed, hosted model with no downloadable weights, and its highest thinking tier can still be verbose and costly per completed task."
+      ],
+      "supportingSources": [
+        {
+          "name": "Google",
+          "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/?ref=testingcatalog.com"
+        },
+        {
+          "name": "VentureBeat",
+          "url": "https://venturebeat.com/technology/google-launches-new-faster-more-capable-low-end-ai-model-gemini-helium-at-1-50-7-50-and-251-tokens-per-second"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A workhorse model built for volume, not just demos",
+          "body": [
+            "Google introduced Gemini Helium on December 18, positioning it for high-volume workloads, parallel subagents and complex everyday tasks rather than as a single flagship replacement. VentureBeat reports that the release replaces Gemini 4 Hydrogen as Google's workhorse execution tier and drops the generation number from the name, while keeping the same list price. That framing matters for software teams: the pitch is not simply a smarter model, but a cheaper and faster worker that can be called many times inside a larger system.",
+            "The headline efficiency claim is specific. Google says that at its default thinking setting, Helium matches Hydrogen's top intelligence score while using over 40% fewer output tokens. In Google's internal live coding tests, the company says Helium lowered estimated costs by 20% to 30% at medium thinking and completed coding turns up to two times faster at the xhigh setting. Those are Google-reported internal results, so teams should treat them as a reason to benchmark their own workloads rather than as a guaranteed saving on every task."
+          ]
+        },
+        {
+          "heading": "Where Helium is available and what it costs",
+          "body": [
+            "Helium is priced at $1.50 per million input tokens and $7.50 per million output tokens, with a 1 million-token context window, according to Google. The company says it is rolling out in the Gemini API, Google AI Studio, Google Antigravity, Gemini for business and the Gemini app, and for Google AI Pro and Ultra subscribers in AI Mode in Google Search. Google also says Helium is becoming the default model for the new Gemini agent it launched earlier in the week, which puts the model in front of consumer multi-step tasks as well as developer workflows.",
+            "For developers, Google is reintroducing a minimal thinking level through the API, aimed at latency-sensitive routing and high-volume jobs. VentureBeat notes that this gives five selectable reasoning tiers, from minimal through low, medium and high to xhigh, and that thinking tokens bill at the output rate. That detail changes the unit economics of simple jobs such as routing and extraction: a team that can safely drop those calls to minimal or low thinking may save more than a team that only compares the headline per-token price."
+          ]
+        },
+        {
+          "heading": "Benchmark gains, with discipline as the selling point",
+          "body": [
+            "On the updated Artificial Analysis Intelligence Index v5.1, Google says Helium scores 55 at its xhigh thinking level, up from 50 for Gemini Hydrogen and behind only larger frontier models. Google also reports 52.0% on Zapier's refreshed AutomationBench v1.5 for multi-step business workflows, 74.3% on Agents' Last Exam compared with 67.3% for Hydrogen, and a jump on GraphWalks long-context retrieval from 58.5% to 86.8%. Benchmarks are not production proof, but the pattern across workflow, agent and long-context tests is consistent with the volume use case Google is selling.",
+            "The more practical claim for engineering teams is execution discipline. Google says Helium is built for scoped edits, bug fixes, backend pull requests, UI iteration and codebase investigations, and can run as a parallel subagent doing research, file lookups and implementation while a larger model such as Gemini Neon plans and coordinates. Compared with Hydrogen in Google's internal evaluations, the company says Helium cuts unrequested actions by more than half, reduces fabricated claims nearly in half, lowers repeat file reads by 54%, and sees 40% fewer developer cancellations or reverts in live internal coding tests."
+          ]
+        },
+        {
+          "heading": "Safety claims and the limits independent coverage flags",
+          "body": [
+            "Google says Helium builds on its Gemini safety and security stack, combining safety and alignment training with real-time out-of-model safeguards. In internal evaluations, the company says Helium took a misaligned action in fewer than 1 in 1,000 multi-step agent runs, tried to work around restrictions on impossible tasks half as often as Hydrogen, and cut successful biological red-teaming attacks by about three times compared with Hydrogen while refusing benign graduate-level science queries less often, at 3.9% versus 6.3%. Those figures are company-reported and should be read alongside independent testing as it appears.",
+            "VentureBeat adds two important cautions. First, Helium is a closed, proprietary model available only through Google's hosted services, with no downloadable weights, self-hosting option or ability to fine-tune on private hardware, which will not suit regulated or air-gapped deployments. Second, independent Artificial Analysis data cited by VentureBeat shows Helium at xhigh averaging far more output tokens per task, making its cost per completed task higher than its default-setting efficiency story suggests. VentureBeat also flags migration details from an audit of Google's documentation, including no explicit context caching and ignored sampling parameters, so existing pipelines need a careful check before switching defaults."
+          ]
+        },
+        {
+          "heading": "What businesses and software teams should do next",
+          "body": [
+            "The sensible response is a controlled trial, not an instant migration. Teams already using Gemini Hydrogen, or routing high-frequency calls to a larger model, can test Helium on scoped coding edits, document-heavy knowledge work and parallel subagent tasks, measuring cost per completed task, latency, revert rates and failure modes at each thinking level. VentureBeat reports that Google lists no shutdown date for Hydrogen, which gives teams room to migrate at their own pace and keep a fallback while they compare results on real data.",
+            "Helium also signals where AI agent products are heading: a larger model plans and coordinates, while many faster worker models execute bounded steps in parallel. For businesses building automation, customer support tools or internal software workflows, that architecture can lower cost and response time, but only with clear task boundaries, tool permissions, logging and human review for consequential actions. The model launch is the easy part; designing the workflow, evaluation set and guardrails around it is what decides whether the savings Google reports show up in production."
+          ]
+        }
+      ],
+      "id": "36353c5206f4",
+      "slug": "google-launches-gemini-helium-a-faster-ai-agent-model-36353c5206f4",
+      "source": "Google",
+      "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/introducing-gemini-helium/?ref=testingcatalog.com",
+      "image": "/og-image.jpg",
+      "imageAlt": "Google Launches Gemini Helium, a Faster AI Agent Model",
+      "publishedAt": "2026-12-19T04:01:28.678Z",
+      "updatedAt": "2026-12-19T04:01:28.678Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a AI agent development project.",
+        "label": "Explore AI agent development",
+        "href": "/services/ai-agent-development"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Anthropic Offers $100M to Test Claude AI Agent Biology Ideas",
       "seoTitle": "Claude Conjectures: Anthropic $100M AI Biology Grants",
@@ -139,7 +232,7 @@
       },
       "readingTime": 4,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "Google Gemini Titanium AI Found 100 Zero-Days in 48 Hours",
