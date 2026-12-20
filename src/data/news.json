@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-19T04:01:28.678Z",
+  "generatedAt": "2026-12-20T04:01:24.759Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,99 @@
     }
   ],
   "posts": [
+    {
+      "title": "Anthropic to Block Claude Help With LLM Pretraining Research",
+      "seoTitle": "Anthropic Claude Pretraining Block Explained for Teams",
+      "metaDescription": "Anthropic says its next Claude Opus will block LLM pretraining research for all users by default, with visible fallback to an earlier model.",
+      "excerpt": "Anthropic announced on December 18 that its next Claude Opus artificial intelligence model will block large language model pretraining research, a move that sparked immediate backlash online.",
+      "focusKeyword": "Anthropic Claude pretraining block",
+      "searchIntent": "Informational: understand what Anthropic will block in the next Claude Opus, what remains allowed, how fallback works, and what software teams should plan for",
+      "category": "AI",
+      "tags": [
+        "Anthropic",
+        "Claude",
+        "LLM",
+        "artificial intelligence",
+        "software development",
+        "AI research"
+      ],
+      "secondaryKeywords": [
+        "Claude Opus pretraining",
+        "LLM pretraining research",
+        "Anthropic safeguards",
+        "compute multipliers"
+      ],
+      "keyTakeaways": [
+        "Anthropic says that starting with its next Opus model, Claude will block research on LLM pretraining data, tokenizers, architectures, optimizers and scaling at all model sizes.",
+        "Blocked requests will be visible to the user and will fall back to an earlier Claude model automatically in Anthropic apps, while API developers can opt in to the same fallback.",
+        "Anthropic says most reinforcement learning and kernel work will not be blocked on the next Opus, and coding or machine learning on non-LLM models is not targeted.",
+        "The company also says training changes since Claude Fable 5.2 aim to keep released models from advancing substantially beyond Claude Opus 5.5 at LLM research and development."
+      ],
+      "supportingSources": [
+        {
+          "name": "AI Frontier Post",
+          "url": "https://aifrontierpost.com/articles/anthropic-next-opus-blocks-pretraining-research-dec18/"
+        },
+        {
+          "name": "Sulat AI & Tech News",
+          "url": "https://news.sulat.com/2026/12/19/anthropic-research-safeguards/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A frontier model that will refuse one kind of work",
+          "body": [
+            "Anthropic announced on December 18 that its next Opus model will block research on pretraining, the foundational stage of building a large language model. The announcement came from co-founder and Responsible Scaling Officer Sam McCandlish in a post titled Expanding our safeguards on AI research, according to both reports. The policy applies to all users by default, and Anthropic says it expects the approach to be unpopular.",
+            "The reaction reported online was swift. AI Frontier Post reports that a Reddit thread in r/LocalLLaMA posted on the evening of December 18 reached 355 upvotes and 110 comments within about 43 minutes, with a parallel thread in r/singularity also drawing hundreds of votes and comments. The coverage says critics accused Anthropic of pulling up the ladder after benefiting from open research, while the underlying announcement itself was not disputed in the top comments."
+          ]
+        },
+        {
+          "heading": "Exactly what Anthropic says will be blocked",
+          "body": [
+            "The block list is specific rather than general. Anthropic says it will stop work on LLM pretraining data, tokenizers, model architectures, optimizers and scaling, at all model sizes rather than only at frontier scale. That breadth is the detail most likely to affect smaller research teams, because a modest model project could fall inside the same categories as a large training programme.",
+            "Just as important is what Anthropic says is not targeted. Most reinforcement learning and kernel work will not be blocked on the next Opus, although the company expects to add more blocks to future models, possibly including reinforcement learning. Coding and machine-learning work on models other than LLMs, such as financial models, recommendation systems and fraud tools, is explicitly not the target, according to the reports."
+          ]
+        },
+        {
+          "heading": "Visible blocks, fallback, and admitted false positives",
+          "body": [
+            "When a block triggers, Anthropic says the user will be told and the work will fall back to an earlier Claude model. In Anthropic apps that fallback is automatic, while API developers can opt in. For product teams, that design matters because a refused request may still produce an answer, just from an older model with different capability, cost and behaviour than the one the application expected.",
+            "Anthropic also admits the blocks will be imperfect and may flag legitimate research or unrelated work, especially work related to LLM training. The company says it applies the policy to everyone by default partly because it often cannot tell who is behind a request. Teams building on Claude should therefore test refusal handling and fallback behaviour before the next Opus arrives, rather than discovering a quiet downgrade in production."
+          ]
+        },
+        {
+          "heading": "The quieter training change behind the block",
+          "body": [
+            "The visible block is only one of two measures. Anthropic says that since launching Claude Fable 5.2, it has made targeted changes to how publicly released models are trained, slowing how quickly each new model improves at LLM research and development, specifically pretraining methods, architectures and kernels. Both measures aim to keep released models from advancing substantially beyond Claude Opus 5.5 in this one area.",
+            "Anthropic reports an internal evaluation comparing Fable 5.2 with a version trained without those changes, saying honesty was at least as good and that hallucination, general coding and traditional machine learning landed within noise. That is the company's own evaluation, so it should be read as a claim rather than independent proof. Sulat also notes Anthropic has not said how much slower each model improves at LLM research, or how that is measured."
+          ]
+        },
+        {
+          "heading": "Compute multipliers, the exemption, and what to watch",
+          "body": [
+            "Anthropic's stated logic rests on compute multipliers, meaning algorithmic improvements that let a model reach the same capability with fewer chips. A medium multiplier might halve the hardware needed, and three halvings would divide compute demand by eight. Because such ideas can spread through papers, leaks, shared code or researchers changing jobs, Anthropic argues they cannot be recalled once released, unlike controlled hardware.",
+            "The sharpest criticism focuses on an exemption: Anthropic's internal research models do not carry these limits. The company argues discoveries made internally can be guarded, tested and slowed, while discoveries made by customers cannot. It also points to delaying its next major pretraining run by at least six weeks and testing a 14-day waiting period before using new frontier models on capabilities research. Whether rivals copy the policy, and how often ordinary work trips the block, will decide if this becomes an industry norm or a one-company experiment."
+          ]
+        }
+      ],
+      "id": "7352e2b42458",
+      "slug": "anthropic-to-block-claude-help-with-llm-pretraining-research-7352e2b42458",
+      "source": "AI Frontier Post",
+      "url": "https://aifrontierpost.com/articles/anthropic-next-opus-blocks-pretraining-research-dec18/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Anthropic to Block Claude Help With LLM Pretraining Research",
+      "publishedAt": "2026-12-20T04:01:24.759Z",
+      "updatedAt": "2026-12-20T04:01:24.759Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a web application development project.",
+        "label": "Explore web application development",
+        "href": "/services/web-application-development"
+      },
+      "readingTime": 4,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Google Launches Gemini Helium, a Faster AI Agent Model",
       "seoTitle": "Gemini Helium: Google's Faster AI Agent Model Explained",
@@ -142,7 +235,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "Anthropic Offers $100M to Test Claude AI Agent Biology Ideas",
