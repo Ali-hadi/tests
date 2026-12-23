@@ -9,93 +9,38 @@
 // Additionally, you should also exclude this file from your linter and/or formatter to prevent it from being checked or modified.
 
 import { Route as rootRouteImport } from './routes/__root'
-import { Route as WhatWeBuildRouteImport } from './routes/what-we-build'
-import { Route as ToolsRouteImport } from './routes/tools'
-import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
-import { Route as TechnologiesRouteImport } from './routes/technologies'
-import { Route as ServicesRouteImport } from './routes/services'
-import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
-import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
-import { Route as PricingRouteImport } from './routes/pricing'
-import { Route as PortfolioRouteImport } from './routes/portfolio'
-import { Route as ContactRouteImport } from './routes/contact'
-import { Route as BlogRouteImport } from './routes/blog'
-import { Route as AiSolutionsRouteImport } from './routes/ai-solutions'
-import { Route as AboutRouteImport } from './routes/about'
 import { Route as IndexRouteImport } from './routes/index'
-import { Route as ToolsWebsiteGeneratorRouteImport } from './routes/tools.website-generator'
-import { Route as ToolsThumbnailGeneratorRouteImport } from './routes/tools.thumbnail-generator'
-import { Route as ToolsResumeBuilderRouteImport } from './routes/tools.resume-builder'
-import { Route as ToolsProposalGeneratorRouteImport } from './routes/tools.proposal-generator'
-import { Route as ToolsPortfolioBuilderRouteImport } from './routes/tools.portfolio-builder'
-import { Route as ToolsDomainGeneratorRouteImport } from './routes/tools.domain-generator'
-import { Route as ToolsChatbotSaasRouteImport } from './routes/tools.chatbot-saas'
-import { Route as ToolsCaptionGeneratorRouteImport } from './routes/tools.caption-generator'
-import { Route as ToolsAiHumanizerRouteImport } from './routes/tools.ai-humanizer'
-import { Route as ToolsAiDetectorRouteImport } from './routes/tools.ai-detector'
-import { Route as ToolsToolIdRouteImport } from './routes/tools.$toolId'
-import { Route as ServicesServiceIdRouteImport } from './routes/services.$serviceId'
-import { Route as PortfolioProjectIdRouteImport } from './routes/portfolio.$projectId'
+import { Route as AboutRouteImport } from './routes/about'
+import { Route as AiSolutionsRouteImport } from './routes/ai-solutions'
+import { Route as BlogRouteImport } from './routes/blog'
+import { Route as ContactRouteImport } from './routes/contact'
+import { Route as PortfolioRouteImport } from './routes/portfolio'
+import { Route as PricingRouteImport } from './routes/pricing'
+import { Route as PrivacyPolicyRouteImport } from './routes/privacy-policy'
+import { Route as RefundPolicyRouteImport } from './routes/refund-policy'
+import { Route as ServicesRouteImport } from './routes/services'
+import { Route as TechnologiesRouteImport } from './routes/technologies'
+import { Route as TermsAndConditionsRouteImport } from './routes/terms-and-conditions'
+import { Route as ToolsRouteImport } from './routes/tools'
+import { Route as WhatWeBuildRouteImport } from './routes/what-we-build'
 import { Route as BlogSlugRouteImport } from './routes/blog.$slug'
+import { Route as PortfolioProjectIdRouteImport } from './routes/portfolio.$projectId'
+import { Route as ServicesServiceIdRouteImport } from './routes/services.$serviceId'
+import { Route as ToolsToolIdRouteImport } from './routes/tools.$toolId'
+import { Route as ToolsAiDetectorRouteImport } from './routes/tools.ai-detector'
+import { Route as ToolsAiHumanizerRouteImport } from './routes/tools.ai-humanizer'
+import { Route as ToolsCaptionGeneratorRouteImport } from './routes/tools.caption-generator'
+import { Route as ToolsChatbotSaasRouteImport } from './routes/tools.chatbot-saas'
+import { Route as ToolsDomainGeneratorRouteImport } from './routes/tools.domain-generator'
+import { Route as ToolsPortfolioBuilderRouteImport } from './routes/tools.portfolio-builder'
+import { Route as ToolsProposalGeneratorRouteImport } from './routes/tools.proposal-generator'
+import { Route as ToolsResumeBuilderRouteImport } from './routes/tools.resume-builder'
+import { Route as ToolsThumbnailGeneratorRouteImport } from './routes/tools.thumbnail-generator'
+import { Route as ToolsWebsiteGeneratorRouteImport } from './routes/tools.website-generator'
 
-const WhatWeBuildRoute = WhatWeBuildRouteImport.update({
-  id: '/what-we-build',
-  path: '/what-we-build',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ToolsRoute = ToolsRouteImport.update({
-  id: '/tools',
-  path: '/tools',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
-  id: '/terms-and-conditions',
-  path: '/terms-and-conditions',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const TechnologiesRoute = TechnologiesRouteImport.update({
-  id: '/technologies',
-  path: '/technologies',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ServicesRoute = ServicesRouteImport.update({
-  id: '/services',
-  path: '/services',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const RefundPolicyRoute = RefundPolicyRouteImport.update({
-  id: '/refund-policy',
-  path: '/refund-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
-  id: '/privacy-policy',
-  path: '/privacy-policy',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PricingRoute = PricingRouteImport.update({
-  id: '/pricing',
-  path: '/pricing',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const PortfolioRoute = PortfolioRouteImport.update({
-  id: '/portfolio',
-  path: '/portfolio',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const ContactRoute = ContactRouteImport.update({
-  id: '/contact',
-  path: '/contact',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const BlogRoute = BlogRouteImport.update({
-  id: '/blog',
-  path: '/blog',
-  getParentRoute: () => rootRouteImport,
-} as any)
-const AiSolutionsRoute = AiSolutionsRouteImport.update({
-  id: '/ai-solutions',
-  path: '/ai-solutions',
+const IndexRoute = IndexRouteImport.update({
+  id: '/',
+  path: '/',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AboutRoute = AboutRouteImport.update({
@@ -103,54 +48,84 @@ const AboutRoute = AboutRouteImport.update({
   path: '/about',
   getParentRoute: () => rootRouteImport,
 } as any)
-const IndexRoute = IndexRouteImport.update({
-  id: '/',
-  path: '/',
+const AiSolutionsRoute = AiSolutionsRouteImport.update({
+  id: '/ai-solutions',
+  path: '/ai-solutions',
   getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsWebsiteGeneratorRoute = ToolsWebsiteGeneratorRouteImport.update({
-  id: '/website-generator',
-  path: '/website-generator',
-  getParentRoute: () => ToolsRoute,
+const BlogRoute = BlogRouteImport.update({
+  id: '/blog',
+  path: '/blog',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsThumbnailGeneratorRoute = ToolsThumbnailGeneratorRouteImport.update({
-  id: '/thumbnail-generator',
-  path: '/thumbnail-generator',
-  getParentRoute: () => ToolsRoute,
+const ContactRoute = ContactRouteImport.update({
+  id: '/contact',
+  path: '/contact',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsResumeBuilderRoute = ToolsResumeBuilderRouteImport.update({
-  id: '/resume-builder',
-  path: '/resume-builder',
-  getParentRoute: () => ToolsRoute,
+const PortfolioRoute = PortfolioRouteImport.update({
+  id: '/portfolio',
+  path: '/portfolio',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsProposalGeneratorRoute = ToolsProposalGeneratorRouteImport.update({
-  id: '/proposal-generator',
-  path: '/proposal-generator',
-  getParentRoute: () => ToolsRoute,
+const PricingRoute = PricingRouteImport.update({
+  id: '/pricing',
+  path: '/pricing',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsPortfolioBuilderRoute = ToolsPortfolioBuilderRouteImport.update({
-  id: '/portfolio-builder',
-  path: '/portfolio-builder',
-  getParentRoute: () => ToolsRoute,
+const PrivacyPolicyRoute = PrivacyPolicyRouteImport.update({
+  id: '/privacy-policy',
+  path: '/privacy-policy',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsDomainGeneratorRoute = ToolsDomainGeneratorRouteImport.update({
-  id: '/domain-generator',
-  path: '/domain-generator',
-  getParentRoute: () => ToolsRoute,
+const RefundPolicyRoute = RefundPolicyRouteImport.update({
+  id: '/refund-policy',
+  path: '/refund-policy',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsChatbotSaasRoute = ToolsChatbotSaasRouteImport.update({
-  id: '/chatbot-saas',
-  path: '/chatbot-saas',
-  getParentRoute: () => ToolsRoute,
+const ServicesRoute = ServicesRouteImport.update({
+  id: '/services',
+  path: '/services',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsCaptionGeneratorRoute = ToolsCaptionGeneratorRouteImport.update({
-  id: '/caption-generator',
-  path: '/caption-generator',
-  getParentRoute: () => ToolsRoute,
+const TechnologiesRoute = TechnologiesRouteImport.update({
+  id: '/technologies',
+  path: '/technologies',
+  getParentRoute: () => rootRouteImport,
 } as any)
-const ToolsAiHumanizerRoute = ToolsAiHumanizerRouteImport.update({
-  id: '/ai-humanizer',
-  path: '/ai-humanizer',
+const TermsAndConditionsRoute = TermsAndConditionsRouteImport.update({
+  id: '/terms-and-conditions',
+  path: '/terms-and-conditions',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ToolsRoute = ToolsRouteImport.update({
+  id: '/tools',
+  path: '/tools',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const WhatWeBuildRoute = WhatWeBuildRouteImport.update({
+  id: '/what-we-build',
+  path: '/what-we-build',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const BlogSlugRoute = BlogSlugRouteImport.update({
+  id: '/$slug',
+  path: '/$slug',
+  getParentRoute: () => BlogRoute,
+} as any)
+const PortfolioProjectIdRoute = PortfolioProjectIdRouteImport.update({
+  id: '/$projectId',
+  path: '/$projectId',
+  getParentRoute: () => PortfolioRoute,
+} as any)
+const ServicesServiceIdRoute = ServicesServiceIdRouteImport.update({
+  id: '/$serviceId',
+  path: '/$serviceId',
+  getParentRoute: () => ServicesRoute,
+} as any)
+const ToolsToolIdRoute = ToolsToolIdRouteImport.update({
+  id: '/$toolId',
+  path: '/$toolId',
   getParentRoute: () => ToolsRoute,
 } as any)
 const ToolsAiDetectorRoute = ToolsAiDetectorRouteImport.update({
@@ -158,25 +133,50 @@ const ToolsAiDetectorRoute = ToolsAiDetectorRouteImport.update({
   path: '/ai-detector',
   getParentRoute: () => ToolsRoute,
 } as any)
-const ToolsToolIdRoute = ToolsToolIdRouteImport.update({
-  id: '/$toolId',
-  path: '/$toolId',
+const ToolsAiHumanizerRoute = ToolsAiHumanizerRouteImport.update({
+  id: '/ai-humanizer',
+  path: '/ai-humanizer',
   getParentRoute: () => ToolsRoute,
 } as any)
-const ServicesServiceIdRoute = ServicesServiceIdRouteImport.update({
-  id: '/$serviceId',
-  path: '/$serviceId',
-  getParentRoute: () => ServicesRoute,
+const ToolsCaptionGeneratorRoute = ToolsCaptionGeneratorRouteImport.update({
+  id: '/caption-generator',
+  path: '/caption-generator',
+  getParentRoute: () => ToolsRoute,
 } as any)
-const PortfolioProjectIdRoute = PortfolioProjectIdRouteImport.update({
-  id: '/$projectId',
-  path: '/$projectId',
-  getParentRoute: () => PortfolioRoute,
+const ToolsChatbotSaasRoute = ToolsChatbotSaasRouteImport.update({
+  id: '/chatbot-saas',
+  path: '/chatbot-saas',
+  getParentRoute: () => ToolsRoute,
 } as any)
-const BlogSlugRoute = BlogSlugRouteImport.update({
-  id: '/$slug',
-  path: '/$slug',
-  getParentRoute: () => BlogRoute,
+const ToolsDomainGeneratorRoute = ToolsDomainGeneratorRouteImport.update({
+  id: '/domain-generator',
+  path: '/domain-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsPortfolioBuilderRoute = ToolsPortfolioBuilderRouteImport.update({
+  id: '/portfolio-builder',
+  path: '/portfolio-builder',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsProposalGeneratorRoute = ToolsProposalGeneratorRouteImport.update({
+  id: '/proposal-generator',
+  path: '/proposal-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsResumeBuilderRoute = ToolsResumeBuilderRouteImport.update({
+  id: '/resume-builder',
+  path: '/resume-builder',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsThumbnailGeneratorRoute = ToolsThumbnailGeneratorRouteImport.update({
+  id: '/thumbnail-generator',
+  path: '/thumbnail-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
+const ToolsWebsiteGeneratorRoute = ToolsWebsiteGeneratorRouteImport.update({
+  id: '/website-generator',
+  path: '/website-generator',
+  getParentRoute: () => ToolsRoute,
 } as any)
 
 export interface FileRoutesByFullPath {
@@ -382,88 +382,11 @@ export interface RootRouteChildren {
 
 declare module '@tanstack/react-router' {
   interface FileRoutesByPath {
-    '/what-we-build': {
-      id: '/what-we-build'
-      path: '/what-we-build'
-      fullPath: '/what-we-build'
-      preLoaderRoute: typeof WhatWeBuildRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/tools': {
-      id: '/tools'
-      path: '/tools'
-      fullPath: '/tools'
-      preLoaderRoute: typeof ToolsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/terms-and-conditions': {
-      id: '/terms-and-conditions'
-      path: '/terms-and-conditions'
-      fullPath: '/terms-and-conditions'
-      preLoaderRoute: typeof TermsAndConditionsRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/technologies': {
-      id: '/technologies'
-      path: '/technologies'
-      fullPath: '/technologies'
-      preLoaderRoute: typeof TechnologiesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/services': {
-      id: '/services'
-      path: '/services'
-      fullPath: '/services'
-      preLoaderRoute: typeof ServicesRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/refund-policy': {
-      id: '/refund-policy'
-      path: '/refund-policy'
-      fullPath: '/refund-policy'
-      preLoaderRoute: typeof RefundPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/privacy-policy': {
-      id: '/privacy-policy'
-      path: '/privacy-policy'
-      fullPath: '/privacy-policy'
-      preLoaderRoute: typeof PrivacyPolicyRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/pricing': {
-      id: '/pricing'
-      path: '/pricing'
-      fullPath: '/pricing'
-      preLoaderRoute: typeof PricingRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/portfolio': {
-      id: '/portfolio'
-      path: '/portfolio'
-      fullPath: '/portfolio'
-      preLoaderRoute: typeof PortfolioRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/contact': {
-      id: '/contact'
-      path: '/contact'
-      fullPath: '/contact'
-      preLoaderRoute: typeof ContactRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/blog': {
-      id: '/blog'
-      path: '/blog'
-      fullPath: '/blog'
-      preLoaderRoute: typeof BlogRouteImport
-      parentRoute: typeof rootRouteImport
-    }
-    '/ai-solutions': {
-      id: '/ai-solutions'
-      path: '/ai-solutions'
-      fullPath: '/ai-solutions'
-      preLoaderRoute: typeof AiSolutionsRouteImport
+    '/': {
+      id: '/'
+      path: '/'
+      fullPath: '/'
+      preLoaderRoute: typeof IndexRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/about': {
@@ -473,74 +396,116 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AboutRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/': {
-      id: '/'
-      path: '/'
-      fullPath: '/'
-      preLoaderRoute: typeof IndexRouteImport
+    '/ai-solutions': {
+      id: '/ai-solutions'
+      path: '/ai-solutions'
+      fullPath: '/ai-solutions'
+      preLoaderRoute: typeof AiSolutionsRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/tools/website-generator': {
-      id: '/tools/website-generator'
-      path: '/website-generator'
-      fullPath: '/tools/website-generator'
-      preLoaderRoute: typeof ToolsWebsiteGeneratorRouteImport
-      parentRoute: typeof ToolsRoute
+    '/blog': {
+      id: '/blog'
+      path: '/blog'
+      fullPath: '/blog'
+      preLoaderRoute: typeof BlogRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/thumbnail-generator': {
-      id: '/tools/thumbnail-generator'
-      path: '/thumbnail-generator'
-      fullPath: '/tools/thumbnail-generator'
-      preLoaderRoute: typeof ToolsThumbnailGeneratorRouteImport
-      parentRoute: typeof ToolsRoute
+    '/contact': {
+      id: '/contact'
+      path: '/contact'
+      fullPath: '/contact'
+      preLoaderRoute: typeof ContactRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/resume-builder': {
-      id: '/tools/resume-builder'
-      path: '/resume-builder'
-      fullPath: '/tools/resume-builder'
-      preLoaderRoute: typeof ToolsResumeBuilderRouteImport
-      parentRoute: typeof ToolsRoute
+    '/portfolio': {
+      id: '/portfolio'
+      path: '/portfolio'
+      fullPath: '/portfolio'
+      preLoaderRoute: typeof PortfolioRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/proposal-generator': {
-      id: '/tools/proposal-generator'
-      path: '/proposal-generator'
-      fullPath: '/tools/proposal-generator'
-      preLoaderRoute: typeof ToolsProposalGeneratorRouteImport
-      parentRoute: typeof ToolsRoute
+    '/pricing': {
+      id: '/pricing'
+      path: '/pricing'
+      fullPath: '/pricing'
+      preLoaderRoute: typeof PricingRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/portfolio-builder': {
-      id: '/tools/portfolio-builder'
-      path: '/portfolio-builder'
-      fullPath: '/tools/portfolio-builder'
-      preLoaderRoute: typeof ToolsPortfolioBuilderRouteImport
-      parentRoute: typeof ToolsRoute
+    '/privacy-policy': {
+      id: '/privacy-policy'
+      path: '/privacy-policy'
+      fullPath: '/privacy-policy'
+      preLoaderRoute: typeof PrivacyPolicyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/domain-generator': {
-      id: '/tools/domain-generator'
-      path: '/domain-generator'
-      fullPath: '/tools/domain-generator'
-      preLoaderRoute: typeof ToolsDomainGeneratorRouteImport
-      parentRoute: typeof ToolsRoute
+    '/refund-policy': {
+      id: '/refund-policy'
+      path: '/refund-policy'
+      fullPath: '/refund-policy'
+      preLoaderRoute: typeof RefundPolicyRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/chatbot-saas': {
-      id: '/tools/chatbot-saas'
-      path: '/chatbot-saas'
-      fullPath: '/tools/chatbot-saas'
-      preLoaderRoute: typeof ToolsChatbotSaasRouteImport
-      parentRoute: typeof ToolsRoute
+    '/services': {
+      id: '/services'
+      path: '/services'
+      fullPath: '/services'
+      preLoaderRoute: typeof ServicesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/caption-generator': {
-      id: '/tools/caption-generator'
-      path: '/caption-generator'
-      fullPath: '/tools/caption-generator'
-      preLoaderRoute: typeof ToolsCaptionGeneratorRouteImport
-      parentRoute: typeof ToolsRoute
+    '/technologies': {
+      id: '/technologies'
+      path: '/technologies'
+      fullPath: '/technologies'
+      preLoaderRoute: typeof TechnologiesRouteImport
+      parentRoute: typeof rootRouteImport
     }
-    '/tools/ai-humanizer': {
-      id: '/tools/ai-humanizer'
-      path: '/ai-humanizer'
-      fullPath: '/tools/ai-humanizer'
-      preLoaderRoute: typeof ToolsAiHumanizerRouteImport
+    '/terms-and-conditions': {
+      id: '/terms-and-conditions'
+      path: '/terms-and-conditions'
+      fullPath: '/terms-and-conditions'
+      preLoaderRoute: typeof TermsAndConditionsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/tools': {
+      id: '/tools'
+      path: '/tools'
+      fullPath: '/tools'
+      preLoaderRoute: typeof ToolsRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/what-we-build': {
+      id: '/what-we-build'
+      path: '/what-we-build'
+      fullPath: '/what-we-build'
+      preLoaderRoute: typeof WhatWeBuildRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/blog/$slug': {
+      id: '/blog/$slug'
+      path: '/$slug'
+      fullPath: '/blog/$slug'
+      preLoaderRoute: typeof BlogSlugRouteImport
+      parentRoute: typeof BlogRoute
+    }
+    '/portfolio/$projectId': {
+      id: '/portfolio/$projectId'
+      path: '/$projectId'
+      fullPath: '/portfolio/$projectId'
+      preLoaderRoute: typeof PortfolioProjectIdRouteImport
+      parentRoute: typeof PortfolioRoute
+    }
+    '/services/$serviceId': {
+      id: '/services/$serviceId'
+      path: '/$serviceId'
+      fullPath: '/services/$serviceId'
+      preLoaderRoute: typeof ServicesServiceIdRouteImport
+      parentRoute: typeof ServicesRoute
+    }
+    '/tools/$toolId': {
+      id: '/tools/$toolId'
+      path: '/$toolId'
+      fullPath: '/tools/$toolId'
+      preLoaderRoute: typeof ToolsToolIdRouteImport
       parentRoute: typeof ToolsRoute
     }
     '/tools/ai-detector': {
@@ -550,33 +515,68 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsAiDetectorRouteImport
       parentRoute: typeof ToolsRoute
     }
-    '/tools/$toolId': {
-      id: '/tools/$toolId'
-      path: '/$toolId'
-      fullPath: '/tools/$toolId'
-      preLoaderRoute: typeof ToolsToolIdRouteImport
+    '/tools/ai-humanizer': {
+      id: '/tools/ai-humanizer'
+      path: '/ai-humanizer'
+      fullPath: '/tools/ai-humanizer'
+      preLoaderRoute: typeof ToolsAiHumanizerRouteImport
       parentRoute: typeof ToolsRoute
     }
-    '/services/$serviceId': {
-      id: '/services/$serviceId'
-      path: '/$serviceId'
-      fullPath: '/services/$serviceId'
-      preLoaderRoute: typeof ServicesServiceIdRouteImport
-      parentRoute: typeof ServicesRoute
+    '/tools/caption-generator': {
+      id: '/tools/caption-generator'
+      path: '/caption-generator'
+      fullPath: '/tools/caption-generator'
+      preLoaderRoute: typeof ToolsCaptionGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
     }
-    '/portfolio/$projectId': {
-      id: '/portfolio/$projectId'
-      path: '/$projectId'
-      fullPath: '/portfolio/$projectId'
-      preLoaderRoute: typeof PortfolioProjectIdRouteImport
-      parentRoute: typeof PortfolioRoute
+    '/tools/chatbot-saas': {
+      id: '/tools/chatbot-saas'
+      path: '/chatbot-saas'
+      fullPath: '/tools/chatbot-saas'
+      preLoaderRoute: typeof ToolsChatbotSaasRouteImport
+      parentRoute: typeof ToolsRoute
     }
-    '/blog/$slug': {
-      id: '/blog/$slug'
-      path: '/$slug'
-      fullPath: '/blog/$slug'
-      preLoaderRoute: typeof BlogSlugRouteImport
-      parentRoute: typeof BlogRoute
+    '/tools/domain-generator': {
+      id: '/tools/domain-generator'
+      path: '/domain-generator'
+      fullPath: '/tools/domain-generator'
+      preLoaderRoute: typeof ToolsDomainGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/portfolio-builder': {
+      id: '/tools/portfolio-builder'
+      path: '/portfolio-builder'
+      fullPath: '/tools/portfolio-builder'
+      preLoaderRoute: typeof ToolsPortfolioBuilderRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/proposal-generator': {
+      id: '/tools/proposal-generator'
+      path: '/proposal-generator'
+      fullPath: '/tools/proposal-generator'
+      preLoaderRoute: typeof ToolsProposalGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/resume-builder': {
+      id: '/tools/resume-builder'
+      path: '/resume-builder'
+      fullPath: '/tools/resume-builder'
+      preLoaderRoute: typeof ToolsResumeBuilderRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/thumbnail-generator': {
+      id: '/tools/thumbnail-generator'
+      path: '/thumbnail-generator'
+      fullPath: '/tools/thumbnail-generator'
+      preLoaderRoute: typeof ToolsThumbnailGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
+    '/tools/website-generator': {
+      id: '/tools/website-generator'
+      path: '/website-generator'
+      fullPath: '/tools/website-generator'
+      preLoaderRoute: typeof ToolsWebsiteGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
     }
   }
 }
