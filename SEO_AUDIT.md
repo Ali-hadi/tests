@@ -136,3 +136,5 @@ until the entries are real, evidenced client projects.
 Still needs the owner: repo secrets `OPENROUTER_API_KEY` +
 `NEWS_ALLOWED_IMAGE_HOSTS` (2-hourly `update-news` workflow blocked
 without them); Google Search Console verification.
+
+Deployment note 2026-12-23: @tanstack/react-start updated to 1.168.60 to clear Vercel CVE-2026-102989 security block; this commit retriggers production deployment.
