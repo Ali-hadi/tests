@@ -15,8 +15,8 @@
  * <= 1500 chars each, ~10 requests/minute per IP, ~12s per model attempt
  * with one fallback-model retry on overload (503/429).
  *
- * Requires GEMINI_API_KEY and/or GROQ_API_KEY set server-side (Vercel).
- * Gemini is primary; Groq is the automatic fallback on quota/overload.
+ * Requires GEMINI_API_KEY, GROQ_API_KEY and/or OPENAI_API_KEY set
+ * server-side (Vercel). Gemini is primary; Groq, then OpenAI, are fallbacks.
  * NOTE (follow-up for the site owner): add a matching entry to vercel.json
  * functions, e.g. "api/gemini.ts": { "maxDuration": 25 }, the same as
  * api/jarvis.ts, so long Gemini calls are not cut off on Hobby defaults.

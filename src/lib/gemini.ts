@@ -15,11 +15,15 @@
  *   retryable Gemini failures (429/503/timeout/network) — or a missing
  *   Gemini key — fall through to Groq's OpenAI-compatible endpoint. Safety
  *   blocks (422) never fall through. GROQ_MODEL overrides the default model.
+ * - Optional OpenAI fallback: when OPENAI_API_KEY is set in Vercel, it is
+ *   used after Gemini/Groq or on its own. OPENAI_MODEL overrides the default.
  */
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
 const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
 const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
+const OPENAI_API_URL = "https://api.openai.com/v1/responses";
+const OPENAI_DEFAULT_MODEL = "gpt-5.4-mini";
 
 /** Ordered fallback chain. First entry is the primary model. */
 export const GEMINI_MODELS = [
@@ -49,9 +53,13 @@ export function getGroqApiKey(): string | undefined {
   return process.env.GROQ_API_KEY?.trim() || undefined;
 }
 
+export function getOpenAiApiKey(): string | undefined {
+  return process.env.OPENAI_API_KEY?.trim() || undefined;
+}
+
 /** True when at least one AI provider key is configured server-side. */
 export function isAiConfigured(): boolean {
-  return Boolean(getGeminiApiKey() || getGroqApiKey());
+  return Boolean(getGeminiApiKey() || getGroqApiKey() || getOpenAiApiKey());
 }
 
 export type GeminiContent = {
@@ -230,6 +238,76 @@ async function callGroq(
   }
 }
 
+type OpenAiResponse = {
+  output_text?: unknown;
+  output?: Array<{
+    content?: Array<{ type?: string; text?: unknown }>;
+  }>;
+  error?: { message?: string };
+};
+
+async function callOpenAi(
+  apiKey: string,
+  options: GenerateTextOptions,
+): Promise<GenerateTextResult> {
+  const model = process.env.OPENAI_MODEL?.trim() || OPENAI_DEFAULT_MODEL;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 12_000);
+  try {
+    const input =
+      options.contents && options.contents.length > 0
+        ? options.contents.map((item) => ({
+            role: item.role === "model" ? "assistant" : "user",
+            content: item.text,
+          }))
+        : options.prompt;
+    const response = await fetch(OPENAI_API_URL, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        instructions: options.systemInstruction,
+        input,
+        max_output_tokens: options.maxOutputTokens ?? 1024,
+        temperature: options.temperature ?? 0.7,
+        store: false,
+      }),
+    });
+    const result = (await response.json().catch(() => ({}))) as OpenAiResponse;
+    if (!response.ok) {
+      throw new GeminiError(
+        `OpenAI returned ${response.status}: ${(result.error?.message ?? "request failed").slice(0, 200)}`,
+        response.status,
+        response.status === 429 || response.status >= 500,
+      );
+    }
+    const text =
+      typeof result.output_text === "string"
+        ? result.output_text.trim()
+        : (result.output ?? [])
+            .flatMap((item) => item.content ?? [])
+            .map((part) => (typeof part.text === "string" ? part.text : ""))
+            .join("")
+            .trim();
+    if (!text) {
+      throw new GeminiError("OpenAI returned an empty completion.", 502, false);
+    }
+    return { text, model: `openai:${model}` };
+  } catch (error) {
+    if (error instanceof GeminiError) throw error;
+    if ((error as Error)?.name === "AbortError") {
+      throw new GeminiError("OpenAI request timed out.", 504, true);
+    }
+    throw new GeminiError("OpenAI request failed.", 502, true);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
  * Generate text with Gemini, trying models in fallback order.
  * Tries the primary model first, then at most ONE fallback model on
@@ -240,7 +318,8 @@ export async function generateGeminiText(
 ): Promise<GenerateTextResult> {
   const apiKey = getGeminiApiKey();
   const groqKey = getGroqApiKey();
-  if (!apiKey && !groqKey) {
+  const openAiKey = getOpenAiApiKey();
+  if (!apiKey && !groqKey && !openAiKey) {
     throw new GeminiError("No AI provider key is configured.", 503, false);
   }
 
@@ -258,9 +337,19 @@ export async function generateGeminiText(
     }
   }
 
-  // Gemini missing or retryable failure: fall through to Groq when configured.
+  // Gemini missing or retryable failure: fall through to Groq, then OpenAI.
   if (groqKey) {
-    return callGroq(groqKey, options);
+    try {
+      return await callGroq(groqKey, options);
+    } catch (error) {
+      if (!openAiKey || !(error instanceof GeminiError) || !error.retryable) {
+        throw error;
+      }
+      lastError = error;
+    }
+  }
+  if (openAiKey) {
+    return callOpenAi(openAiKey, options);
   }
   throw (
     lastError ??
