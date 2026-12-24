@@ -15,14 +15,15 @@
  * <= 1500 chars each, ~10 requests/minute per IP, ~12s per model attempt
  * with one fallback-model retry on overload (503/429).
  *
- * Requires GEMINI_API_KEY set server-side (Vercel Project Settings).
+ * Requires GEMINI_API_KEY and/or GROQ_API_KEY set server-side (Vercel).
+ * Gemini is primary; Groq is the automatic fallback on quota/overload.
  * NOTE (follow-up for the site owner): add a matching entry to vercel.json
  * functions, e.g. "api/gemini.ts": { "maxDuration": 25 }, the same as
  * api/jarvis.ts, so long Gemini calls are not cut off on Hobby defaults.
  */
 import {
   generateGeminiText,
-  getGeminiApiKey,
+  isAiConfigured,
   GeminiError,
   type GeminiContent,
 } from "../src/lib/gemini.js";
@@ -135,7 +136,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
   }
   const tool = body.tool;
 
-  if (!getGeminiApiKey()) {
+  if (!isAiConfigured()) {
     return res.status(503).json({ error: "AI is not configured yet." });
   }
 
@@ -188,7 +189,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     return res.status(200).json({ result: text, model, mode: "ai" });
   } catch (error) {
     if (error instanceof GeminiError) {
-      if (error.status === 503 && !getGeminiApiKey()) {
+      if (error.status === 503 && !isAiConfigured()) {
         return res.status(503).json({ error: "AI is not configured yet." });
       }
       return res

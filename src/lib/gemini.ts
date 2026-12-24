@@ -11,9 +11,15 @@
  *   for new users (404) and are deliberately NOT in the chain.
  * - On failure the caller gets an honest GeminiError — never a canned fake
  *   result. Callers must surface an "AI is temporarily unavailable" message.
+ * - Optional Groq fallback (free tier): when GROQ_API_KEY is set in Vercel,
+ *   retryable Gemini failures (429/503/timeout/network) — or a missing
+ *   Gemini key — fall through to Groq's OpenAI-compatible endpoint. Safety
+ *   blocks (422) never fall through. GROQ_MODEL overrides the default model.
  */
 
 const GEMINI_API_BASE = "https://generativelanguage.googleapis.com/v1beta/models";
+const GROQ_API_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_DEFAULT_MODEL = "openai/gpt-oss-120b";
 
 /** Ordered fallback chain. First entry is the primary model. */
 export const GEMINI_MODELS = [
@@ -37,6 +43,15 @@ export class GeminiError extends Error {
 
 export function getGeminiApiKey(): string | undefined {
   return process.env.GEMINI_API_KEY?.trim() || undefined;
+}
+
+export function getGroqApiKey(): string | undefined {
+  return process.env.GROQ_API_KEY?.trim() || undefined;
+}
+
+/** True when at least one AI provider key is configured server-side. */
+export function isAiConfigured(): boolean {
+  return Boolean(getGeminiApiKey() || getGroqApiKey());
 }
 
 export type GeminiContent = {
@@ -151,6 +166,70 @@ async function callModel(
   }
 }
 
+
+type GroqResponse = {
+  choices?: Array<{ message?: { content?: unknown } }>;
+  error?: { message?: string };
+};
+
+async function callGroq(
+  apiKey: string,
+  options: GenerateTextOptions,
+): Promise<GenerateTextResult> {
+  const model = process.env.GROQ_MODEL?.trim() || GROQ_DEFAULT_MODEL;
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), options.timeoutMs ?? 12_000);
+  try {
+    const messages = [
+      ...(options.systemInstruction
+        ? [{ role: "system", content: options.systemInstruction }]
+        : []),
+      ...(options.contents && options.contents.length > 0
+        ? options.contents.map((item) => ({
+            role: item.role === "model" ? "assistant" : "user",
+            content: item.text,
+          }))
+        : [{ role: "user", content: options.prompt }]),
+    ];
+    const response = await fetch(GROQ_API_URL, {
+      method: "POST",
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${apiKey}`,
+      },
+      body: JSON.stringify({
+        model,
+        messages,
+        temperature: options.temperature ?? 0.7,
+        max_tokens: options.maxOutputTokens ?? 1024,
+      }),
+    });
+    const result = (await response.json().catch(() => ({}))) as GroqResponse;
+    if (!response.ok) {
+      throw new GeminiError(
+        `Groq returned ${response.status}: ${(result.error?.message ?? "request failed").slice(0, 200)}`,
+        response.status,
+        response.status === 429 || response.status >= 500,
+      );
+    }
+    const content = result.choices?.[0]?.message?.content;
+    const text = typeof content === "string" ? content.trim() : "";
+    if (!text) {
+      throw new GeminiError("Groq returned an empty completion.", 502, false);
+    }
+    return { text, model: `groq:${model}` };
+  } catch (error) {
+    if (error instanceof GeminiError) throw error;
+    if ((error as Error)?.name === "AbortError") {
+      throw new GeminiError("Groq request timed out.", 504, true);
+    }
+    throw new GeminiError("Groq request failed.", 502, true);
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 /**
  * Generate text with Gemini, trying models in fallback order.
  * Tries the primary model first, then at most ONE fallback model on
@@ -160,20 +239,28 @@ export async function generateGeminiText(
   options: GenerateTextOptions,
 ): Promise<GenerateTextResult> {
   const apiKey = getGeminiApiKey();
-  if (!apiKey) {
-    throw new GeminiError("GEMINI_API_KEY is not configured.", 503, false);
+  const groqKey = getGroqApiKey();
+  if (!apiKey && !groqKey) {
+    throw new GeminiError("No AI provider key is configured.", 503, false);
   }
 
-  const attempts = GEMINI_MODELS.slice(0, 2);
   let lastError: GeminiError | undefined;
-  for (const model of attempts) {
-    try {
-      const text = await callModel(model, apiKey, options);
-      return { text, model };
-    } catch (error) {
-      if (!(error instanceof GeminiError) || !error.retryable) throw error;
-      lastError = error;
+  if (apiKey) {
+    const attempts = GEMINI_MODELS.slice(0, 2);
+    for (const model of attempts) {
+      try {
+        const text = await callModel(model, apiKey, options);
+        return { text, model };
+      } catch (error) {
+        if (!(error instanceof GeminiError) || !error.retryable) throw error;
+        lastError = error;
+      }
     }
+  }
+
+  // Gemini missing or retryable failure: fall through to Groq when configured.
+  if (groqKey) {
+    return callGroq(groqKey, options);
   }
   throw (
     lastError ??
