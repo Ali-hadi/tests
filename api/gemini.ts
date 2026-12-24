@@ -25,14 +25,14 @@ import {
   getGeminiApiKey,
   GeminiError,
   type GeminiContent,
-} from "../src/lib/gemini";
+} from "../src/lib/gemini.js";
 import {
   buildToolPrompt,
   buildJarvisSystemPrompt,
   GEMINI_TOOL_IDS,
   TOOL_TONES,
   type GeminiToolId,
-} from "../src/lib/gemini-prompts";
+} from "../src/lib/gemini-prompts.js";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type ApiRequest = {
@@ -112,7 +112,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const host = req.headers.host;
   const origin = req.headers.origin;
-  if (origin && host && new URL(origin).host !== host) {
+  if (typeof origin === "string" && host && new URL(origin).host !== host) {
     return res.status(403).json({ error: "Request not allowed" });
   }
 

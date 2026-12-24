@@ -1,4 +1,4 @@
-import { serviceGroups } from "../src/lib/service-seo";
+import { serviceGroups } from "../src/lib/service-seo.js";
 
 type ChatMessage = { role: "user" | "assistant"; content: string };
 type ApiRequest = {
@@ -47,7 +47,7 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
 
   const host = req.headers.host;
   const origin = req.headers.origin;
-  if (origin && host && new URL(origin).host !== host) {
+  if (typeof origin === "string" && host && new URL(origin).host !== host) {
     return res.status(403).json({ error: "Request not allowed" });
   }
 

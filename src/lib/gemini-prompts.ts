@@ -7,7 +7,7 @@
  * the detector returns a qualitative estimate with reasoning, not a
  * precise percentage presented as fact.
  */
-import { serviceGroups } from "./service-seo";
+import { serviceGroups } from "./service-seo.js";
 
 export const GEMINI_TOOL_IDS = [
   "ai-humanizer",
