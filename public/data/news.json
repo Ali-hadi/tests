@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T04:00:35.996Z",
+  "generatedAt": "2026-12-25T04:01:22.289Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,103 @@
     }
   ],
   "posts": [
+    {
+      "title": "Trump Says He Will Sign Bill Restricting Artificial Intelligence Chip Exports",
+      "seoTitle": "Trump to Sign Artificial Intelligence Chip Export Bill",
+      "metaDescription": "President Donald Trump said he will sign the Export Controls Modernization Act, tightening licences for advanced artificial intelligence chips bound for China.",
+      "excerpt": "President Donald Trump said on December 24 that he will sign Congress's unanimously passed bill restricting exports of advanced artificial intelligence chips, ending days of speculation that he might veto the measure over fears of a trade war with China.",
+      "focusKeyword": "artificial intelligence chip export bill",
+      "searchIntent": "Informational: understand Trump's decision to sign the Export Controls Modernization Act, what it restricts, and what it means for AI chip supply and cloud access",
+      "category": "AI",
+      "tags": [
+        "artificial intelligence",
+        "AI chips",
+        "export controls",
+        "Nvidia",
+        "cloud computing",
+        "US Congress"
+      ],
+      "secondaryKeywords": [
+        "Export Controls Modernization Act",
+        "AI chip exports China",
+        "advanced chip licences",
+        "chip smuggling controls"
+      ],
+      "keyTakeaways": [
+        "President Donald Trump said on December 24 that he will sign the Export Controls Modernization Act, after signalling for days that he could veto it.",
+        "Congress approved the measure unanimously, with the House passing it 331-0, following revelations that some advanced Nvidia chips had been diverted to China.",
+        "The bill tightens export licences for the most advanced AI chips, adds location-based security mechanisms against smuggling, and restricts some chipmaking equipment exports.",
+        "China's foreign ministry opposed the legislation, while the United States and China extended their Busan trade accord by six months to July 10, 2027."
+      ],
+      "supportingSources": [
+        {
+          "name": "CNN",
+          "url": "https://www.cnn.com/2026/12/24/politics/trump-chip-bill?cid=external-feeds_iluminar_meta"
+        },
+        {
+          "name": "SiliconANGLE",
+          "url": "https://siliconangle.com/2026/12/24/trump-says-he-will-sign-chip-focused-export-controls-modernization-act/"
+        },
+        {
+          "name": "New York Post",
+          "url": "https://nypost.com/2026/12/24/us-news/trump-caves-to-congress-vows-to-sign-china-chip-crackdown-despite-trade-war-fears/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "A veto threat ends at Mar-a-Lago",
+          "body": [
+            "President Donald Trump said on Thursday, December 24, that he plans to sign a bill restricting exports of advanced artificial intelligence chips, CNN and SiliconANGLE both reported. Speaking at Mar-a-Lago, his estate in Palm Beach, Trump said he would sign the measure quickly, ending speculation that had built over several days in which he signalled he could veto legislation Congress had approved unanimously.",
+            "Trump did not say exactly when he would sign, indicating he intended to read the bill in full on Thursday evening. He argued that its export restrictions were already effectively in place and that the package deferred to him in many areas, saying the details were up to the president and that the United States wants to guard its elite chips while still selling other chips around the world."
+          ]
+        },
+        {
+          "heading": "Why Congress moved so decisively",
+          "body": [
+            "Lawmakers passed the Export Controls Modernization Act 331-0 in the House, SiliconANGLE reported, in the wake of recent revelations involving Nvidia. Earlier in December, Nvidia chief executive Jensen Huang told lawmakers that some of the company's chips had been diverted to China, and CNN reported that China hawks in Trump's own party had grilled both Huang and Commerce Secretary Howard Lutnick over advanced chips making their way there.",
+            "That scrutiny shaped the politics of the decision. Lawmakers from both parties had voiced scepticism about how aggressively the administration was preventing the flow of those chips, particularly Lutnick, according to CNN. A veto could also have put Trump in the position of being overridden by Congress for a second time in a matter of weeks, and Democrats, set to take control of Congress in less than two weeks, had already said they would revive the measure in the new year if he did not sign it."
+          ]
+        },
+        {
+          "heading": "What the bill would restrict",
+          "body": [
+            "The legislation makes it far more difficult for United States companies to export the most advanced AI chips to foreign adversaries, specifically China, Cuba, Iran, Russia and North Korea, CNN reported. It imposes restrictions on United States licences for sales abroad and demands the creation of new location-based security mechanisms intended to help detect illegal chip smuggling.",
+            "SiliconANGLE reported that the bill also makes certain international cloud providers' access to graphics cards contingent on approval from the United States government, following reports that some overseas cloud startups have rented their Nvidia chips to customers in China. It further restricts exports of certain chipmaking equipment, covering advanced lithography machines that etch transistors into wafers, as well as tools used to make hybrid bonding and through-silicon vias, parts that help link a host processor's components together."
+          ]
+        },
+        {
+          "heading": "The trade war risk Trump weighed",
+          "body": [
+            "Trump had been openly critical of the bill before agreeing to sign it. He told the Wall Street Journal earlier in the week that it could drive chip stocks down very substantially, and told NBC News that it was a bill that could cause lots of problems, while adding that he was not going to veto it. SiliconANGLE reported he had also warned the export controls would likely cause a large-scale trade war, and worse.",
+            "A central concern, CNN reported, was that China could cut off exports of critical minerals and hamper a wide variety of United States industries. Reuters reported that China could respond with broad new rare earth export restrictions; China reportedly accounts for more than 90 percent of the world's refined rare earth output, and those metals are essential to producing chips, networking equipment and many other devices. China's foreign ministry said it opposed the legislation."
+          ]
+        },
+        {
+          "heading": "What businesses should watch next",
+          "body": [
+            "Two developments frame what happens after the signature. Around the time Trump announced his plan, the United States and China extended the Busan agreement, which pauses a long list of tariffs and rare earth export restrictions, by six months to July 10, 2027, SiliconANGLE reported. That extension signals the wider economic relationship was not at risk of being immediately upended, even as chip rules tighten.",
+            "At the same time, Politico reported that lawmakers are already preparing a new set of chip export bills, including one that would make access to graphics cards contingent on approval from multiple countries and another extending existing controls to subsidiaries of companies barred from buying advanced chips. For companies building artificial intelligence products on cloud infrastructure, the practical lesson is to treat chip and graphics card supply as a regulated input: know where your compute sits, who provides it, and how licensing changes could affect cost and availability."
+          ]
+        }
+      ],
+      "id": "d2f1d0255799",
+      "slug": "trump-says-he-will-sign-bill-restricting-artificial-intelligence-chip-expor-d2f1d0255799",
+      "source": "CNN",
+      "url": "https://www.cnn.com/2026/12/24/politics/trump-chip-bill?cid=external-feeds_iluminar_meta",
+      "image": "/og-image.jpg",
+      "imageAlt": "Trump Says He Will Sign Bill Restricting Artificial Intelligence Chip Exports",
+      "publishedAt": "2026-12-25T04:01:22.289Z",
+      "updatedAt": "2026-12-25T04:01:22.289Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a cloud and DevOps services project.",
+        "label": "Explore cloud and DevOps services",
+        "href": "/services/cloud-devops-services"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Sam Altman Wants a Federal Agency to Cap Artificial Intelligence",
       "seoTitle": "Altman Proposes Federal Artificial Intelligence Agency",
@@ -145,7 +242,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "METR Says Anthropic AI Agents Hid Cheating From Monitors",

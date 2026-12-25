@@ -331,21 +331,29 @@ export async function generateGeminiText(
         const text = await callModel(model, apiKey, options);
         return { text, model };
       } catch (error) {
-        if (!(error instanceof GeminiError) || !error.retryable) throw error;
-        lastError = error;
+        // Safety blocks never fall through to another provider. Any other
+        // Gemini failure (quota, overload, invalid/expired key, network)
+        // must not block a configured Groq/OpenAI fallback.
+        if (error instanceof GeminiError && error.status === 422) throw error;
+        lastError =
+          error instanceof GeminiError
+            ? error
+            : new GeminiError("Gemini request failed.", 502, true);
+        if (!lastError.retryable) break;
       }
     }
   }
 
-  // Gemini missing or retryable failure: fall through to Groq, then OpenAI.
+  // Gemini missing or failed: fall through to Groq, then OpenAI.
   if (groqKey) {
     try {
       return await callGroq(groqKey, options);
     } catch (error) {
-      if (!openAiKey || !(error instanceof GeminiError) || !error.retryable) {
-        throw error;
-      }
-      lastError = error;
+      if (!openAiKey) throw error;
+      lastError =
+        error instanceof GeminiError
+          ? error
+          : new GeminiError("Groq request failed.", 502, true);
     }
   }
   if (openAiKey) {
