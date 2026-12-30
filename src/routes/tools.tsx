@@ -34,7 +34,7 @@ export const Route = createFileRoute("/tools")({
     return createSeo({
       title: "AI Tools Suite | AiTouchSolutions",
       description:
-        "Explore AiTouchSolutions AI tools for humanizing text, AI detection, resumes, thumbnails, proposals, websites, captions, domains, portfolios, and chatbots.",
+        "Explore AiTouchSolutions AI tools for humanizing text, AI detection, resumes, thumbnails, proposals, websites, captions, domains, portfolios, chatbots, and browser-based video animation.",
       path: "/tools",
       keywords: [
         "AI tools",
@@ -305,6 +305,23 @@ export const tools: Tool[] = [
     backend: ["Portfolio database", "Deploy integration", "Form handling", "Asset storage"],
   },
   {
+    id: "video-generator",
+    name: "AI Video Generator",
+    shortName: "Video",
+    category: "Animation",
+    summary: "Create stylized 2D and 3D animated stories with captions and your own audio. Render and export on your device without video credits.",
+    icon: Image,
+    accent: "violet",
+    metricLabel: "Credits",
+    metricValue: "None",
+    placeholder: "Describe your animated story...",
+    sample: "A blue robot walks through a rainy city. Then it waves.",
+    features: ["Custom scenes", "2D and 3D", "Captions", "Own audio"],
+    workflows: ["Write a story", "Choose animation style", "Edit shots", "Export video"],
+    outputs: ["MP4 or WebM", "Saved project"],
+    backend: ["On-device renderer", "Browser video codecs"],
+  },
+  {
     id: "chatbot-saas",
     name: "AI Chatbot SaaS",
     shortName: "Chatbot",
@@ -341,6 +358,7 @@ const toolPagePaths = {
   "caption-generator": "/tools/caption-generator",
   "domain-generator": "/tools/domain-generator",
   "portfolio-builder": "/tools/portfolio-builder",
+  "video-generator": "/tools/video-generator",
   "chatbot-saas": "/tools/chatbot-saas",
 } as const;
 
@@ -349,16 +367,16 @@ export function getToolPagePath(toolId: string) {
 }
 
 const highlights = [
-  { label: "AI tools", value: "10", icon: BrainCircuit },
+  { label: "Tools", value: String(tools.length), icon: BrainCircuit },
   { label: "Interface modules", value: "Reusable", icon: Layers3 },
-  { label: "Export format", value: "TXT", icon: Download },
+  { label: "Exports", value: "Text/Video", icon: Download },
   { label: "Built for scale", value: "MERN ready", icon: ShieldCheck },
 ];
 
 const faqs = [
   {
     q: "Are these tools connected to a real AI model?",
-    a: "Yes — the tools are connected to Google Gemini. Press Submit on any tool page and the result is generated live by the model. Results are AI-generated, so review them before using. The detector gives a likelihood estimate, not a definitive verdict, and the domain tool does not check live availability.",
+    a: "The text tools are connected to Google Gemini. The video generator is different: its local procedural renderer works in your browser without video API credits. Review AI-generated results before using them. The detector gives a likelihood estimate, not a definitive verdict, and the domain tool does not check live availability.",
   },
   {
     q: "Is the layout Adsense and SEO friendly?",
@@ -366,7 +384,7 @@ const faqs = [
   },
   {
     q: "Can users save history?",
-    a: "History is kept only in this browser session. Nothing is saved to an account — there is no login or database connected yet.",
+    a: "Text-tool history stays in the browser session. Story Studio projects can be saved on-device and exported as project files. There is no account database attached.",
   },
   {
     q: "Does it support mobile users?",
@@ -471,12 +489,12 @@ function ToolsHubPage() {
             <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_420px] lg:items-end">
               <div>
                 <h1 className="font-display max-w-5xl text-5xl font-bold leading-[0.94] tracking-[-0.04em] md:text-7xl lg:text-8xl">
-                  Ten AI tools in one <span className="gradient-text">hub</span>.
+                  Creative and AI tools in one <span className="gradient-text">hub</span>.
                 </h1>
                 <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted-foreground lg:text-lg">
                   Humanizer, detector, resume builder, thumbnail generator, proposal writer, website
-                  generator, captions, domains, portfolio builder, and chatbot SaaS interface in one
-                  responsive tools page — now powered by Google Gemini.
+                  generator, captions, domains, portfolio builder, chatbot SaaS, and video animation.
+                  Gemini powers the text tools; the Story Studio renders video on your own device.
                 </p>
                 <div className="mt-10 flex flex-wrap gap-3">
                   <a
@@ -519,7 +537,7 @@ function ToolsHubPage() {
               Complete catalog
             </p>
             <h2 className="mt-4 max-w-4xl font-display text-4xl font-bold tracking-tight lg:text-6xl">
-              Every tool has its own workflow, AI-generated output, and connected backend.
+              Every tool has a focused workflow, with text assistance or local video rendering.
             </h2>
           </Reveal>
           <div className="mt-14 grid gap-5 md:grid-cols-2 xl:grid-cols-3">

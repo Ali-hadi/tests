@@ -28,6 +28,7 @@ const toolLinks = [
   { to: "/tools/domain-generator", label: "Domain Generator" },
   { to: "/tools/portfolio-builder", label: "Portfolio Builder" },
   { to: "/tools/chatbot-saas", label: "Chatbot SaaS" },
+  { to: "/tools/video-generator", label: "Video Generator" },
 ] as const;
 
 export function Nav() {

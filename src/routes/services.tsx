@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useChildMatches } from "@tanstack/react-router";
 import { ArrowRight } from "lucide-react";
 import { Reveal } from "@/components/site/Reveal";
 import { organicServiceKeywords, serviceGroups, serviceLandingPages } from "@/lib/service-seo";
@@ -24,8 +24,13 @@ export const Route = createFileRoute("/services")({
     });
     return seo;
   },
-  component: ServicesPage,
+  component: ServicesRoutePage,
 });
+
+function ServicesRoutePage() {
+  const childMatches = useChildMatches();
+  return childMatches.length ? <Outlet /> : <ServicesPage />;
+}
 
 function ServicesPage() {
   const servicesJsonLd = {
@@ -60,8 +65,9 @@ function ServicesPage() {
               Everything you need to build, <span className="gradient-text">launch & scale</span>.
             </h1>
             <p className="mt-10 max-w-2xl text-lg leading-relaxed text-muted-foreground">
-              Indexable service pages for AI agents, automation, SaaS, web apps, mobile apps,
-              CRM/ERP, commerce, dashboards, cloud, DevOps, cybersecurity, and dedicated developers.
+              Explore our AI agent, workflow automation, SaaS, web and mobile app development,
+              CRM/ERP, commerce, dashboard, cloud, DevOps, cybersecurity, and dedicated developer
+              services.
             </p>
           </Reveal>
         </div>
