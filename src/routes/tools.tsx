@@ -17,6 +17,7 @@ import {
   Megaphone,
   PenLine,
   SearchCheck,
+  Scale,
   ShieldCheck,
   Sparkles,
   WandSparkles,
@@ -34,7 +35,7 @@ export const Route = createFileRoute("/tools")({
     return createSeo({
       title: "AI Tools Suite | AiTouchSolutions",
       description:
-        "Explore AiTouchSolutions AI tools for humanizing text, AI detection, resumes, thumbnails, proposals, websites, captions, domains, portfolios, chatbots, and browser-based video animation.",
+        "Explore AiTouchSolutions AI tools for humanizing text, AI detection, resumes, thumbnails, proposals, websites, captions, domains, portfolios, chatbots, browser-based video animation, and weight conversion.",
       path: "/tools",
       keywords: [
         "AI tools",
@@ -322,6 +323,23 @@ export const tools: Tool[] = [
     backend: ["On-device renderer", "Browser video codecs"],
   },
   {
+    id: "weight-converter",
+    name: "Weight Converter",
+    shortName: "Weight",
+    category: "Calculator",
+    summary: "Convert kilograms, pounds, grams, ounces, milligrams and metric tonnes instantly on your device, without sign-up or credits.",
+    icon: Scale,
+    accent: "teal",
+    metricLabel: "Credits",
+    metricValue: "None",
+    placeholder: "Enter an amount",
+    sample: "1",
+    features: ["Six mass units", "Instant results", "Swap units", "Copy result"],
+    workflows: ["Enter amount", "Choose units", "Copy result"],
+    outputs: ["Converted weight"],
+    backend: ["On-device calculation"],
+  },
+  {
     id: "chatbot-saas",
     name: "AI Chatbot SaaS",
     shortName: "Chatbot",
@@ -359,6 +377,7 @@ const toolPagePaths = {
   "domain-generator": "/tools/domain-generator",
   "portfolio-builder": "/tools/portfolio-builder",
   "video-generator": "/tools/video-generator",
+  "weight-converter": "/tools/weight-converter",
   "chatbot-saas": "/tools/chatbot-saas",
 } as const;
 
@@ -376,7 +395,7 @@ const highlights = [
 const faqs = [
   {
     q: "Are these tools connected to a real AI model?",
-    a: "The text tools are connected to Google Gemini. The video generator is different: its local procedural renderer works in your browser without video API credits. Review AI-generated results before using them. The detector gives a likelihood estimate, not a definitive verdict, and the domain tool does not check live availability.",
+    a: "The text tools are connected to Google Gemini. The video generator and weight converter are different: they work in your browser without API credits. Review AI-generated results before using them. The detector gives a likelihood estimate, not a definitive verdict, and the domain tool does not check live availability.",
   },
   {
     q: "Is the layout Adsense and SEO friendly?",
@@ -489,12 +508,12 @@ function ToolsHubPage() {
             <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_420px] lg:items-end">
               <div>
                 <h1 className="font-display max-w-5xl text-5xl font-bold leading-[0.94] tracking-[-0.04em] md:text-7xl lg:text-8xl">
-                  Creative and AI tools in one <span className="gradient-text">hub</span>.
+                  Creative, AI and everyday tools in one <span className="gradient-text">hub</span>.
                 </h1>
                 <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted-foreground lg:text-lg">
                   Humanizer, detector, resume builder, thumbnail generator, proposal writer, website
-                  generator, captions, domains, portfolio builder, chatbot SaaS, and video animation.
-                  Gemini powers the text tools; the Story Studio renders video on your own device.
+                  generator, captions, domains, portfolio builder, chatbot SaaS, video animation and weight conversion.
+                  Gemini powers the text tools; the Story Studio and weight calculator work on your own device.
                 </p>
                 <div className="mt-10 flex flex-wrap gap-3">
                   <a

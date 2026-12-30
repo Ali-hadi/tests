@@ -14,6 +14,7 @@
     "preview": "vite preview",
     "update:news": "node scripts/publish-content.mjs",
     "triage:legacy-content": "node scripts/triage-legacy-content.mjs",
+    "test:weight": "node --test scripts/test-mass-converter.mjs",
     "test:content": "node scripts/test-content-gate.mjs",
     "validate:seo": "node scripts/validate-built-seo.mjs",
     "lint": "eslint .",

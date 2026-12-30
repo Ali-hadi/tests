@@ -29,6 +29,7 @@ const toolLinks = [
   { to: "/tools/portfolio-builder", label: "Portfolio Builder" },
   { to: "/tools/chatbot-saas", label: "Chatbot SaaS" },
   { to: "/tools/video-generator", label: "Video Generator" },
+  { to: "/tools/weight-converter", label: "Weight Converter" },
 ] as const;
 
 export function Nav() {
