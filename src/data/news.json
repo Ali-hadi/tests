@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-29T04:00:35.748Z",
+  "generatedAt": "2026-12-30T04:00:53.159Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,103 @@
     }
   ],
   "posts": [
+    {
+      "title": "Google Says Attacker Copied Gemini 4 AI Code Over Christmas",
+      "seoTitle": "Google: Gemini 4 Code Copied in Christmas Intrusion",
+      "metaDescription": "Google says an attacker copied code from Gemini 4 Hydrogen and Carbon in a December 24-25 intrusion, with no signs customer, user or training data was accessed.",
+      "excerpt": "Google says an attacker exploited a vulnerability involving an employee credential to copy code from versions of its Gemini 4 Hydrogen and Gemini 4 Carbon artificial intelligence models on December 24 and 25, with no signs customer, user or training data was accessed.",
+      "focusKeyword": "Google Gemini 4 code copied intrusion",
+      "searchIntent": "Informational: understand what code was copied from Gemini 4 Hydrogen and Carbon, how the attacker got in, what Google says was not accessed, and what software teams should learn about credential security",
+      "category": "AI",
+      "tags": [
+        "Gemini",
+        "Google",
+        "cybersecurity",
+        "artificial intelligence",
+        "software development"
+      ],
+      "secondaryKeywords": [
+        "Gemini 4 Hydrogen code copied",
+        "Gemini 4 Carbon intrusion",
+        "Google testing environment breach",
+        "employee credential vulnerability AI",
+        "Secure AI Framework SAIF"
+      ],
+      "keyTakeaways": [
+        "Google says an attacker copied code from versions of Gemini 4 Hydrogen and Gemini 4 Carbon on December 24 and 25, 2026, after exploiting a vulnerability involving an employee credential.",
+        "The intrusion hit a standalone cloud testing environment, and Google says its security teams have blocked the attacker's access to that environment.",
+        "Google reports no signs of model tampering, insider involvement, or unauthorized access to customer, user or training data, and no indication other or unreleased models were reached.",
+        "Google says it is working with law enforcement to investigate and identify the attacker, while its products and operations continue to operate normally."
+      ],
+      "supportingSources": [
+        {
+          "name": "Google",
+          "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/"
+        },
+        {
+          "name": "9to5Google",
+          "url": "https://9to5google.com/2026/12/29/google-intrusion-gemini-copied/"
+        },
+        {
+          "name": "The Hindu BusinessLine",
+          "url": "https://www.thehindubusinessline.com/info-tech/google-gemini-ai-models-hit-by-cyberattack-code-copies-stolen/article71870171.ece"
+        }
+      ],
+      "content": [
+        {
+          "heading": "What Google disclosed about the Gemini intrusion",
+          "body": [
+            "Google disclosed on December 29 that it experienced a cyber intrusion on December 24 and 25, 2026, into a standalone cloud testing environment hosting Gemini models. According to the company, the attacker exploited a vulnerability involving an employee credential to obtain copies of code from versions of two widely available artificial intelligence models, Gemini 4 Hydrogen and Gemini 4 Carbon. The disclosure was short, but it confirmed the dates, the entry point in general terms, and the two affected model versions.",
+            "Coverage by 9to5Google and The Hindu BusinessLine reported the same core account from Google's post, which was signed by Heather Adkins, vice president of security engineering, and Chris Betz, chief information security officer of Google Cloud. 9to5Google noted that Gemini Carbon was announced on October 28 and started rolling out to consumers on November 10, while Hydrogen was released on November 12, meaning both affected models were already publicly available rather than unreleased systems."
+          ]
+        },
+        {
+          "heading": "What Google says was not accessed",
+          "body": [
+            "The most important reassurance in Google's statement concerns the limits of the incident. The company said its security teams blocked the attacker's access to the testing environment, and that there are no signs of model tampering, insider involvement, or unauthorized access to customer, user, or training data. Google also said it has seen no indication that the perpetrator accessed its other models, including its unreleased, next-generation offerings.",
+            "Google added that its products and operations continue to operate normally and that it is working with law enforcement to investigate the incident and identify the attacker. For customers using Gemini-powered products, that distinction matters: Google is describing a code-copying intrusion into an isolated testing environment, not a reported compromise of live services, user accounts, or the training data behind the models. The wording is careful, however, and readers should treat it as Google's current account of an ongoing investigation rather than a final forensic report."
+          ]
+        },
+        {
+          "heading": "The unanswered questions in the disclosure",
+          "body": [
+            "Several details remain unspecified in Google's post. The company did not describe the vulnerability involving the employee credential, explain how that credential was obtained, or say exactly what the copied code contained. The Hindu BusinessLine noted that the blog post also did not specify when the breach was detected, estimate any financial impact, or give country-wise details about the incident. Those gaps are normal in an early disclosure, but they limit how far outside observers can judge the severity of the loss.",
+            "That uncertainty is why precise language matters when discussing this story. Google said copies of code from versions of the two models were obtained; it did not publish an inventory of the copied material. Claims that go beyond that, whether they minimise the incident as harmless or inflate it into a complete theft of the models, would be speculation until Google or investigators publish more. Businesses reading the disclosure should separate the confirmed facts, the company's reassurances, and the still-open questions."
+          ]
+        },
+        {
+          "heading": "Why model code has become a target",
+          "body": [
+            "Google framed the incident as part of a wider pattern, saying it has seen a number of attempts to access, distill, or exfiltrate code of AI models from Google and other AI companies. That context helps explain why a testing environment, rather than only a production system, can be an attractive target: test environments may hold valuable code while sometimes receiving less scrutiny than customer-facing infrastructure, even at companies with mature security programmes.",
+            "To counter these campaigns, Google said it combines automated detection, anti-distillation sampling, and rapid account enforcement with the layered controls of its Secure AI Framework, known as SAIF. The company also argued that countering fast-moving adversaries targeting leading AI companies requires collective defense, including sharing threat intelligence, coordinating with partners, restricting misuse, and strengthening defenses across the industry. In other words, Google is presenting model protection as both an internal engineering problem and an industry-wide one."
+          ]
+        },
+        {
+          "heading": "Lessons for software and AI teams",
+          "body": [
+            "For smaller software development teams, the practical lesson is not that every company faces the same attackers as Google, but that credentials and non-production environments deserve the same discipline as production. Employee credentials should be protected with strong authentication, least-privilege access, and rapid revocation, while testing and staging systems that hold valuable code or data should be isolated, monitored, and reviewed rather than treated as harmless copies of the real system.",
+            "Teams building artificial intelligence features should also plan their disclosure process before an incident happens. Google's post shows the value of stating clearly what happened, what was affected, what shows no signs of access, and what is still being investigated. A prepared incident template, clear ownership between engineering and security, and honest updates as facts change can protect customer trust far better than silence. The Gemini incident is a reminder that in modern AI development, protecting the model means protecting every environment and credential that can reach it."
+          ]
+        }
+      ],
+      "id": "c0f59949e034",
+      "slug": "google-says-attacker-copied-gemini-4-ai-code-over-christmas-c0f59949e034",
+      "source": "Google",
+      "url": "https://blog.google/innovation-and-ai/technology/safety-security/unauthorized-exfiltration-testing-environment/",
+      "image": "/og-image.jpg",
+      "imageAlt": "Google Says Attacker Copied Gemini 4 AI Code Over Christmas",
+      "publishedAt": "2026-12-30T04:00:53.159Z",
+      "updatedAt": "2026-12-30T04:00:53.159Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a cybersecurity services project.",
+        "label": "Explore cybersecurity services",
+        "href": "/services/cybersecurity-services"
+      },
+      "readingTime": 5,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Anthropic Removes Hidden Claude Module After Spyware Backlash",
       "seoTitle": "Anthropic Removes Hidden Claude Desktop Module",
@@ -145,7 +242,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "AI Agent Booked a Costlier Room for Six Without Asking in Japan",
