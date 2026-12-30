@@ -38,6 +38,7 @@ import { Route as ToolsResumeBuilderRouteImport } from './routes/tools.resume-bu
 import { Route as ToolsThumbnailGeneratorRouteImport } from './routes/tools.thumbnail-generator'
 import { Route as ToolsVideoGeneratorRouteImport } from './routes/tools.video-generator'
 import { Route as ToolsWebsiteGeneratorRouteImport } from './routes/tools.website-generator'
+import { Route as ToolsWeightConverterRouteImport } from './routes/tools.weight-converter'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -184,6 +185,11 @@ const ToolsWebsiteGeneratorRoute = ToolsWebsiteGeneratorRouteImport.update({
   path: '/website-generator',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsWeightConverterRoute = ToolsWeightConverterRouteImport.update({
+  id: '/weight-converter',
+  path: '/weight-converter',
+  getParentRoute: () => ToolsRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -215,6 +221,7 @@ export interface FileRoutesByFullPath {
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
   '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
+  '/tools/weight-converter': typeof ToolsWeightConverterRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -246,6 +253,7 @@ export interface FileRoutesByTo {
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
   '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
+  '/tools/weight-converter': typeof ToolsWeightConverterRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -278,6 +286,7 @@ export interface FileRoutesById {
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
   '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
+  '/tools/weight-converter': typeof ToolsWeightConverterRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -311,6 +320,7 @@ export interface FileRouteTypes {
     | '/tools/thumbnail-generator'
     | '/tools/video-generator'
     | '/tools/website-generator'
+    | '/tools/weight-converter'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -342,6 +352,7 @@ export interface FileRouteTypes {
     | '/tools/thumbnail-generator'
     | '/tools/video-generator'
     | '/tools/website-generator'
+    | '/tools/weight-converter'
   id:
     | '__root__'
     | '/'
@@ -373,6 +384,7 @@ export interface FileRouteTypes {
     | '/tools/thumbnail-generator'
     | '/tools/video-generator'
     | '/tools/website-generator'
+    | '/tools/weight-converter'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -597,6 +609,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsWebsiteGeneratorRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/weight-converter': {
+      id: '/tools/weight-converter'
+      path: '/weight-converter'
+      fullPath: '/tools/weight-converter'
+      preLoaderRoute: typeof ToolsWeightConverterRouteImport
+      parentRoute: typeof ToolsRoute
+    }
   }
 }
 
@@ -647,6 +666,7 @@ interface ToolsRouteChildren {
   ToolsThumbnailGeneratorRoute: typeof ToolsThumbnailGeneratorRoute
   ToolsVideoGeneratorRoute: typeof ToolsVideoGeneratorRoute
   ToolsWebsiteGeneratorRoute: typeof ToolsWebsiteGeneratorRoute
+  ToolsWeightConverterRoute: typeof ToolsWeightConverterRoute
 }
 
 const ToolsRouteChildren: ToolsRouteChildren = {
@@ -662,6 +682,7 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsThumbnailGeneratorRoute: ToolsThumbnailGeneratorRoute,
   ToolsVideoGeneratorRoute: ToolsVideoGeneratorRoute,
   ToolsWebsiteGeneratorRoute: ToolsWebsiteGeneratorRoute,
+  ToolsWeightConverterRoute: ToolsWeightConverterRoute,
 }
 
 const ToolsRouteWithChildren = ToolsRoute._addFileChildren(ToolsRouteChildren)

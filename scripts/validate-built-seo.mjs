@@ -163,6 +163,62 @@ for (const file of pages) {
     assert.ok(robotsMeta.includes("noindex"), `${route} illustrative product remains noindex`);
   }
 
+  if (route === "/tools") {
+    const $ = load(html);
+    const expectedTools = [
+      "ai-humanizer",
+      "ai-detector",
+      "resume-builder",
+      "thumbnail-generator",
+      "proposal-generator",
+      "website-generator",
+      "caption-generator",
+      "domain-generator",
+      "portfolio-builder",
+      "chatbot-saas",
+      "video-generator",
+      "weight-converter",
+    ];
+    assertDirectoryLinks(
+      $,
+      expectedTools.map((id) => `/tools/${id}`),
+      route,
+    );
+    for (const id of expectedTools) {
+      assert.ok($(`header a[href='/tools/${id}']`).length, `navigation links to ${id}`);
+    }
+  }
+  if (route === "/tools/weight-converter") {
+    const $ = load(html);
+    assertHeading($, "Free weight converter", route);
+    assert.equal(
+      $("main label[for='mass-amount']").length,
+      1,
+      `${route} has an accessible amount label`,
+    );
+    assert.equal($("main input#mass-amount").attr("value"), "1", `${route} initial amount`);
+    for (const id of ["mass-from", "mass-to"]) {
+      assert.equal($(`main label[for='${id}']`).length, 1, `${route} has an accessible unit label`);
+      assert.deepEqual(
+        $(`main select#${id} option`)
+          .map((_, el) => $(el).attr("value"))
+          .get(),
+        ["kg", "g", "lb", "oz", "t", "mg"],
+        `${route} offers all six units`,
+      );
+    }
+    assert.equal(
+      normalizeText($("main output#mass-result").text()),
+      "2.20462262185 lb",
+      `${route} has a server-rendered result`,
+    );
+    assert.equal(
+      $("main table tbody tr").length,
+      8,
+      `${route} includes useful conversion examples`,
+    );
+    assert.ok(!robotsMeta.includes("noindex"), `${route} remains indexable`);
+  }
   if (route === "/tools/video-generator") {
     const $ = load(html);
     assertHeading($, "Free online video generator", route);
