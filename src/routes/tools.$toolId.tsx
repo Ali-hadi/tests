@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   Activity,
   ArrowLeft,
@@ -56,6 +56,7 @@ export function getToolRouteHead(toolId: string) {
     title,
     description,
     path: tool ? `/tools/${tool.id}` : `/tools/${toolId}`,
+    noIndex: !tool,
     keywords: tool
       ? [
           tool.name,
@@ -71,6 +72,9 @@ export function getToolRouteHead(toolId: string) {
 
 export const Route = createFileRoute("/tools/$toolId")({
   head: ({ params }) => getToolRouteHead(params.toolId),
+  loader: ({ params }) => {
+    getToolOrThrow(params.toolId);
+  },
   component: DynamicToolPage,
 });
 
@@ -80,9 +84,14 @@ function DynamicToolPage() {
   return <ToolPageForId toolId={toolId} />;
 }
 
+function getToolOrThrow(toolId: string) {
+  const tool = tools.find((item) => item.id === toolId);
+  if (!tool) throw notFound();
+  return tool;
+}
+
 export function ToolPageForId({ toolId }: { toolId: string }) {
-  const foundTool = tools.find((item) => item.id === toolId);
-  const tool = foundTool ?? tools[0];
+  const tool = getToolOrThrow(toolId);
   const Icon = tool.icon;
   const [input, setInput] = useState(tool.sample);
   const [tone, setTone] = useState<ToolTone>("Professional");
@@ -188,28 +197,6 @@ export function ToolPageForId({ toolId }: { toolId: string }) {
     );
     flash("Added to history");
   };
-
-  if (!foundTool) {
-    return (
-      <section className="pt-40 pb-24 lg:pt-52">
-        <div className="max-w-[900px] mx-auto px-6 text-center lg:px-10">
-          <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-orange">
-            Tool not found
-          </p>
-          <h1 className="mt-5 font-display text-5xl font-bold tracking-tight lg:text-7xl">
-            This AI tool page does not exist.
-          </h1>
-          <Link
-            to="/tools"
-            className="mt-10 inline-flex items-center gap-2 rounded-md bg-teal px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to tools
-          </Link>
-        </div>
-      </section>
-    );
-  }
 
   if (tool.id === "ai-detector") {
     return <AiDetectorPage />;

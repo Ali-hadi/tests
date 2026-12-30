@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, Outlet, useChildMatches } from "@tanstack/react-router";
 import { BarChart3, ShieldCheck, Sparkles } from "lucide-react";
 import { useMemo, useState } from "react";
 import { Reveal } from "@/components/site/Reveal";
@@ -32,7 +32,7 @@ export const Route = createFileRoute("/portfolio")({
       ],
     });
   },
-  component: PortfolioPage,
+  component: PortfolioRoutePage,
 });
 
 const featuredProjects = [
@@ -78,6 +78,11 @@ const snapshotLabels = [
   "Inventory",
   "Engagement",
 ];
+
+function PortfolioRoutePage() {
+  const childMatches = useChildMatches();
+  return childMatches.length ? <Outlet /> : <PortfolioPage />;
+}
 
 function PortfolioPage() {
   const [category, setCategory] = useState("All concepts");

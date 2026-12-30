@@ -36,6 +36,7 @@ import { Route as ToolsPortfolioBuilderRouteImport } from './routes/tools.portfo
 import { Route as ToolsProposalGeneratorRouteImport } from './routes/tools.proposal-generator'
 import { Route as ToolsResumeBuilderRouteImport } from './routes/tools.resume-builder'
 import { Route as ToolsThumbnailGeneratorRouteImport } from './routes/tools.thumbnail-generator'
+import { Route as ToolsVideoGeneratorRouteImport } from './routes/tools.video-generator'
 import { Route as ToolsWebsiteGeneratorRouteImport } from './routes/tools.website-generator'
 
 const IndexRoute = IndexRouteImport.update({
@@ -173,6 +174,11 @@ const ToolsThumbnailGeneratorRoute = ToolsThumbnailGeneratorRouteImport.update({
   path: '/thumbnail-generator',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsVideoGeneratorRoute = ToolsVideoGeneratorRouteImport.update({
+  id: '/video-generator',
+  path: '/video-generator',
+  getParentRoute: () => ToolsRoute,
+} as any)
 const ToolsWebsiteGeneratorRoute = ToolsWebsiteGeneratorRouteImport.update({
   id: '/website-generator',
   path: '/website-generator',
@@ -207,6 +213,7 @@ export interface FileRoutesByFullPath {
   '/tools/proposal-generator': typeof ToolsProposalGeneratorRoute
   '/tools/resume-builder': typeof ToolsResumeBuilderRoute
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
+  '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
 }
 export interface FileRoutesByTo {
@@ -237,6 +244,7 @@ export interface FileRoutesByTo {
   '/tools/proposal-generator': typeof ToolsProposalGeneratorRoute
   '/tools/resume-builder': typeof ToolsResumeBuilderRoute
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
+  '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
 }
 export interface FileRoutesById {
@@ -268,6 +276,7 @@ export interface FileRoutesById {
   '/tools/proposal-generator': typeof ToolsProposalGeneratorRoute
   '/tools/resume-builder': typeof ToolsResumeBuilderRoute
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
+  '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
 }
 export interface FileRouteTypes {
@@ -300,6 +309,7 @@ export interface FileRouteTypes {
     | '/tools/proposal-generator'
     | '/tools/resume-builder'
     | '/tools/thumbnail-generator'
+    | '/tools/video-generator'
     | '/tools/website-generator'
   fileRoutesByTo: FileRoutesByTo
   to:
@@ -330,6 +340,7 @@ export interface FileRouteTypes {
     | '/tools/proposal-generator'
     | '/tools/resume-builder'
     | '/tools/thumbnail-generator'
+    | '/tools/video-generator'
     | '/tools/website-generator'
   id:
     | '__root__'
@@ -360,6 +371,7 @@ export interface FileRouteTypes {
     | '/tools/proposal-generator'
     | '/tools/resume-builder'
     | '/tools/thumbnail-generator'
+    | '/tools/video-generator'
     | '/tools/website-generator'
   fileRoutesById: FileRoutesById
 }
@@ -571,6 +583,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsThumbnailGeneratorRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/video-generator': {
+      id: '/tools/video-generator'
+      path: '/video-generator'
+      fullPath: '/tools/video-generator'
+      preLoaderRoute: typeof ToolsVideoGeneratorRouteImport
+      parentRoute: typeof ToolsRoute
+    }
     '/tools/website-generator': {
       id: '/tools/website-generator'
       path: '/website-generator'
@@ -626,6 +645,7 @@ interface ToolsRouteChildren {
   ToolsProposalGeneratorRoute: typeof ToolsProposalGeneratorRoute
   ToolsResumeBuilderRoute: typeof ToolsResumeBuilderRoute
   ToolsThumbnailGeneratorRoute: typeof ToolsThumbnailGeneratorRoute
+  ToolsVideoGeneratorRoute: typeof ToolsVideoGeneratorRoute
   ToolsWebsiteGeneratorRoute: typeof ToolsWebsiteGeneratorRoute
 }
 
@@ -640,6 +660,7 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsProposalGeneratorRoute: ToolsProposalGeneratorRoute,
   ToolsResumeBuilderRoute: ToolsResumeBuilderRoute,
   ToolsThumbnailGeneratorRoute: ToolsThumbnailGeneratorRoute,
+  ToolsVideoGeneratorRoute: ToolsVideoGeneratorRoute,
   ToolsWebsiteGeneratorRoute: ToolsWebsiteGeneratorRoute,
 }
 

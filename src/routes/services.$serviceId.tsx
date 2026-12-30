@@ -1,4 +1,4 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, Link, notFound } from "@tanstack/react-router";
 import {
   ArrowLeft,
   ArrowRight,
@@ -21,42 +21,30 @@ function getServiceRouteHead(serviceId: string) {
       service?.metaDescription ??
       "Explore AiTouchSolutions software development, AI, automation, SaaS, web, mobile, cloud, and DevOps services.",
     path: service ? `/services/${service.slug}` : `/services/${serviceId}`,
+    noIndex: !service,
     keywords: service
       ? [service.title, service.group, ...service.keywords]
       : ["software development services", "AI development services"],
   });
 }
 
+function getServiceOrThrow(serviceId: string) {
+  const service = getServiceLandingPage(serviceId);
+  if (!service) throw notFound();
+  return service;
+}
+
 export const Route = createFileRoute("/services/$serviceId")({
   head: ({ params }) => getServiceRouteHead(params.serviceId),
+  loader: ({ params }) => {
+    getServiceOrThrow(params.serviceId);
+  },
   component: ServiceDetailPage,
 });
 
 function ServiceDetailPage() {
   const { serviceId } = Route.useParams();
-  const service = getServiceLandingPage(serviceId);
-
-  if (!service) {
-    return (
-      <section className="pt-40 pb-24 lg:pt-52">
-        <div className="max-w-[900px] mx-auto px-6 text-center lg:px-10">
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.35em] text-orange">
-            Service not found
-          </p>
-          <h1 className="font-display text-5xl font-bold tracking-tight lg:text-7xl">
-            This service page is not available.
-          </h1>
-          <Link
-            to="/services"
-            className="mt-9 inline-flex items-center gap-2 rounded-md bg-teal px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-ink"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            Back to services
-          </Link>
-        </div>
-      </section>
-    );
-  }
+  const service = getServiceOrThrow(serviceId);
 
   const relatedServices = getRelatedServiceLandingPages(service, 3);
   const serviceUrl = absoluteUrl(`/services/${service.slug}`);

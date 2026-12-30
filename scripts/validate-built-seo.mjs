@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import { access, readdir, readFile } from "node:fs/promises";
 import path from "node:path";
+import { load } from "cheerio";
+import { serviceLandingPages } from "../src/lib/service-seo.ts";
+import { enterpriseProjects } from "../src/lib/project-catalog.ts";
 
 const root = path.resolve("dist/client");
 const siteUrl = "https://aitouchsolutions.com";
@@ -31,8 +34,44 @@ const routes = new Set(
     return `/${relative.replace(/\.html$/, "")}`;
   }),
 );
+for (const location of locations) {
+  const url = new URL(location);
+  assert.equal(url.origin, siteUrl, `${location} is on the canonical site origin`);
+  assert.equal(url.search + url.hash, "", `${location} contains no query or fragment`);
+  assert.ok(routes.has(url.pathname), `${location} has a prerendered HTML page`);
+}
 const indexableTitles = new Set();
 const indexableDescriptions = new Set();
+
+// A child route can have correct metadata while its parent accidentally renders
+// the directory body. Test the actual prerendered HTML, not only its head.
+const normalizeText = (value) => value.replace(/\s+/g, " ").trim();
+const expectedServicePages = new Map(
+  serviceLandingPages.map((service) => [`/services/${service.slug}`, service]),
+);
+const expectedConceptPages = new Map(
+  enterpriseProjects.map((project) => [`/portfolio/${project.id}`, project]),
+);
+for (const route of [...expectedServicePages.keys(), ...expectedConceptPages.keys()]) {
+  assert.ok(routes.has(route), `${route} has its own prerendered page`);
+}
+
+function assertHeading($, expected, route) {
+  const headings = $("main h1");
+  assert.equal(headings.length, 1, `${route} has exactly one main H1`);
+  assert.equal(normalizeText(headings.text()), expected, `${route} has its own visible H1`);
+}
+
+function assertDirectoryLinks($, expectedRoutes, route) {
+  const links = new Set(
+    $("main a[href]")
+      .map((_, element) => $(element).attr("href"))
+      .get(),
+  );
+  for (const childRoute of expectedRoutes) {
+    assert.ok(links.has(childRoute), `${route} links to ${childRoute}`);
+  }
+}
 
 const newsData = JSON.parse(await readFile("src/data/news.json", "utf8"));
 const editorialData = JSON.parse(await readFile("src/data/editorial-posts.json", "utf8"));
@@ -83,6 +122,69 @@ for (const file of pages) {
   const canonical = canonicals[0][1];
   assert.equal(canonical, `${siteUrl}${route}`, `${file} canonical matches its route`);
   const robotsMeta = html.match(/<meta\s+name="robots"\s+content="([^"]+)"/i)?.[1] ?? "";
+  if (route === "/services") {
+    const $ = load(html);
+    assertHeading($, "Everything you need to build, launch & scale.", route);
+    assertDirectoryLinks($, expectedServicePages.keys(), route);
+  } else if (expectedServicePages.has(route)) {
+    const $ = load(html);
+    const service = expectedServicePages.get(route);
+    assertHeading($, `${service.title} for growth teams.`, route);
+    assert.ok(
+      normalizeText($("main").text()).includes(normalizeText(service.summary)),
+      `${route} includes the service-specific summary in the visible body`,
+    );
+    const schemas = $("main script[type='application/ld+json']")
+      .map((_, element) => JSON.parse($(element).text()))
+      .get();
+    assert.ok(
+      schemas.some((schema) =>
+        schema["@graph"]?.some(
+          (entry) =>
+            entry["@type"] === "Service" && entry.name === service.title && entry.url === canonical,
+        ),
+      ),
+      `${route} has service-specific structured data`,
+    );
+    assert.ok(!robotsMeta.includes("noindex"), `${route} remains indexable`);
+  } else if (route === "/portfolio") {
+    const $ = load(html);
+    assertHeading($, "Examples of systems businesses may need.", route);
+    assertDirectoryLinks($, expectedConceptPages.keys(), route);
+    assert.ok(robotsMeta.includes("noindex"), `${route} concept directory remains noindex`);
+  } else if (expectedConceptPages.has(route)) {
+    const $ = load(html);
+    const project = expectedConceptPages.get(route);
+    assertHeading($, project.name, route);
+    assert.ok(
+      normalizeText($("main").text()).includes(normalizeText(project.description)),
+      `${route} includes its project-specific description`,
+    );
+    assert.ok(robotsMeta.includes("noindex"), `${route} illustrative product remains noindex`);
+  }
+
+  if (route === "/tools/video-generator") {
+    const $ = load(html);
+    assertHeading($, "Free online video generator", route);
+    assert.equal(
+      $("main iframe[src='/studio/video-generator.html']").length,
+      1,
+      `${route} embeds the local studio`,
+    );
+    assert.equal(
+      $("main a[href='/studio/video-generator.html']").length,
+      1,
+      `${route} links to the full-screen studio`,
+    );
+    assert.ok(!robotsMeta.includes("noindex"), `${route} remains indexable`);
+  }
+  if (route === "/studio/video-generator") {
+    assert.ok(robotsMeta.includes("noindex"), `${route} editor is noindex`);
+  }
+  if (route.startsWith("/tools/")) {
+    const $ = load(html);
+    assert.ok(normalizeText($("main h1").text()), `${route} has a visible tool heading`);
+  }
   if (!robotsMeta.includes("noindex")) {
     assert.ok(locations.includes(canonical), `${file} canonical belongs in sitemap`);
     assert.ok(!indexableTitles.has(title.toLowerCase()), `${file} has a unique indexable title`);
@@ -122,6 +224,21 @@ for (const file of pages) {
   for (const match of html.matchAll(/<img\b[^>]*>/gi)) {
     assert.match(match[0], /\balt\s*=/i, `${file} image has an alt attribute`);
   }
+}
+// Verify actual SSR responses as well as static HTML. Static Vercel hosting
+// independently returns 404 for missing generated files (no catch-all rewrite).
+const { default: server } = await import("../dist/server/server.js");
+for (const missingRoute of [
+  "/services/nonexistent-seo-test",
+  "/services/%24serviceId",
+  "/portfolio/nonexistent-seo-test",
+  "/tools/nonexistent-seo-test",
+]) {
+  const response = await server.fetch(new Request(`${siteUrl}${missingRoute}`), {}, {});
+  assert.equal(response.status, 404, `${missingRoute} returns HTTP 404, not a soft 200`);
+  await response.text();
+  assert.ok(!routes.has(missingRoute), `${missingRoute} is not prerendered`);
+  assert.ok(!locations.includes(`${siteUrl}${missingRoute}`), `${missingRoute} is not in sitemap`);
 }
 console.log(
   `Validated ${pages.length} prerendered HTML pages and ${locations.length} sitemap URLs.`,

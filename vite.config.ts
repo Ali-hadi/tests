@@ -23,6 +23,7 @@ export default defineConfig({
     prerender: {
       enabled: true,
       crawlLinks: true,
+      filter: ({ path }: { path: string }) => !/^\/studio\/video-generator(?:\.html)?\/?$/.test(path),
       failOnError: true,
     },
     pages: blogPrerenderPages,
