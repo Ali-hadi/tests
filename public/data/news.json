@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-30T04:00:53.159Z",
+  "generatedAt": "2026-12-31T04:01:31.904Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,100 @@
     }
   ],
   "posts": [
+    {
+      "title": "SpaceX Reportedly Used Claude AI to Train Grok, Musk Pushes Back",
+      "seoTitle": "SpaceX Reportedly Used Claude to Train Grok AI",
+      "metaDescription": "Reports say SpaceX engineers used Anthropic Claude outputs to train Grok before access was cut in November. Elon Musk disputes who ordered the cutoff.",
+      "excerpt": "The New York Times reported that SpaceX engineers used Anthropic artificial intelligence models to train Grok through distillation, before access was disabled in November after Anthropic complained. Elon Musk says he ordered the brief cutoff himself.",
+      "focusKeyword": "SpaceX Claude Grok training distillation",
+      "searchIntent": "Informational: understand what was reported about SpaceX using Anthropic Claude outputs to train Grok, why access was disabled in November, how Elon Musk responded, and what software teams should learn about model terms and data provenance",
+      "category": "AI",
+      "tags": [
+        "Anthropic",
+        "Claude",
+        "Grok",
+        "SpaceX",
+        "artificial intelligence",
+        "software development"
+      ],
+      "secondaryKeywords": [
+        "AI model distillation terms",
+        "Claude outputs training Grok",
+        "SpaceX Anthropic access cutoff",
+        "AI data ownership dispute",
+        "frontier AI model governance"
+      ],
+      "keyTakeaways": [
+        "The New York Times reported on December 30 that SpaceX engineers covertly used Anthropic artificial intelligence models to train the Grok chatbot through distillation, citing current and former employees.",
+        "After senior Anthropic leaders complained, SpaceX and Tesla staff were reportedly told in November that access was disabled effective immediately, and Grok training projects involving hundreds of workers were shut down.",
+        "Elon Musk responded on X that Grok trains on about 130 trillion tokens, called the Anthropic coding examples microscopic, and said he briefly cut Anthropic usage himself over a tainted data dispute.",
+        "The dispute sits inside a much larger commercial relationship, since Anthropic could pay SpaceX up to 120.5 billion dollars through 2029 for computing capacity under agreements detailed in its IPO filings."
+      ],
+      "supportingSources": [
+        {
+          "name": "Reuters",
+          "url": "https://www.reuters.com/business/media-telecom/spacex-covertly-used-anthropic-ai-train-grok-new-york-times-reports-2026-12-30/"
+        },
+        {
+          "name": "TheWrap",
+          "url": "https://www.thewrap.com/industry-news/tech/ny-times-responds-to-musk-calling-paper-worst-rag-over-spacex-tesla-ai-report/"
+        }
+      ],
+      "content": [
+        {
+          "heading": "What the report says happened inside SpaceX",
+          "body": [
+            "Engineers at Elon Musk's SpaceX covertly used Anthropic artificial intelligence models to train its Grok chatbot, the New York Times reported on Wednesday, December 30, in reporting summarized by Reuters. The engineers reportedly relied on distillation, which means using one AI model's answers to train another model. Reuters noted that the practice is widespread but prohibited by the terms of service at Anthropic and most other AI companies, according to the report, which cited current and former employees. TheWrap added that the Times reporters, Grace Kay and Cory Weinberg, reported that engineers at Tesla and SpaceX were heavily using Anthropic AI for work and coding, and that Claude answers were being used to train Grok.",
+            "The reported timeline did not start in November. After an earlier cutoff in January, some SpaceX engineers reportedly used personal accounts and third party services such as Blackbox AI to keep reaching Anthropic models, according to the report cited by Reuters. That detail matters because it suggests the argument is not only about one experiment or one team. It points to a longer pattern in which access controls, personal accounts and outside tools can blur the line between ordinary coding help from an AI agent and systematic collection of outputs for training a competing model. The reports attribute these claims to employees and sources, so they should be read as reported allegations rather than a court finding."
+          ]
+        },
+        {
+          "heading": "Access was disabled in November and projects shut down",
+          "body": [
+            "Following complaints from senior Anthropic leaders, SpaceX and Tesla staff were told access was disabled effective immediately, Reuters reported, and projects involving hundreds of workers training Grok on Anthropic AI were shut down. TheWrap reported the same sequence from the Times account: Anthropic leadership reached out to Musk's companies, engineers' access was shut off, and the projects using Anthropic to train Grok were ended. Reporter Grace Kay later wrote that engineers were told in November that access was disabled effective immediately by executive leadership, and that this came after Anthropic executives complained to SpaceX leaders about the use of its models to train Grok.",
+            "Markets reacted quickly to the story. Shares of SpaceX fell more than 3 percent in morning trading after the report, while Anthropic shares edged lower, according to Reuters. Anthropic and SpaceX did not immediately respond to Reuters requests for comment. For business readers, the share move is less important than the operational signal: a frontier AI vendor relationship can change overnight when a provider believes its model outputs are being used outside the agreed terms. Any company building software development workflows on top of a third party model should assume access can be restricted, audited or withdrawn, and should plan fallback models and exportable data from the start."
+          ]
+        },
+        {
+          "heading": "Musk says he cut Anthropic off over tainted data",
+          "body": [
+            "Musk pushed back publicly on December 30. In posts on X reported by TheWrap, he first attacked the Times in profane terms, then gave a more specific counter account. He wrote that Grok trains with about 130 trillion tokens and that some microscopic number of Anthropic coding examples is irrelevant. He also said he was the one who briefly cut Anthropic usage off at SpaceX and Tesla over a dispute about what he called tainted data, adding that Anthropic did not cut his companies off and that he cut them off. Kay responded that Musk's admission confirmed the reporting, since the November notice came from executive leadership after Anthropic complained.",
+            "The deeper disagreement is about ownership. Musk argued that it cannot be the case that SpaceX or Tesla data touched by Anthropic, OpenAI or Google then belongs to that provider in any way, any more than using other software applications for engineering work would transfer a company's intellectual property. Reuters also noted that during his April trial against OpenAI, Musk testified that it was standard practice to use other AIs to validate your AI, when asked why he had used OpenAI to train xAI. Those two positions, provider terms against distillation and customer claims over data touched by a model, are now colliding in public between two of the largest AI companies."
+          ]
+        },
+        {
+          "heading": "Rivals who are also landlord and tenant",
+          "body": [
+            "What makes the dispute unusual is that SpaceX and Anthropic are not only competitors. Reuters reported that Anthropic Claude models are widely seen as setting the pace in areas such as coding, while SpaceX's AI unit has struggled to match rivals' adoption and generates most of its revenue by renting data center capacity to competitors, including Anthropic and Google. In May, Anthropic said it had reached a deal to use the full computing power of SpaceX's Colossus 1 facility in Memphis, Tennessee, which houses more than 220,000 Nvidia processors, to add 300 megawatts of capacity and help meet surging demand for tools such as Claude Code.",
+            "Under agreements detailed in Anthropic's IPO filings, Anthropic could pay SpaceX up to 120.5 billion dollars through 2029 for Nvidia powered computing capacity, according to Reuters. So the same two companies arguing over Claude outputs and access also have a compute relationship measured in the hundreds of billions of dollars. That entanglement is becoming normal at the frontier of artificial intelligence: model labs rent capacity from rivals, coding tools from one provider help build competing products, and every contract has to answer who may use outputs, for what purpose, and what happens to data that passes through a model."
+          ]
+        },
+        {
+          "heading": "What software teams should take from this fight",
+          "body": [
+            "For ordinary software development teams, the lesson is practical rather than dramatic. Read the model provider terms before anyone uses outputs to fine tune, evaluate or train another system, and write the allowed uses into internal policy in plain language. Keep an inventory of which teams use which AI agent or coding model, under which accounts, and for what purpose. Personal accounts and third party wrappers should not become an unofficial route around a company restriction, because the reported January workaround is exactly the kind of shadow usage that turns a terms question into a governance failure. Logs, access reviews and a named owner for each vendor relationship make disputes easier to resolve with evidence instead of recollection.",
+            "Contracts deserve the same attention as code. Before building a product on a frontier model, ask what the provider claims over inputs and outputs, whether outputs may be used to train or improve another model, what audit rights exist, and how quickly access can be suspended. Keep prompts, evaluations and training data provenance in your own systems so a cutoff does not erase your ability to explain how a feature was built. The SpaceX and Anthropic argument will likely continue in public, but its useful warning is already clear: in artificial intelligence, the right to use a model's answers can matter as much as the quality of those answers."
+          ]
+        }
+      ],
+      "id": "6f1e7000e3ee",
+      "slug": "spacex-reportedly-used-claude-ai-to-train-grok-musk-pushes-back-6f1e7000e3ee",
+      "source": "Reuters",
+      "url": "https://www.reuters.com/business/media-telecom/spacex-covertly-used-anthropic-ai-train-grok-new-york-times-reports-2026-12-30/",
+      "image": "/og-image.jpg",
+      "imageAlt": "SpaceX Reportedly Used Claude AI to Train Grok, Musk Pushes Back",
+      "publishedAt": "2026-12-31T04:01:31.904Z",
+      "updatedAt": "2026-12-31T04:01:31.904Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a web application development project.",
+        "label": "Explore web application development",
+        "href": "/services/web-application-development"
+      },
+      "readingTime": 7,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Google Says Attacker Copied Gemini 4 AI Code Over Christmas",
       "seoTitle": "Google: Gemini 4 Code Copied in Christmas Intrusion",
@@ -146,7 +240,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "Anthropic Removes Hidden Claude Module After Spyware Backlash",
