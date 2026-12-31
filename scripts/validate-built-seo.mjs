@@ -192,9 +192,29 @@ for (const file of pages) {
       expectedTools.map((id) => `/tools/${id}`),
       route,
     );
+    assert.equal($("main [data-all-tools-grid] a[data-tool-path]").length, expectedTools.length - 1 + localUtilities.length, "Unified hub contains every existing and new tool");
+    assertDirectoryLinks($, expectedUtilityPages.keys(), route);
+    assert.equal(new Set($("main [data-all-tools-grid] a[data-tool-path]").toArray().map(el => $(el).attr("href"))).size, expectedTools.length - 1 + localUtilities.length, "Unified hub links are unique");
     for (const id of expectedTools) {
       assert.ok($(`header a[href='/tools/${id}']`).length, `navigation links to ${id}`);
     }
+  }
+  const selectedToolPaths = [
+    "/tools/ai-humanizer", "/tools/ai-detector", "/tools/resume-builder", "/tools/thumbnail-generator",
+    "/tools/proposal-generator", "/tools/website-generator", "/tools/caption-generator", "/tools/domain-generator",
+    "/tools/portfolio-builder", "/tools/chatbot-saas", "/tools/video-generator", "/tools/weight-converter",
+    ...expectedUtilityPages.keys(),
+  ];
+  if (selectedToolPaths.includes(route)) {
+    const $ = load(html);
+    assert.equal($("main a[href='#tool-workspace-content']").length, 1, `${route} provides a keyboard skip link`);
+    assert.equal($("main #tool-workspace-content[tabindex='-1']").length, 1, `${route} skip link reaches a focusable tool workspace`);
+    const list = $("main [data-tool-navigation] [data-tool-picker-list=workspace]");
+    assert.equal(list.length, 1, `${route} has a single responsive tool navigator`);
+    const hrefs = list.find("a[data-tool-path]").toArray().map(el => $(el).attr("href"));
+    assert.equal(new Set(hrefs).size, selectedToolPaths.length, `${route} lists every tool without duplicate URLs`);
+    for (const path of selectedToolPaths) assert.ok(hrefs.includes(path), `${route} navigator includes ${path}`);
+    assert.equal(list.find(`a[href='${route}'][aria-current=page]`).length, 1, `${route} highlights the currently selected tool`);
   }
   if (route === "/tools/utilities") {
     const $ = load(html);
@@ -278,7 +298,7 @@ for (const file of pages) {
     for (const element of $("main a[href]").toArray()) {
       const link = $(element);
       const rel = (link.attr("rel") ?? "").toLowerCase().split(/\s+/);
-      if (rel.includes("nofollow")) continue;
+      if (rel.includes("nofollow") || link.closest("[data-tool-navigation]").length) continue;
       const href = new URL(link.attr("href"), canonical);
       if (href.origin === siteUrl && href.pathname !== route && utilityInbound.has(href.pathname)) {
         utilityInbound.get(href.pathname).add(route);

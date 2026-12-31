@@ -64,7 +64,7 @@ function UtilityDetailPage() {
   };
 
   return (
-    <div className="mx-auto max-w-[1200px] px-4 pb-20 pt-32 sm:px-8 lg:pt-40">
+    <div className="mx-auto max-w-[1200px] px-4 pb-12 pt-4 sm:px-6 lg:pt-8">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumb).replace(/</g, "\\u003c") }} />
       <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-sm text-teal">
         <Link to="/tools">Tools</Link><span aria-hidden> / </span>
@@ -77,7 +77,7 @@ function UtilityDetailPage() {
       </div>
       <h1 className="mt-5 max-w-4xl break-words font-display text-4xl font-bold tracking-tight sm:text-6xl">{tool.title}</h1>
       <p className="mt-4 max-w-3xl text-base leading-relaxed text-muted-foreground">{tool.description}</p>
-      <div className="mt-8 grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
+      <div className="mt-8 grid min-w-0 gap-8 @min-[780px]/toolcontent:grid-cols-[minmax(0,1fr)_minmax(0,0.9fr)]">
         <div className="min-w-0"><ToolPanel key={tool.id} tool={tool} /></div>
         <aside className="min-w-0 space-y-6">
           <section className="rounded-xl border border-border p-5">
@@ -107,7 +107,7 @@ function UtilityDetailPage() {
       </div>
       {related.length > 0 && <section className="mt-12 border-t border-border pt-8">
         <h2 className="font-display text-2xl font-bold">Related tools for your next step</h2>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-4 grid gap-3 @min-[500px]/toolcontent:grid-cols-2 @min-[900px]/toolcontent:grid-cols-3">
           {related.map((item) => <Link key={item.id} to="/tools/utilities/$utilityId" params={{ utilityId: item.id }} className="min-w-0 rounded-lg border border-border p-4 hover:border-teal/50">
             <span className="block font-semibold text-teal">{item.title}</span>
             <span className="mt-1 block text-sm text-muted-foreground">{item.description}</span>

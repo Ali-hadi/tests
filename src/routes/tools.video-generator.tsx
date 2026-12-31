@@ -16,7 +16,7 @@ export const Route = createFileRoute("/tools/video-generator")({
 function VideoGeneratorPage() {
   return (
     <>
-      <section className="mx-auto max-w-[1400px] px-6 pb-12 pt-32 lg:px-10 lg:pt-40">
+      <section className="mx-auto max-w-[1400px] px-6 pb-8 pt-4 sm:px-6 lg:pt-8">
         <Link to="/tools" className="text-sm font-bold text-teal">← All tools</Link>
         <p className="mt-8 font-mono text-xs uppercase tracking-[0.3em] text-teal">AI Touch Story Studio</p>
         <h1 className="mt-4 font-display text-4xl font-bold tracking-tight md:text-6xl">Free online video generator</h1>

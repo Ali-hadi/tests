@@ -206,7 +206,7 @@ export function ToolPageForId({ toolId }: { toolId: string }) {
 
   return (
     <>
-      <section className="relative overflow-hidden pt-36 pb-16 lg:pt-48 lg:pb-24">
+      <section className="relative overflow-hidden pt-5 pb-8 lg:pt-8 lg:pb-12">
         <div className="absolute inset-0 -z-10 grid-overlay opacity-20" />
         <div className="absolute left-1/2 top-20 -z-10 h-[520px] w-[min(90vw,900px)] -translate-x-1/2 rounded-full bg-teal/10 blur-[120px]" />
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
@@ -218,7 +218,7 @@ export function ToolPageForId({ toolId }: { toolId: string }) {
               <ArrowLeft className="h-3.5 w-3.5" />
               All tools
             </Link>
-            <div className="mt-8 grid gap-10 lg:grid-cols-[1fr_360px] lg:items-end">
+            <div className="mt-8 grid gap-10 @min-[840px]/toolcontent:grid-cols-[minmax(0,1fr)_minmax(220px,320px)] @min-[840px]/toolcontent:items-end">
               <div>
                 <div
                   className={`inline-flex items-center gap-2 rounded-md border px-3 py-2 text-[10px] font-mono uppercase tracking-[0.25em] ${accentClasses[tool.accent]}`}
@@ -226,7 +226,7 @@ export function ToolPageForId({ toolId }: { toolId: string }) {
                   <Icon className="h-4 w-4" />
                   {tool.category}
                 </div>
-                <h1 className="mt-7 max-w-5xl font-display text-5xl font-bold leading-[0.94] tracking-[-0.04em] md:text-7xl lg:text-8xl">
+                <h1 className="mt-7 max-w-5xl font-display text-5xl font-bold leading-[0.94] tracking-[-0.04em] sm:text-6xl @min-[900px]/toolcontent:text-7xl">
                   {tool.name}
                 </h1>
                 <p className="mt-7 max-w-2xl text-base leading-relaxed text-muted-foreground lg:text-lg">
@@ -286,9 +286,9 @@ export function ToolPageForId({ toolId }: { toolId: string }) {
               workspaceIsLight
                 ? "border-slate-200 bg-slate-200 text-slate-950"
                 : "border-border bg-border text-foreground"
-            } lg:grid-cols-[minmax(0,1fr)_360px]`}
+            } @min-[1100px]/toolcontent:grid-cols-[minmax(0,1fr)_300px]`}
           >
-            <div className={workspaceIsLight ? "bg-white p-5 lg:p-8" : "bg-background p-5 lg:p-8"}>
+            <div className={workspaceIsLight ? "@container/toolinput min-w-0 bg-white p-4 sm:p-6" : "@container/toolinput min-w-0 bg-background p-4 sm:p-6"}>
               <ToolExperience
                 tool={tool}
                 input={input}
@@ -404,7 +404,7 @@ export function ToolPageForId({ toolId }: { toolId: string }) {
 
       <section className="border-y border-border bg-ink py-20 lg:py-28">
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10">
-          <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+          <div className="grid gap-10 @min-[800px]/toolcontent:grid-cols-[0.8fr_1.2fr]">
             <Reveal>
               <p className="font-mono text-[10px] uppercase tracking-[0.35em] text-orange">
                 Tool backend
@@ -442,7 +442,7 @@ export function ToolPageForId({ toolId }: { toolId: string }) {
             </div>
             <ArrowRight className="hidden h-7 w-7 text-orange md:block" />
           </div>
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid gap-5 @min-[620px]/toolcontent:grid-cols-2 @min-[1000px]/toolcontent:grid-cols-3">
             {tools
               .filter((item) => item.id !== tool.id)
               .slice(0, 6)
