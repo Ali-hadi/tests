@@ -207,6 +207,8 @@ for (const file of pages) {
   ];
   if (selectedToolPaths.includes(route)) {
     const $ = load(html);
+    assert.equal($("main a[href='#tool-workspace-content']").length, 1, `${route} provides a keyboard skip link`);
+    assert.equal($("main #tool-workspace-content[tabindex='-1']").length, 1, `${route} skip link reaches a focusable tool workspace`);
     const list = $("main [data-tool-navigation] [data-tool-picker-list=workspace]");
     assert.equal(list.length, 1, `${route} has a single responsive tool navigator`);
     const hrefs = list.find("a[data-tool-path]").toArray().map(el => $(el).attr("href"));

@@ -17,27 +17,27 @@ function DirectoryLink({ tool, children, className, current, onSelect }: Directo
     : <Link {...shared} to={getToolPagePath(tool.id)}>{children}</Link>;
 }
 
-function SearchFields({ query, setQuery, category, setCategory, compact = false }: {
-  query: string; setQuery: (value: string) => void; category: string; setCategory: (value: string) => void; compact?: boolean;
+function SearchFields({ query, setQuery, category, setCategory, compact = false, compactMobile = false }: {
+  query: string; setQuery: (value: string) => void; category: string; setCategory: (value: string) => void; compact?: boolean; compactMobile?: boolean;
 }) {
   const id = useId();
   return (
-    <div className={compact ? "grid gap-2" : "grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(180px,240px)]"}>
+    <div className={compactMobile ? "grid min-w-0 grid-cols-[minmax(0,1fr)_minmax(108px,42%)] gap-2 lg:grid-cols-1" : compact ? "grid gap-2" : "grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(180px,240px)]"}>
       <div className="min-w-0">
         <label htmlFor={id + "-search"} className="sr-only">Search all tools</label>
         <div className="relative">
           <Search size={18} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
           <input id={id + "-search"} type="search" value={query} onChange={(event) => setQuery(event.target.value)}
             placeholder="Search tools…" autoComplete="off"
-            className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-background px-10 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" />
+            className={"min-h-11 w-full min-w-0 rounded-xl border border-border bg-background pl-10 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal [&::-webkit-search-cancel-button]:hidden " + (query ? "pr-10" : "pr-2")} />
           {query && <button type="button" aria-label="Clear tool search" onClick={() => setQuery("")} className="absolute right-1 top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-lg hover:bg-foreground/10"><X size={17} aria-hidden="true" /></button>}
         </div>
       </div>
       <div className="relative min-w-0">
         <label htmlFor={id + "-category"} className="sr-only">Tool category</label>
-        <SlidersHorizontal size={16} aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
+        <SlidersHorizontal size={16} aria-hidden="true" className={"pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground " + (compactMobile ? "hidden lg:block" : "")} />
         <select id={id + "-category"} value={category} onChange={(event) => setCategory(event.target.value)}
-          className="min-h-11 w-full min-w-0 rounded-xl border border-border bg-background py-2 pl-9 pr-3 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal">
+          className={"min-h-11 w-full min-w-0 rounded-xl border border-border bg-background py-2 text-sm text-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal " + (compactMobile ? "pl-2 pr-1 lg:pl-9 lg:pr-3" : "pl-9 pr-3")}>
           <option value="All">All categories</option>
           {toolCategories.map((item) => <option key={item} value={item}>{item}</option>)}
         </select>
@@ -98,21 +98,21 @@ export function ToolPicker({ currentPath, layout = "workspace", showAll = true, 
     target.scrollBy({ left: direction * Math.max(160, target.clientWidth * 0.8), behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
   };
   return (
-    <div className="min-w-0 rounded-2xl border border-border bg-ink text-foreground p-3 sm:p-4">
-      <div className="flex items-center justify-between gap-2">
-        <Link to="/tools" onClick={onSelect} className="rounded text-sm font-bold text-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal">All {toolDirectory.length} tools</Link>
-        <span className="text-xs text-muted-foreground" aria-live="polite">{visible.length} shown</span>
+    <div className={"min-w-0 rounded-2xl border border-border bg-ink text-foreground " + (isWorkspace ? "p-2 sm:p-3 lg:p-4" : "p-3 sm:p-4")}>
+      <div className="flex min-w-0 items-center justify-between gap-1.5 sm:gap-2">
+        <Link to="/tools" onClick={onSelect} className="min-w-0 rounded text-sm font-bold text-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal">All {toolDirectory.length} tools</Link>
+        <span className="shrink-0 text-xs text-muted-foreground" aria-live="polite">{visible.length} shown</span>
+        {isWorkspace && <div className="flex shrink-0 gap-1 lg:hidden" role="group" aria-label="Tool carousel controls">
+          <button type="button" aria-label="Previous tools" onClick={() => scroll(-1)} className="grid h-11 w-11 place-items-center rounded-lg border border-border hover:bg-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"><ChevronLeft size={20} aria-hidden="true" /></button>
+          <button type="button" aria-label="Next tools" onClick={() => scroll(1)} className="grid h-11 w-11 place-items-center rounded-lg border border-border hover:bg-foreground/10 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"><ChevronRight size={20} aria-hidden="true" /></button>
+        </div>}
       </div>
-      <div className="mt-3"><SearchFields {...{ query, setQuery, category, setCategory }} compact /></div>
-      {isWorkspace && <div className="mt-3 flex items-center justify-between gap-2 lg:hidden">
-        <span className="text-xs text-muted-foreground">Swipe to browse tools</span>
-        <div className="flex gap-1">
-          <button type="button" aria-label="Previous tools" onClick={() => scroll(-1)} className="grid h-11 w-11 place-items-center rounded-lg border border-border hover:bg-foreground/10"><ChevronLeft size={20} aria-hidden="true" /></button>
-          <button type="button" aria-label="Next tools" onClick={() => scroll(1)} className="grid h-11 w-11 place-items-center rounded-lg border border-border hover:bg-foreground/10"><ChevronRight size={20} aria-hidden="true" /></button>
-        </div>
-      </div>}
-      <div ref={list} data-tool-picker-list={layout} aria-label="Browse tools" className={isWorkspace
-        ? "mt-3 flex min-w-0 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-px-1 snap-x snap-proximity py-1 lg:max-h-[min(58vh,calc(100dvh-17rem))] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-y-contain lg:snap-none"
+      <div className={isWorkspace ? "mt-1.5 lg:mt-3" : "mt-3"}><SearchFields {...{ query, setQuery, category, setCategory }} compact compactMobile={isWorkspace} /></div>
+      {isWorkspace && <p className="sr-only">Swipe horizontally or use the previous and next buttons to browse tools.</p>}
+      <div ref={list} data-tool-picker-list={layout} role="group" aria-label="Browse tools"
+        style={{ scrollbarWidth: "thin", scrollbarColor: "color-mix(in oklab, var(--foreground) 28%, var(--ink)) var(--ink)" }}
+        className={isWorkspace
+        ? "mt-2 flex min-w-0 gap-2 overflow-x-auto overflow-y-hidden overscroll-x-contain scroll-px-1 snap-x snap-proximity py-1 lg:mt-3 lg:max-h-[min(58vh,calc(100dvh-17rem))] lg:flex-col lg:overflow-x-hidden lg:overflow-y-auto lg:overscroll-y-contain lg:snap-none"
         : "mt-3 grid max-h-[min(49vh,calc(100dvh-16rem))] gap-1.5 overflow-y-auto overscroll-contain"}>
         {ordered.map((tool) => {
           const Icon = tool.icon;
@@ -132,8 +132,15 @@ export function ToolPicker({ currentPath, layout = "workspace", showAll = true, 
 export function ToolWorkspaceLayout({ currentPath, children }: { currentPath: string; children: ReactNode }) {
   return (
     <div className="tool-workspace-shell mx-auto grid max-w-[1800px] min-w-0 gap-3 px-2 pb-6 pt-20 sm:px-4 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-start lg:gap-5 lg:px-5 lg:pt-24 xl:grid-cols-[minmax(0,1fr)_288px]">
-      <aside data-tool-navigation className="min-w-0 lg:sticky lg:top-24 lg:order-2 lg:self-start"><ToolPicker currentPath={currentPath} /></aside>
-      <div className="tool-workspace-content @container/toolcontent min-w-0 lg:order-1">{children}</div>
+      <a href="#tool-workspace-content" onClick={(event) => {
+        const target = document.getElementById("tool-workspace-content");
+        if (!target) return;
+        event.preventDefault();
+        target.focus({ preventScroll: true });
+        target.scrollIntoView({ block: "start", behavior: "instant" });
+      }} className="fixed left-4 top-20 z-[60] -translate-y-[200vh] rounded-lg bg-teal px-4 py-3 font-bold text-ink focus:translate-y-0 focus:outline focus:outline-2 focus:outline-foreground">Skip to selected tool</a>
+      <aside data-tool-navigation aria-label="Tool navigation" className="min-w-0 lg:sticky lg:top-24 lg:order-2 lg:self-start"><ToolPicker key={currentPath} currentPath={currentPath} /></aside>
+      <div id="tool-workspace-content" tabIndex={-1} className="tool-workspace-content @container/toolcontent min-w-0 scroll-mt-24 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal lg:order-1">{children}</div>
     </div>
   );
 }
