@@ -2,7 +2,7 @@
 import React, { useState, useEffect, useRef } from 'react';
 import './AiResumeBuilderPage.css';
 import { RESUME_FONT_PRESETS, resumeFontFamily, resumeFontUrl, resumeFontLink } from './resume-fonts';
-import { ADDITIONAL_TEMPLATE_PRESETS, findProResumeTemplate, PRO_RESUME_CSS, buildProResumeMarkup, buildProResumePrintHtml } from './resume-pro-templates';
+import { ADDITIONAL_TEMPLATE_PRESETS, findProResumeTemplate, PRO_RESUME_CSS, buildProResumeMarkup, buildProResumePrintHtml, buildResumeThumbnail } from './resume-pro-templates';
 import { callGeminiTool } from '@/lib/gemini-client';
 import { 
   Sparkles, FileText, LayoutDashboard, Briefcase, CheckCircle, 
@@ -410,7 +410,8 @@ export function AiResumeBuilderPage() {
 
   // Interactive styling state
   const [selectedTemplate, setSelectedTemplate] = useState('ats');
-  const [selectedColor, setSelectedColor] = useState(COLOR_PALETTES[0]);
+  const [customColor, setCustomColor] = useState(COLOR_PALETTES[0]);
+  const [paletteMode, setPaletteMode] = useState('custom');
   const [selectedFont, setSelectedFont] = useState(FONT_PRESETS[0]);
   const [fontSearch, setFontSearch] = useState('');
   const visibleFonts = FONT_PRESETS.filter(font => font.id === selectedFont.id || (font.name+' '+font.group).toLowerCase().includes(fontSearch.trim().toLowerCase()));
@@ -426,7 +427,10 @@ export function AiResumeBuilderPage() {
   const [zoomLevel, setZoomLevel] = useState(100);
   const [templateFilter, setTemplateFilter] = useState('');
   const proTemplate = findProResumeTemplate(selectedTemplate);
-  const visibleTemplates = TEMPLATE_PRESETS.filter(t => (t.name + ' ' + t.desc).toLowerCase().includes(templateFilter.trim().toLowerCase()));
+  const selectedColor = paletteMode === 'template' && proTemplate?.palette ? proTemplate.palette : customColor;
+  const setSelectedColor = (color) => { setCustomColor(color); setPaletteMode('custom'); };
+  const chooseResumeTemplate = (id) => { setSelectedTemplate(id); setPaletteMode(findProResumeTemplate(id)?.palette ? 'template' : 'custom'); };
+  const visibleTemplates = TEMPLATE_PRESETS.filter(t => (t.name + ' ' + t.desc + ' ' + (t.motif || '')).toLowerCase().includes(templateFilter.trim().toLowerCase()));
 
   // Job Tracker CRM State
   const [jobsCRM, setJobsCRM] = useState(INITIAL_JOBS_CRM);
@@ -780,7 +784,8 @@ Requirements:
     const restoredColor = COLOR_PALETTES.find(color => color.id === importedDesign?.color);
     const restoredFont = FONT_PRESETS.find(font => font.id === importedDesign?.font);
     setSelectedTemplate(restoredTemplate);
-    if (restoredColor) setSelectedColor(restoredColor);
+    if (restoredColor) setCustomColor(restoredColor);
+    if (importedDesign?.template) setPaletteMode(importedDesign?.paletteMode === 'template' && findProResumeTemplate(restoredTemplate)?.palette ? 'template' : 'custom');
     if (restoredFont) setSelectedFont(restoredFont);
     const importedId = `res-import-${Date.now()}`;
     const name = `${importedResume.personalInfo.fullName || 'Imported Candidate'} - Imported Resume`;
@@ -861,7 +866,7 @@ Requirements:
   };
 
   const handleExportResumeJson = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ ...resumeData, design: { template: selectedTemplate, color: selectedColor.id, font: selectedFont.id } }, null, 2));
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ ...resumeData, design: { template: selectedTemplate, color: customColor.id, paletteMode, font: selectedFont.id } }, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute("download", `${resumeData.personalInfo.fullName.replace(/\s+/g, '_')}_resume.json`);
@@ -960,6 +965,12 @@ Requirements:
             .contact { display: flex; flex-wrap: wrap; gap: 7px; justify-content: center; font-size: 10px; color: #64748b; }
             .modern-header { color: white; border-radius: 14px; padding: 18px; display: flex; justify-content: space-between; gap: 18px; margin-bottom: 20px; }
             .modern-header h1 { margin: 0; font-size: 26px; }
+            .sheet[data-legacy-template=executive] .modern-header {border-radius:2px;border-bottom:5px solid ${accent};}
+            .sheet[data-legacy-template=executive] .modern-header h1 {letter-spacing:.035em;}
+            .sheet[data-legacy-template=tech] .modern-header {border-radius:2px;border-bottom:2px dashed ${accent};padding:12px;}
+            .sheet[data-legacy-template=tech] .modern-header h1 {font-size:23px;letter-spacing:.025em;}
+            .sheet[data-legacy-template=creative] .modern-header {border-radius:24px 4px 24px 4px;border-left:8px solid ${accent};}
+            .sheet[data-legacy-template=creative] h2 {background:#eef2f3;border-left:3px solid ${accent};padding:5px 7px;}
             .modern-header p { margin: 4px 0 0; color: #c7d2fe; font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; }
             .modern-contact { display: flex; flex-direction: column; gap: 3px; text-align: right; font-size: 10px; color: #dbeafe; }
             section { margin-top: 16px; }
@@ -987,7 +998,7 @@ Requirements:
           </style>
         </head>
         <body>
-          <main class="sheet" dir="auto" data-resume-font="${escapeHtml(selectedFont.id)}">
+          <main class="sheet" dir="auto" data-resume-font="${escapeHtml(selectedFont.id)}" data-legacy-template="${escapeHtml(selectedTemplate)}">
             ${headerMarkup}
             <section>
               <h2>Professional Summary</h2>
@@ -1066,10 +1077,11 @@ Requirements:
       <dialog ref={templateDialogRef} id="rb-template-chooser" className="rb-template-dialog" aria-labelledby="rb-modal-title" onCancel={e => { e.preventDefault(); closeTemplateModal(); }} onClose={closeTemplateModal} onClick={e => { if (e.target === e.currentTarget) closeTemplateModal(); }}>
         <div className="rb-modal-inner">
           <header className="rb-modal-header">
-            <div><span className="rb-eyebrow"><Sparkles size={14}/> Your resume, your style</span><h2 id="rb-modal-title">Find your perfect template</h2><p>Select any pattern to apply it to your current resume instantly. Your content stays exactly as it is.</p></div>
+            <div><span className="rb-eyebrow"><Sparkles size={14}/> Your resume, your style</span><h2 id="rb-modal-title">Find your perfect template</h2><p>Select a pattern to apply it to your current resume instantly. Original designs include coordinated palettes and backgrounds; your content stays intact.</p></div>
             <button type="button" className="rb-modal-close" aria-label="Close template chooser" onClick={closeTemplateModal}><X size={20}/></button>
           </header>
           <div className="rb-modal-body">
+            {templateModalOpen && <style>{PRO_RESUME_CSS}</style>}
             <div className="rb-template-heading">
                             <label htmlFor="rb-modal-template-filter" className="text-[11px] font-black tracking-wider text-slate-600">Choose from {TEMPLATE_PRESETS.length} templates</label>
                             <span className="text-[10px] text-slate-600">{visibleTemplates.length} shown</span>
@@ -1082,14 +1094,15 @@ Requirements:
                                 key={template.id}
                                 type="button"
                                 aria-pressed={selectedTemplate === template.id}
-                                onClick={() => { setSelectedTemplate(template.id); closeTemplateModal(); }}
+                                onClick={() => { chooseResumeTemplate(template.id); closeTemplateModal(); }}
                                 className={`rounded-xl border p-2 text-left transition ${
                                   selectedTemplate === template.id
                                     ? 'border-teal-500 bg-teal-200/10 text-slate-900'
                                     : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
                                 }`}
                               >
-                                <span className={"rb-template-thumb rb-template-" + template.id + (template.pro ? " rb-pro-thumb thumb-header-" + template.header + " thumb-layout-" + template.layout + " thumb-heading-" + template.heading : "")} aria-hidden="true"><i/><b/><em/><em/><em/><u/><u/></span>
+                                {templateModalOpen && <span className="rb-rich-thumbnail" aria-hidden="true"><span className="rb-thumbnail-page" dangerouslySetInnerHTML={{__html:buildResumeThumbnail(template,customColor)}} /></span>}
+                                {template.palette && <span className="rb-template-swatches" aria-hidden="true"><i style={{background:template.palette.primary}}/><i style={{background:template.palette.secondary}}/><i style={{background:template.paper}}/></span>}
                                 <span className="rb-template-title">{template.name}</span>
                                 <span className="rb-template-caption">{template.desc}</span>{selectedTemplate === template.id && <span className="rb-template-selected"><Check size={13}/> Selected</span>}
                               </button>
@@ -1146,16 +1159,17 @@ Requirements:
                         <div className="rb-design-options">
                           <div className="rb-design-option-card space-y-2">
                             <label className="text-[11px] font-black uppercase tracking-wider text-slate-600">Accent Palette</label>
-                            <p className="text-xs text-slate-600">{selectedColor.name}</p>
+                            <p className="text-xs text-slate-600">{selectedColor.name} · {paletteMode === 'template' ? 'Template default' : 'Custom palette'}</p>
+                            {proTemplate?.palette && <div className="rb-palette-modes"><button type="button" aria-pressed={paletteMode==='template'} onClick={()=>setPaletteMode('template')} className="rb-light-button">Template colors</button><button type="button" aria-pressed={paletteMode==='custom'} onClick={()=>setPaletteMode('custom')} className="rb-light-button">My colors</button></div>}
                             <div className="flex flex-wrap gap-2">
                               {COLOR_PALETTES.map((color) => (
                                 <button
                                   key={color.id}
                                   aria-label={color.name}
-                                  aria-pressed={selectedColor.id === color.id}
+                                  aria-pressed={paletteMode==='custom' && customColor.id === color.id}
                                   onClick={() => setSelectedColor(color)}
                                   className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
-                                    selectedColor.id === color.id ? 'border-teal-800 bg-teal-50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                                    paletteMode==='custom' && customColor.id === color.id ? 'border-teal-800 bg-teal-50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'
                                   }`}
                                   title={color.name}
                                 >
@@ -2086,8 +2100,8 @@ Requirements:
 
                       {/* FALLBACK TEMPLATES: EXECUTIVE / TECH COMPACT RENDERING (Toggled smoothly via Javascript state) */}
                       {(!proTemplate && selectedTemplate !== 'ats' && selectedTemplate !== 'modern') && (
-                        <div className="space-y-5">
-                          <div className="p-4 bg-slate-900 text-white rounded-xl flex justify-between items-center" style={{ backgroundColor: selectedColor.secondary }}>
+                        <div className={"space-y-5 rb-legacy-"+selectedTemplate} style={{'--rb-legacy-accent':selectedColor.primary}}>
+                          <div className="rb-legacy-header p-4 bg-slate-900 text-white rounded-xl flex justify-between items-center" style={{ backgroundColor: selectedColor.secondary }}>
                             <div>
                               <h2 className="text-xl font-bold tracking-tight">{resumeData.personalInfo.fullName}</h2>
                               <p className="text-xs text-indigo-300 font-semibold">{resumeData.personalInfo.jobTitle}</p>
