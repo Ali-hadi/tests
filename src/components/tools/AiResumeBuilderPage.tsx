@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState, useEffect, useRef } from 'react';
 import './AiResumeBuilderPage.css';
+import { ADDITIONAL_TEMPLATE_PRESETS, findProResumeTemplate, PRO_RESUME_CSS, buildProResumeMarkup, buildProResumePrintHtml } from './resume-pro-templates';
 import { callGeminiTool } from '@/lib/gemini-client';
 import { 
   Sparkles, FileText, LayoutDashboard, Briefcase, CheckCircle, 
@@ -100,7 +101,8 @@ const TEMPLATE_PRESETS = [
   { id: 'modern', name: 'Modern Gradient', desc: 'Sleek, stylish side accent' },
   { id: 'executive', name: 'Executive Monocle', desc: 'Elegant typography, classical header' },
   { id: 'tech', name: 'Tech Terminal', desc: 'Developer-oriented, high density' },
-  { id: 'creative', name: 'Creative Bold', desc: 'Modern layout, strong visual headings' }
+  { id: 'creative', name: 'Creative Bold', desc: 'Modern layout, strong visual headings' },
+  ...ADDITIONAL_TEMPLATE_PRESETS,
 ];
 
 const COLOR_PALETTES = [
@@ -376,6 +378,9 @@ export function AiResumeBuilderPage() {
   const [selectedColor, setSelectedColor] = useState(COLOR_PALETTES[0]);
   const [selectedFont, setSelectedFont] = useState(FONT_PRESETS[0]);
   const [zoomLevel, setZoomLevel] = useState(100);
+  const [templateFilter, setTemplateFilter] = useState('');
+  const proTemplate = findProResumeTemplate(selectedTemplate);
+  const visibleTemplates = TEMPLATE_PRESETS.filter(t => (t.name + ' ' + t.desc).toLowerCase().includes(templateFilter.trim().toLowerCase()));
 
   // Job Tracker CRM State
   const [jobsCRM, setJobsCRM] = useState(INITIAL_JOBS_CRM);
@@ -721,7 +726,13 @@ Requirements:
     }
   };
 
-  const applyImportedResume = (importedResume, importMode = 'AI import') => {
+  const applyImportedResume = (importedResume, importMode = 'AI import', importedDesign = null) => {
+    const restoredTemplate = TEMPLATE_PRESETS.find(template => template.id === importedDesign?.template)?.id || selectedTemplate;
+    const restoredColor = COLOR_PALETTES.find(color => color.id === importedDesign?.color);
+    const restoredFont = FONT_PRESETS.find(font => font.id === importedDesign?.font);
+    setSelectedTemplate(restoredTemplate);
+    if (restoredColor) setSelectedColor(restoredColor);
+    if (restoredFont) setSelectedFont(restoredFont);
     const importedId = `res-import-${Date.now()}`;
     const name = `${importedResume.personalInfo.fullName || 'Imported Candidate'} - Imported Resume`;
 
@@ -732,7 +743,7 @@ Requirements:
         id: importedId,
         name,
         date: new Date().toISOString().slice(0, 10),
-        template: selectedTemplate,
+        template: restoredTemplate,
       },
       ...prev,
     ]);
@@ -778,7 +789,7 @@ Requirements:
       const directJson = extractResumeJson(sourceText);
 
       if (directJson?.personalInfo || directJson?.personal_info || directJson?.summary) {
-        applyImportedResume(normalizeImportedResume(directJson, sourceText), "JSON import");
+        applyImportedResume(normalizeImportedResume(directJson, sourceText), "JSON import", directJson.design);
         return;
       }
 
@@ -801,7 +812,7 @@ Requirements:
   };
 
   const handleExportResumeJson = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(resumeData, null, 2));
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ ...resumeData, design: { template: selectedTemplate, color: selectedColor.id, font: selectedFont.id } }, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute("download", `${resumeData.personalInfo.fullName.replace(/\s+/g, '_')}_resume.json`);
@@ -812,6 +823,7 @@ Requirements:
   };
 
   const buildPrintableResumeHtml = (mode = 'print') => {
+    if (proTemplate) return buildProResumePrintHtml(resumeData, proTemplate, selectedColor, selectedFont, mode);
     const candidateName = escapeHtml(resumeData.personalInfo.fullName || 'Resume');
     const accent = selectedColor.primary;
     const darkAccent = selectedColor.secondary;
@@ -1176,7 +1188,7 @@ Requirements:
                 <div className="bg-white/50 border border-slate-200 rounded-2xl p-4 flex items-center justify-between">
                   <div>
                     <span className="text-[10px] font-bold text-slate-600 uppercase">Live Templates</span>
-                    <p className="text-2xl font-black text-slate-900 mt-1">5 OSS</p>
+                    <p className="text-2xl font-black text-slate-900 mt-1">{TEMPLATE_PRESETS.length} OSS</p>
                     <p className="text-xs text-teal-700 hover:underline cursor-pointer mt-1" onClick={() => setActiveTab('builder')}>Customize Styles</p>
                   </div>
                   <div className="p-3 bg-teal-200/10 rounded-xl text-teal-700">
@@ -1661,7 +1673,8 @@ Requirements:
                         </span>
                         <p className="mt-1 text-[11px] text-slate-600">A4 print-ready canvas / {activeTemplateName}</p>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                      <div className="flex flex-wrap gap-2 items-center">
+                        <button type="button" onClick={() => document.getElementById('rb-design-controls')?.scrollIntoView({behavior:'smooth',block:'start'})} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-500/40 hover:text-slate-900"><Sliders size={14}/> Change template</button>
                         <button
                           onClick={handlePrintResume}
                           className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-500/40 hover:text-slate-900"
@@ -1684,12 +1697,18 @@ Requirements:
                   <div className="rb-paper-frame" ref={previewFrameRef} aria-label="Live resume document preview">
                     <div 
                       id="resume-canvas-render"
-                      className="rb-document bg-white text-slate-900 p-8 min-h-[297mm] relative border border-slate-300/40"
+                      className={"rb-document bg-white text-slate-900 min-h-[297mm] relative border border-slate-300/40 " + (proTemplate ? "rb-pro-document" : "p-8")}
                       style={{ 
                         zoom: previewFit * zoomLevel / 100,
                         fontFamily: selectedFont.family,
                       }}
                     >
+                      {proTemplate && (
+                        <>
+                          <style>{PRO_RESUME_CSS}</style>
+                          <div dangerouslySetInnerHTML={{ __html: buildProResumeMarkup(resumeData, proTemplate, selectedColor, selectedFont) }} />
+                        </>
+                      )}
                       {/* ACCENT COLORED TOP BANNER OR SIDEBAR ACCORDING TO ACTIVE SELECTED TEMPLATE STYLE */}
                       {selectedTemplate === 'modern' && (
                         <div className="absolute top-0 left-0 w-3 h-full" style={{ backgroundColor: selectedColor.primary }}></div>
@@ -1822,7 +1841,7 @@ Requirements:
                       )}
 
                       {/* FALLBACK TEMPLATES: EXECUTIVE / TECH COMPACT RENDERING (Toggled smoothly via Javascript state) */}
-                      {(selectedTemplate !== 'ats' && selectedTemplate !== 'modern') && (
+                      {(!proTemplate && selectedTemplate !== 'ats' && selectedTemplate !== 'modern') && (
                         <div className="space-y-5">
                           <div className="p-4 bg-slate-900 text-white rounded-xl flex justify-between items-center" style={{ backgroundColor: selectedColor.secondary }}>
                             <div>
@@ -1867,7 +1886,7 @@ Requirements:
                   </div>
 
                   {/* Style Controller Deck */}
-                  <div className="rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-xl shadow-slate-200/30">
+                  <div id="rb-design-controls" tabIndex={-1} className="rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-xl shadow-slate-200/30">
                     <div className="flex flex-col gap-4">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>
@@ -1898,9 +1917,14 @@ Requirements:
 
                       <div className="grid grid-cols-1 gap-3">
                         <div className="space-y-2">
-                          <label className="text-[9px] font-black uppercase tracking-wider text-slate-600">Template</label>
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                            {TEMPLATE_PRESETS.map((template) => (
+                          <div className="rb-template-heading">
+                            <label htmlFor="rb-template-filter" className="text-[11px] font-black tracking-wider text-slate-600">Choose from {TEMPLATE_PRESETS.length} templates</label>
+                            <span className="text-[10px] text-slate-600">{visibleTemplates.length} shown</span>
+                          </div>
+                          <input id="rb-template-filter" type="search" placeholder="Find a template…" value={templateFilter} onChange={e => setTemplateFilter(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500" />
+                          {visibleTemplates.length === 0 && <p className="text-xs text-slate-600">No templates match. Try another search.</p>}
+                          <div className="rb-template-gallery" aria-label="Resume template gallery">
+                            {visibleTemplates.map((template) => (
                               <button
                                 key={template.id}
                                 aria-pressed={selectedTemplate === template.id}
@@ -1911,9 +1935,9 @@ Requirements:
                                     : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
                                 }`}
                               >
-                                <span className={"rb-template-thumb rb-template-" + template.id} aria-hidden="true"><i/><b/><em/><em/><em/></span>
+                                <span className={"rb-template-thumb rb-template-" + template.id + (template.pro ? " rb-pro-thumb thumb-header-" + template.header + " thumb-layout-" + template.layout + " thumb-heading-" + template.heading : "")} aria-hidden="true"><i/><b/><em/><em/><em/><u/><u/></span>
                                 <span className="block text-[11px] font-bold">{template.name}</span>
-                                <span className="mt-0.5 block truncate text-[9px] text-slate-600">{template.desc}</span>
+                                <span className="mt-0.5 block text-[10px] leading-snug text-slate-600">{template.desc}</span>
                               </button>
                             ))}
                           </div>
