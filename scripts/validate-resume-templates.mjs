@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import {RESUME_FONT_PRESETS, resumeFontFamily, resumeFontUrl, resumeFontLink} from '../src/components/tools/resume-fonts.js';
 import { ADDITIONAL_TEMPLATE_PRESETS, findProResumeTemplate, PRO_RESUME_CSS, buildProResumeMarkup, buildProResumePrintHtml } from '../src/components/tools/resume-pro-templates.js';
 
 const fixture = {
@@ -44,3 +45,24 @@ assert.equal(uniqueMarkup.size,20);
 assert.equal(findProResumeTemplate('ats'),undefined);
 assert.equal(findProResumeTemplate('unknown'),undefined);
 console.log('PASS: 20 distinct professional templates; all content fields, design styles, safe escaping, heading semantics, and matching print/PDF markup verified.');
+
+assert.equal(RESUME_FONT_PRESETS.length,37);
+assert.equal(new Set(RESUME_FONT_PRESETS.map(f=>f.id)).size,37);
+const multilingual = {...fixture, personalInfo:{...fixture.personalInfo,fullName:'شہزاد علی / शाहज़ाद / José García / 李明'},summary:'اردو العربية हिन्दी Español বাংলা 中文 日本語 한국어'};
+for (const font of RESUME_FONT_PRESETS) {
+  assert(resumeFontFamily(font).includes(font.family));
+  const url=resumeFontUrl(font);
+  if(font.google) assert(url.startsWith('https://fonts.googleapis.com/css2?family=') && url.endsWith('&display=swap'));
+  else assert.equal(url,'');
+  const template = ADDITIONAL_TEMPLATE_PRESETS[0];
+  const markup=buildProResumeMarkup(multilingual,template,color,font);
+  assert(markup.includes('dir="auto"'));
+  assert(markup.includes('data-resume-font="'+font.id+'"'));
+  assert(markup.includes('شہزاد علی / शाहज़ाद / José García / 李明'));
+  assert(markup.includes('اردو العربية हिन्दी Español বাংলা 中文 日本語 한국어'));
+  const printed=buildProResumePrintHtml(multilingual,template,color,font,'pdf');
+  assert(printed.includes(markup));
+  if(url) assert(printed.includes(resumeFontLink(font)));
+}
+assert.equal(resumeFontUrl({id:'https://evil.test'}),resumeFontUrl({id:'inter'}));
+console.log('PASS: 37 font registry entries, multilingual strings, direction and matching print/font styles, safe URL fallback. Actual font glyph availability depends on browser/OS.');

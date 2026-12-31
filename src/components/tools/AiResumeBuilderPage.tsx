@@ -1,6 +1,7 @@
 // @ts-nocheck
 import React, { useState, useEffect, useRef } from 'react';
 import './AiResumeBuilderPage.css';
+import { RESUME_FONT_PRESETS, resumeFontFamily, resumeFontUrl, resumeFontLink } from './resume-fonts';
 import { ADDITIONAL_TEMPLATE_PRESETS, findProResumeTemplate, PRO_RESUME_CSS, buildProResumeMarkup, buildProResumePrintHtml } from './resume-pro-templates';
 import { callGeminiTool } from '@/lib/gemini-client';
 import { 
@@ -113,12 +114,7 @@ const COLOR_PALETTES = [
   { id: 'violet', primary: '#7c3aed', secondary: '#2e1065', name: 'Futuristic Violet' }
 ];
 
-const FONT_PRESETS = [
-  { id: 'inter', name: 'Inter (Sans)', family: 'Inter, sans-serif' },
-  { id: 'playfair', name: 'Playfair (Serif)', family: 'Playfair Display, serif' },
-  { id: 'mono', name: 'JetBrains (Mono)', family: 'JetBrains Mono, monospace' },
-  { id: 'merriweather', name: 'Merriweather', family: 'Merriweather, serif' }
-];
+const FONT_PRESETS = RESUME_FONT_PRESETS;
 
 // No pre-filled applications: the tracker starts empty and the user adds their own.
 const INITIAL_JOBS_CRM = [];
@@ -332,6 +328,26 @@ export function AiResumeBuilderPage() {
   const [activeTab, setActiveTab] = useState('builder');
   const [studioView, setStudioView] = useState('split');
   const [activeSection, setActiveSection] = useState('personal');
+  const templateDialogRef = useRef(null);
+  const templateTriggerRef = useRef(null);
+  const [templateModalOpen, setTemplateModalOpen] = useState(false);
+  const openTemplateModal = (event) => {
+    templateTriggerRef.current = event.currentTarget;
+    setTemplateFilter('');
+    setTemplateModalOpen(true);
+  };
+  const closeTemplateModal = () => setTemplateModalOpen(false);
+  useEffect(() => {
+    const dialog = templateDialogRef.current;
+    if (!dialog) return;
+    if (templateModalOpen && !dialog.open) {
+      dialog.showModal();
+      document.getElementById('rb-modal-template-filter')?.focus();
+    } else if (!templateModalOpen && dialog.open) {
+      dialog.close();
+      templateTriggerRef.current?.focus();
+    }
+  }, [templateModalOpen]);
   const previewFrameRef = useRef(null);
   const [previewFit, setPreviewFit] = useState(1);
 
@@ -356,7 +372,8 @@ export function AiResumeBuilderPage() {
     // Let the editor mount and layout before revealing a section.
     requestAnimationFrame(() => requestAnimationFrame(() => {
       const section = document.getElementById('rb-section-' + id);
-      section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      section?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      section?.focus({ preventScroll: true });
     }));
   };
   
@@ -377,6 +394,17 @@ export function AiResumeBuilderPage() {
   const [selectedTemplate, setSelectedTemplate] = useState('ats');
   const [selectedColor, setSelectedColor] = useState(COLOR_PALETTES[0]);
   const [selectedFont, setSelectedFont] = useState(FONT_PRESETS[0]);
+  const [fontSearch, setFontSearch] = useState('');
+  const visibleFonts = FONT_PRESETS.filter(font => font.id === selectedFont.id || (font.name+' '+font.group).toLowerCase().includes(fontSearch.trim().toLowerCase()));
+  const fontGroups = [...new Set(visibleFonts.map(font=>font.group))];
+  useEffect(() => {
+    const url=resumeFontUrl(selectedFont);
+    if(!url) return;
+    const link=document.createElement('link');
+    link.rel='stylesheet'; link.href=url; link.dataset.resumeFont='true';
+    document.head.appendChild(link);
+    return () => link.remove();
+  }, [selectedFont.id]);
   const [zoomLevel, setZoomLevel] = useState(100);
   const [templateFilter, setTemplateFilter] = useState('');
   const proTemplate = findProResumeTemplate(selectedTemplate);
@@ -438,8 +466,11 @@ Requirements:
     ] },
     { id: 'education', label: 'Education', checks: [resumeData.education.some(edu => hasText(edu.institution) && hasText(edu.degree))] },
     { id: 'skills', label: 'Skills', checks: [resumeData.skills.some(hasText)] },
+    { id: 'projects', label: 'Projects', optional: true, checks: [resumeData.projects.some(project => hasText(project.title))] },
+    { id: 'certifications', label: 'Certifications', optional: true, checks: [resumeData.certifications.some(hasText)] },
+    { id: 'languages', label: 'Languages', optional: true, checks: [resumeData.languages.some(hasText)] },
   ];
-  const requiredChecks = sectionProgress.flatMap(section => section.checks);
+  const requiredChecks = sectionProgress.filter(section => !section.optional).flatMap(section => section.checks);
   const completedChecks = requiredChecks.filter(Boolean).length;
   const resumeCompletionScore = Math.round(100 * completedChecks / requiredChecks.length);
   const currentSectionIndex = sectionProgress.findIndex(section => section.id === activeSection);
@@ -875,7 +906,7 @@ Requirements:
     const projectsMarkup = resumeData.projects.map((project) => `
       <article class="mini-entry">
         <strong>${escapeHtml(project.title)}</strong>
-        <span>${escapeHtml(project.description)}</span>
+        <span>${[project.role, project.link].filter(Boolean).map(escapeHtml).join(" · ")}</span><span>${escapeHtml(project.description)}</span>
       </article>
     `).join('');
 
@@ -885,6 +916,7 @@ Requirements:
           <meta charset="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <title>${mode === 'pdf' ? 'Save as PDF' : 'Print Resume'} - ${candidateName}</title>
+          ${resumeFontLink(selectedFont)}
           <style>
             @page { size: A4; margin: 14mm; }
             * { box-sizing: border-box; }
@@ -892,7 +924,7 @@ Requirements:
               margin: 0;
               background: #eef2f7;
               color: #1f2937;
-              font-family: ${selectedFont.family};
+              font-family: ${resumeFontFamily(selectedFont)};
               -webkit-print-color-adjust: exact;
               print-color-adjust: exact;
             }
@@ -914,10 +946,10 @@ Requirements:
             .modern-contact { display: flex; flex-direction: column; gap: 3px; text-align: right; font-size: 10px; color: #dbeafe; }
             section { margin-top: 16px; }
             h2 { ${sectionTitleStyle} margin: 0 0 8px; padding-bottom: 5px; font-size: 12px; text-transform: uppercase; letter-spacing: 0.12em; }
-            p { margin: 0; font-size: 11px; line-height: 1.55; color: #475569; }
+            p { margin: 0; font-size: 11px; line-height: 1.65; color: #475569; overflow-wrap:anywhere; unicode-bidi:plaintext; }
             .entry { margin-top: 10px; }
             .entry-head { display: flex; justify-content: space-between; gap: 12px; font-size: 12px; color: #1f2937; }
-            .entry-head span { font-size: 10px; color: #64748b; white-space: nowrap; }
+            .entry-head span { font-size: 10px; color: #64748b; overflow-wrap:anywhere; }
             .company { color: #64748b; font-style: italic; font-size: 10px; margin-top: 2px; }
             ul { margin: 5px 0 0; padding-left: 18px; }
             li { font-size: 10.5px; line-height: 1.45; margin-bottom: 2px; color: #475569; }
@@ -927,6 +959,9 @@ Requirements:
             .mini-entry { margin-top: 7px; display: flex; flex-direction: column; gap: 2px; }
             .mini-entry strong { font-size: 10.5px; color: #1f2937; }
             .mini-entry span { font-size: 10px; color: #64748b; line-height: 1.35; }
+            .sheet :is(h1,h2,h3,p,li,strong,span) { unicode-bidi:plaintext; overflow-wrap:anywhere; }
+            .sheet[data-resume-font=nastaliq],.sheet[data-resume-font=urdu-system] { line-height:2; }
+            .sheet[data-resume-font=nastaliq] :is(h1,h2,h3,p,li),.sheet[data-resume-font=urdu-system] :is(h1,h2,h3,p,li) { line-height:1.9;letter-spacing:0; }
             @media print {
               body { background: #fff; }
               .sheet { margin: 0; width: auto; min-height: auto; box-shadow: none; padding: 0; }
@@ -934,7 +969,7 @@ Requirements:
           </style>
         </head>
         <body>
-          <main class="sheet">
+          <main class="sheet" dir="auto" data-resume-font="${escapeHtml(selectedFont.id)}">
             ${headerMarkup}
             <section>
               <h2>Professional Summary</h2>
@@ -987,9 +1022,15 @@ Requirements:
     printWindow.document.write(buildPrintableResumeHtml(mode));
     printWindow.document.close();
     printWindow.focus();
-    setTimeout(() => {
-      printWindow.print();
-    }, 300);
+    setTimeout(async () => {
+      // Give the selected webfont a bounded chance to load before opening the print dialog.
+      const fontLink = printWindow.document.querySelector('link[data-resume-font]');
+      if (fontLink && !fontLink.sheet) {
+        await Promise.race([new Promise(resolve => { fontLink.addEventListener('load', resolve, { once: true }); fontLink.addEventListener('error', resolve, { once: true }); }), new Promise(resolve => setTimeout(resolve, 1800))]);
+      }
+      if (printWindow.document.fonts) await Promise.race([printWindow.document.fonts.ready, new Promise(resolve => setTimeout(resolve, 1500))]);
+      if (!printWindow.closed) printWindow.print();
+    }, 250);
     showToast(mode === 'pdf' ? "PDF export dialog opened. Choose Save as PDF." : "Resume print dialog opened.", "info");
   };
 
@@ -1004,6 +1045,43 @@ Requirements:
   return (
     <div className="rb-shell font-sans antialiased">
       
+      <dialog ref={templateDialogRef} className="rb-template-dialog" aria-labelledby="rb-modal-title" onCancel={e => { e.preventDefault(); closeTemplateModal(); }} onClose={closeTemplateModal} onClick={e => { if (e.target === e.currentTarget) closeTemplateModal(); }}>
+        <div className="rb-modal-inner">
+          <header className="rb-modal-header">
+            <div><span className="rb-eyebrow"><Sparkles size={14}/> Your resume, your style</span><h2 id="rb-modal-title">Find your perfect template</h2><p>Select any pattern to apply it to your current resume instantly. Your content stays exactly as it is.</p></div>
+            <button type="button" className="rb-modal-close" aria-label="Close template chooser" onClick={closeTemplateModal}><X size={20}/></button>
+          </header>
+          <div className="rb-modal-body">
+            <div className="rb-template-heading">
+                            <label htmlFor="rb-modal-template-filter" className="text-[11px] font-black tracking-wider text-slate-600">Choose from {TEMPLATE_PRESETS.length} templates</label>
+                            <span className="text-[10px] text-slate-600">{visibleTemplates.length} shown</span>
+                          </div>
+                          <input id="rb-modal-template-filter" type="search" placeholder="Find a template…" value={templateFilter} onChange={e => setTemplateFilter(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500" />
+                          {visibleTemplates.length === 0 && <p className="text-xs text-slate-600">No templates match. Try another search.</p>}
+                          <div className="rb-template-gallery rb-modal-template-grid" aria-label="Resume template gallery">
+                            {visibleTemplates.map((template) => (
+                              <button
+                                key={template.id}
+                                type="button"
+                                aria-pressed={selectedTemplate === template.id}
+                                onClick={() => { setSelectedTemplate(template.id); closeTemplateModal(); }}
+                                className={`rounded-xl border p-2 text-left transition ${
+                                  selectedTemplate === template.id
+                                    ? 'border-teal-500 bg-teal-200/10 text-slate-900'
+                                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                                }`}
+                              >
+                                <span className={"rb-template-thumb rb-template-" + template.id + (template.pro ? " rb-pro-thumb thumb-header-" + template.header + " thumb-layout-" + template.layout + " thumb-heading-" + template.heading : "")} aria-hidden="true"><i/><b/><em/><em/><em/><u/><u/></span>
+                                <span className="rb-template-title">{template.name}</span>
+                                <span className="rb-template-caption">{template.desc}</span>{selectedTemplate === template.id && <span className="rb-template-selected"><Check size={13}/> Selected</span>}
+                              </button>
+                            ))}
+                          </div>
+                        
+          </div>
+          <footer className="rb-modal-footer"><span><CheckCircle2 size={16}/> {activeTemplateName} is active</span><button type="button" className="rb-light-button" onClick={closeTemplateModal}>Close</button></footer>
+        </div>
+      </dialog>
       {/* Dynamic Floating Notification Toasts */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
         {toasts.map((t) => (
@@ -1308,12 +1386,35 @@ Requirements:
                   <button type="button" className="rb-light-button" onClick={() => setIsImportResumeModalOpen(true)}><Upload size={15}/> Import Resume</button>
                   <button type="button" className="rb-light-button" onClick={handleExportResumeJson}><Download size={15}/> Backup Config</button>
                   <button type="button" className="rb-light-button" onClick={handlePrintResume}><Printer size={15}/> Print Resume</button>
+                  <button type="button" className="rb-light-button" onClick={openTemplateModal} aria-haspopup="dialog" aria-expanded={templateModalOpen}><Sliders size={15}/> Change template</button>
                 </div>
               </section>
+                  <section className="rb-overview rb-overview-topline" aria-label="Resume overview">
+                    <div className="rb-overview-top">
+                      <div className="rb-ring" style={{ '--rb-progress': resumeCompletionScore + '%' }} role="img" aria-label={'Field completion ' + resumeCompletionScore + ' percent'}>
+                        <span>{resumeCompletionScore}%</span>
+                      </div>
+                      <div><span className="rb-eyebrow">Overview</span><h2>Field completion</h2><p>{completedChecks} of {requiredChecks.length} basic checks filled. This measures field presence, not ATS compatibility or resume quality.</p></div>
+                    </div>
+                    <div className="rb-completion-bar" role="progressbar" aria-valuemin={0} aria-valuemax={100} aria-valuenow={resumeCompletionScore} aria-label="Basic field completion"><span style={{width:resumeCompletionScore+'%'}} /></div>
+                    <details className="rb-progress-details"><summary>Resume overview · details &amp; section progress</summary>
+                    <div className="rb-metrics">
+                      <div><strong>{resumeWordCount}</strong><span>Summary, experience & skill words</span></div>
+                      <div><strong>{resumeData.experience.length}</strong><span>Experience entries</span></div>
+                      <div><strong>{resumeData.education.length}</strong><span>Education entries</span></div>
+                      <div><strong>{resumeData.skills.length}</strong><span>Skills listed</span></div>
+                    </div>
+                    <div className="rb-progress-list">
+                      {sectionProgress.map(section => <button type="button" key={section.id} onClick={() => goToSection(section.id)}>
+                        <span>{section.label}</span><span className="rb-progress-track" aria-hidden="true"><span style={{width: section.checks.filter(Boolean).length / section.checks.length * 100 + '%'}} /></span><small>{section.optional ? (section.checks.every(Boolean) ? "Added" : "Optional") : section.checks.filter(Boolean).length + "/" + section.checks.length}</small>
+                      </button>)}
+                    </div>
+                                      </details>
+</section>
               <div className="rb-view-toolbar">
                 <nav aria-label="Resume editor sections" className="rb-steps">
                   {sectionProgress.map((section, index) => (
-                    <button key={section.id} type="button" className={activeSection === section.id ? 'rb-step is-active' : 'rb-step'} aria-current={activeSection === section.id ? 'step' : undefined} onClick={() => goToSection(section.id)}>
+                    <button key={section.id} type="button" className={activeSection === section.id ? 'rb-step is-active' : 'rb-step'} aria-current={activeSection === section.id ? 'step' : undefined} aria-controls={"rb-section-" + section.id} onClick={() => goToSection(section.id)}>
                       <span className="rb-step-number">{section.checks.every(Boolean) ? <Check size={12} aria-label="Complete" /> : index + 1}</span>{section.label}
                     </button>
                   ))}
@@ -1327,8 +1428,9 @@ Requirements:
               <div className="rb-workspace" data-view={studioView}>
                 {/* Editing sections and a live-document preview share the same state. */}
                 <div className="rb-editor space-y-5" hidden={studioView === 'preview'}>
+                  <div className="rb-wizard-heading"><span className="rb-eyebrow">Step {currentSectionIndex + 1} of {sectionProgress.length}</span><strong>{sectionProgress[currentSectionIndex].label}</strong>{sectionProgress[currentSectionIndex].optional && <small>Optional</small>}</div>
                   {/* Tab 1: Personal Information Form block */}
-                  <div id="rb-section-personal" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                  <div id="rb-section-personal" tabIndex={-1} hidden={activeSection !== 'personal'} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
                     <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
                       <User className="w-4 h-4 text-teal-700" />
                       <h3 className="text-sm font-bold text-slate-900">1. Personal Information</h3>
@@ -1336,7 +1438,7 @@ Requirements:
                     <div className="rb-form-grid grid grid-cols-1 gap-4">
                       <div className="space-y-1">
                         <label htmlFor="rb-fullName" className="text-[10px] font-bold text-slate-600 uppercase">Full Name</label>
-                        <input id="rb-fullName" 
+                        <input dir="auto" id="rb-fullName" 
                           type="text" 
                           value={resumeData.personalInfo.fullName}
                           onChange={(e) => handleUpdatePersonalInfo('fullName', e.target.value)}
@@ -1345,7 +1447,7 @@ Requirements:
                       </div>
                       <div className="space-y-1">
                         <label htmlFor="rb-jobTitle" className="text-[10px] font-bold text-slate-600 uppercase">Target Job Title</label>
-                        <input id="rb-jobTitle" 
+                        <input dir="auto" id="rb-jobTitle" 
                           type="text" 
                           value={resumeData.personalInfo.jobTitle}
                           onChange={(e) => handleUpdatePersonalInfo('jobTitle', e.target.value)}
@@ -1354,7 +1456,7 @@ Requirements:
                       </div>
                       <div className="space-y-1">
                         <label htmlFor="rb-email" className="text-[10px] font-bold text-slate-600 uppercase">Email Address</label>
-                        <input id="rb-email" 
+                        <input dir="auto" id="rb-email" 
                           type="email" 
                           value={resumeData.personalInfo.email}
                           onChange={(e) => handleUpdatePersonalInfo('email', e.target.value)}
@@ -1363,7 +1465,7 @@ Requirements:
                       </div>
                       <div className="space-y-1">
                         <label htmlFor="rb-phone" className="text-[10px] font-bold text-slate-600 uppercase">Phone Number</label>
-                        <input id="rb-phone" 
+                        <input dir="auto" id="rb-phone" 
                           type="text" 
                           value={resumeData.personalInfo.phone}
                           onChange={(e) => handleUpdatePersonalInfo('phone', e.target.value)}
@@ -1372,7 +1474,7 @@ Requirements:
                       </div>
                       <div className="space-y-1">
                         <label htmlFor="rb-location" className="text-[10px] font-bold text-slate-600 uppercase">Location (City, State)</label>
-                        <input id="rb-location" 
+                        <input dir="auto" id="rb-location" 
                           type="text" 
                           value={resumeData.personalInfo.location}
                           onChange={(e) => handleUpdatePersonalInfo('location', e.target.value)}
@@ -1381,7 +1483,7 @@ Requirements:
                       </div>
                       <div className="space-y-1">
                         <label htmlFor="rb-website" className="text-[10px] font-bold text-slate-600 uppercase">Personal Website</label>
-                        <input id="rb-website" 
+                        <input dir="auto" id="rb-website" 
                           type="text" 
                           value={resumeData.personalInfo.website}
                           onChange={(e) => handleUpdatePersonalInfo('website', e.target.value)}
@@ -1390,7 +1492,7 @@ Requirements:
                       </div>
                       <div className="space-y-1">
                         <label htmlFor="rb-linkedin" className="text-[10px] font-bold text-slate-600 uppercase">LinkedIn URL (optional)</label>
-                        <input id="rb-linkedin" type="url" value={resumeData.personalInfo.linkedin}
+                        <input dir="auto" id="rb-linkedin" type="url" value={resumeData.personalInfo.linkedin}
                           onChange={(e) => handleUpdatePersonalInfo('linkedin', e.target.value)}
                           className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500" />
                       </div>
@@ -1398,7 +1500,7 @@ Requirements:
                   </div>
 
                   {/* Tab 2: Professional Summary Input with integrated AI optimization */}
-                  <div id="rb-section-summary" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                  <div id="rb-section-summary" tabIndex={-1} hidden={activeSection !== 'summary'} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
                     <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
                         <Award className="w-4 h-4 text-teal-700" />
@@ -1413,7 +1515,7 @@ Requirements:
                       </button>
                     </div>
                     <div className="space-y-1">
-                      <textarea 
+                      <textarea dir="auto" 
                         rows={5}
                         value={resumeData.summary}
                         onChange={(e) => handleUpdateSummary(e.target.value)}
@@ -1428,7 +1530,7 @@ Requirements:
                   </div>
 
                   {/* Tab 3: Work Experience dynamic block constructor */}
-                  <div id="rb-section-experience" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                  <div id="rb-section-experience" tabIndex={-1} hidden={activeSection !== 'experience'} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
                     <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
                         <Briefcase className="w-4 h-4 text-teal-700" />
@@ -1457,7 +1559,7 @@ Requirements:
                           <div className="rb-form-grid grid grid-cols-1 gap-3">
                             <div className="space-y-1">
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Company Name</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={exp.company}
                                 onChange={(e) => handleExperienceChange(expIdx, 'company', e.target.value)}
@@ -1466,7 +1568,7 @@ Requirements:
                             </div>
                             <div className="space-y-1">
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Position Role</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={exp.position}
                                 onChange={(e) => handleExperienceChange(expIdx, 'position', e.target.value)}
@@ -1475,7 +1577,7 @@ Requirements:
                             </div>
                             <div className="space-y-1">
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Dates / Duration</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={exp.duration}
                                 onChange={(e) => handleExperienceChange(expIdx, 'duration', e.target.value)}
@@ -1484,7 +1586,7 @@ Requirements:
                             </div>
                             <div className="space-y-1">
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Location</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={exp.location}
                                 onChange={(e) => handleExperienceChange(expIdx, 'location', e.target.value)}
@@ -1508,7 +1610,7 @@ Requirements:
 
                             {exp.achievements.map((ach, achIdx) => (
                               <div key={achIdx} className="flex gap-2 items-center">
-                                <input 
+                                <input dir="auto" 
                                   type="text" 
                                   value={ach}
                                   onChange={(e) => handleAchievementChange(expIdx, achIdx, e.target.value)}
@@ -1538,7 +1640,7 @@ Requirements:
                   </div>
 
                   {/* Tab 4: Education History Block */}
-                  <div id="rb-section-education" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                  <div id="rb-section-education" tabIndex={-1} hidden={activeSection !== 'education'} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
                     <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
                         <BookOpen className="w-4 h-4 text-teal-700" />
@@ -1566,7 +1668,7 @@ Requirements:
                           <div className="rb-form-grid grid grid-cols-1 gap-3">
                             <div>
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Institution</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={edu.institution}
                                 onChange={(e) => handleEducationChange(eduIdx, 'institution', e.target.value)}
@@ -1575,7 +1677,7 @@ Requirements:
                             </div>
                             <div>
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Degree</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={edu.degree}
                                 onChange={(e) => handleEducationChange(eduIdx, 'degree', e.target.value)}
@@ -1584,7 +1686,7 @@ Requirements:
                             </div>
                             <div>
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Dates</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={edu.duration}
                                 onChange={(e) => handleEducationChange(eduIdx, 'duration', e.target.value)}
@@ -1593,7 +1695,7 @@ Requirements:
                             </div>
                             <div>
                               <label className="text-[10px] font-bold text-slate-600 uppercase">Location</label>
-                              <input 
+                              <input dir="auto" 
                                 type="text" 
                                 value={edu.location}
                                 onChange={(e) => handleEducationChange(eduIdx, 'location', e.target.value)}
@@ -1607,7 +1709,7 @@ Requirements:
                   </div>
 
                   {/* Tab 5: Skills Tag Matrix constructor */}
-                  <div id="rb-section-skills" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                  <div id="rb-section-skills" tabIndex={-1} hidden={activeSection !== 'skills'} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
                     <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
                         <Terminal className="w-4 h-4 text-teal-700" />
@@ -1626,7 +1728,7 @@ Requirements:
                       ))}
                     </div>
                     <div className="flex gap-2">
-                      <input 
+                      <input dir="auto" 
                         type="text" 
                         placeholder="Add professional skill keyword..." 
                         onKeyDown={(e) => {
@@ -1652,9 +1754,46 @@ Requirements:
                     </div>
                   </div>
 
+                  {/* Optional sections are editable and persist across steps. */}
+                  <div id="rb-section-projects" tabIndex={-1} hidden={activeSection !== 'projects'} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+                    <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                      <div className="flex items-center gap-2"><Folder className="w-4 h-4 text-teal-700"/><h3 className="text-sm font-bold">6. Projects</h3></div>
+                      <button type="button" className="rb-light-button" onClick={() => setResumeData(prev => ({...prev,projects:[...prev.projects,{id:'proj-'+Date.now(),title:'',role:'',link:'',description:''}]}))}><Plus size={14}/> Add project</button>
+                    </div>
+                    {resumeData.projects.length === 0 && <p className="text-sm text-slate-600">Add a project that demonstrates your skills, or skip this optional step.</p>}
+                    {resumeData.projects.map((project,index) => (
+                      <article key={project.id} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-3">
+                        <div className="flex items-center justify-between"><strong className="text-xs">Project {index+1}</strong><button type="button" className="rb-remove text-slate-600 hover:text-rose-700" aria-label={'Remove project '+(index+1)} onClick={() => setResumeData(prev => ({...prev,projects:prev.projects.filter(item=>item.id!==project.id)}))}><Trash2 size={16}/></button></div>
+                        {['title','role','link','description'].map(field => (
+                          <label key={field} className="block space-y-1">
+                            <span className="text-xs font-bold capitalize text-slate-600">{field === 'link' ? 'Project URL' : field}</span>
+                            {field === 'description' ? <textarea dir="auto" rows={4} value={project[field]} onChange={e=>setResumeData(prev=>({...prev,projects:prev.projects.map(item=>item.id===project.id?{...item,[field]:e.target.value}:item)}))} className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm"/> : <input dir="auto" type="text" value={project[field]} onChange={e=>setResumeData(prev=>({...prev,projects:prev.projects.map(item=>item.id===project.id?{...item,[field]:e.target.value}:item)}))} className="w-full bg-white border border-slate-200 rounded-lg p-2 text-sm" />}
+                          </label>
+                        ))}
+                      </article>
+                    ))}
+                  </div>
+                  {[
+                    ['certifications','7. Certifications',Award,'Add certification','E.g. AWS Certified Developer'],
+                    ['languages','8. Languages',Globe,'Add language','E.g. English — Fluent'],
+                  ].map(([field,title,Icon,action,placeholder]) => (
+                    <div key={field} id={'rb-section-'+field} tabIndex={-1} hidden={activeSection!==field} className="bg-white border border-slate-200 rounded-2xl p-5 space-y-4">
+                      <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                        <div className="flex items-center gap-2"><Icon className="w-4 h-4 text-teal-700"/><h3 className="text-sm font-bold">{title}</h3></div>
+                        <button type="button" className="rb-light-button" onClick={()=>setResumeData(prev=>({...prev,[field]:[...prev[field],'']}))}><Plus size={14}/>{action}</button>
+                      </div>
+                      {resumeData[field].length===0 && <p className="text-sm text-slate-600">This section is optional. Add an entry or move to the next step.</p>}
+                      {resumeData[field].map((value,index) => (
+                        <div className="flex gap-2" key={index}>
+                          <input dir="auto" aria-label={title.slice(3)+' '+(index+1)} type="text" placeholder={placeholder} value={value} className="min-w-0 flex-1 bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm" onChange={e=>setResumeData(prev=>({...prev,[field]:prev[field].map((item,i)=>i===index?e.target.value:item)}))} />
+                          <button type="button" className="rb-light-button shrink-0" aria-label={'Remove '+field+' entry '+(index+1)} onClick={()=>setResumeData(prev=>({...prev,[field]:prev[field].filter((_,i)=>i!==index)}))}><Trash2 size={16}/></button>
+                        </div>
+                      ))}
+                    </div>
+                  ))}
                   <div className="rb-editor-footer">
-                    <button type="button" className="rb-light-button" disabled={currentSectionIndex === 0} onClick={() => goToSection(sectionProgress[currentSectionIndex - 1].id)}>← Back</button>
-                    <span>Section {currentSectionIndex + 1} of {sectionProgress.length}</span>
+                    <button type="button" className="rb-light-button" disabled={currentSectionIndex === 0} onClick={() => goToSection(sectionProgress[currentSectionIndex - 1].id)}>← Previous</button>
+                    <span aria-live="polite">Step {currentSectionIndex + 1} of {sectionProgress.length}</span>
                     <button type="button" className="rb-light-button" onClick={() => currentSectionIndex === sectionProgress.length - 1 ? setStudioView('preview') : goToSection(sectionProgress[currentSectionIndex + 1].id)}>
                       {currentSectionIndex === sectionProgress.length - 1 ? 'Preview' : 'Next'} →
                     </button>
@@ -1674,7 +1813,7 @@ Requirements:
                         <p className="mt-1 text-[11px] text-slate-600">A4 print-ready canvas / {activeTemplateName}</p>
                       </div>
                       <div className="flex flex-wrap gap-2 items-center">
-                        <button type="button" onClick={() => document.getElementById('rb-design-controls')?.scrollIntoView({behavior:'smooth',block:'start'})} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-500/40 hover:text-slate-900"><Sliders size={14}/> Change template</button>
+                        <button type="button" onClick={openTemplateModal} aria-haspopup="dialog" aria-expanded={templateModalOpen} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-500/40 hover:text-slate-900"><Sliders size={14}/> Change template</button>
                         <button
                           onClick={handlePrintResume}
                           className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-500/40 hover:text-slate-900"
@@ -1696,11 +1835,11 @@ Requirements:
                   {/* Clean Render Canvas container */}
                   <div className="rb-paper-frame" ref={previewFrameRef} aria-label="Live resume document preview">
                     <div 
-                      id="resume-canvas-render"
+                      id="resume-canvas-render" dir="auto" data-resume-font={selectedFont.id}
                       className={"rb-document bg-white text-slate-900 min-h-[297mm] relative border border-slate-300/40 " + (proTemplate ? "rb-pro-document" : "p-8")}
                       style={{ 
                         zoom: previewFit * zoomLevel / 100,
-                        fontFamily: selectedFont.family,
+                        fontFamily: resumeFontFamily(selectedFont),
                       }}
                     >
                       {proTemplate && (
@@ -1882,6 +2021,17 @@ Requirements:
                         </div>
                       )}
 
+                      {!proTemplate && (
+                        <div className="mt-5 space-y-4">
+                          {!['ats','modern'].includes(selectedTemplate) && resumeData.education.length>0 && (
+                            <section className="space-y-2"><h3 className="text-xs font-bold uppercase border-b pb-1" style={{color:selectedColor.primary}}>Education</h3>
+                              {resumeData.education.map(edu=><div key={edu.id} className="text-[10px]"><strong>{edu.degree}</strong><p>{edu.institution} · {edu.duration}</p></div>)}</section>
+                          )}
+                          {resumeData.projects.some(project=>project.title.trim()) && <section className="space-y-2"><h3 className="text-xs font-bold uppercase border-b pb-1" style={{color:selectedColor.primary}}>Projects</h3>{resumeData.projects.filter(project=>project.title.trim()).map(project=><div key={project.id} className="text-[10px] space-y-1"><strong>{project.title}</strong><p>{[project.role,project.link].filter(Boolean).join(' · ')}</p><p>{project.description}</p></div>)}</section>}
+                          {resumeData.certifications.some(value=>value.trim()) && <section><h3 className="text-xs font-bold uppercase border-b pb-1" style={{color:selectedColor.primary}}>Certifications</h3><p className="text-[10px]">{resumeData.certifications.filter(value=>value.trim()).join(' · ')}</p></section>}
+                          {['ats','modern'].includes(selectedTemplate) && resumeData.languages.some(value=>value.trim()) && <section><h3 className="text-xs font-bold uppercase border-b pb-1" style={{color:selectedColor.primary}}>Languages</h3><p className="text-[10px]">{resumeData.languages.filter(value=>value.trim()).join(' · ')}</p></section>}
+                        </div>
+                      )}
                     </div>
                   </div>
 
@@ -1916,31 +2066,9 @@ Requirements:
                       </div>
 
                       <div className="grid grid-cols-1 gap-3">
-                        <div className="space-y-2">
-                          <div className="rb-template-heading">
-                            <label htmlFor="rb-template-filter" className="text-[11px] font-black tracking-wider text-slate-600">Choose from {TEMPLATE_PRESETS.length} templates</label>
-                            <span className="text-[10px] text-slate-600">{visibleTemplates.length} shown</span>
-                          </div>
-                          <input id="rb-template-filter" type="search" placeholder="Find a template…" value={templateFilter} onChange={e => setTemplateFilter(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500" />
-                          {visibleTemplates.length === 0 && <p className="text-xs text-slate-600">No templates match. Try another search.</p>}
-                          <div className="rb-template-gallery" aria-label="Resume template gallery">
-                            {visibleTemplates.map((template) => (
-                              <button
-                                key={template.id}
-                                aria-pressed={selectedTemplate === template.id}
-                                onClick={() => setSelectedTemplate(template.id)}
-                                className={`rounded-xl border p-2 text-left transition ${
-                                  selectedTemplate === template.id
-                                    ? 'border-teal-500 bg-teal-200/10 text-slate-900'
-                                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
-                                }`}
-                              >
-                                <span className={"rb-template-thumb rb-template-" + template.id + (template.pro ? " rb-pro-thumb thumb-header-" + template.header + " thumb-layout-" + template.layout + " thumb-heading-" + template.heading : "")} aria-hidden="true"><i/><b/><em/><em/><em/><u/><u/></span>
-                                <span className="block text-[11px] font-bold">{template.name}</span>
-                                <span className="mt-0.5 block text-[10px] leading-snug text-slate-600">{template.desc}</span>
-                              </button>
-                            ))}
-                          </div>
+                        <div className="rb-selected-pattern">
+                          <div><label className="text-[10px] font-black uppercase tracking-wider text-slate-600">Selected template</label><strong className="block text-sm text-slate-900">{activeTemplateName}</strong><p className="text-xs text-slate-600">All {TEMPLATE_PRESETS.length} patterns work with your current resume details.</p></div>
+                          <button type="button" className="rb-light-button" onClick={openTemplateModal} aria-haspopup="dialog" aria-expanded={templateModalOpen}><Layers size={16}/> Browse templates</button>
                         </div>
 
                         <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
@@ -1965,44 +2093,20 @@ Requirements:
                           </div>
 
                           <div className="space-y-2">
-                            <label className="text-[9px] font-black uppercase tracking-wider text-slate-600">Typography</label>
-                            <select
-                              aria-label="Typography" value={selectedFont.id}
-                              onChange={(e) => {
-                                const found = FONT_PRESETS.find(f => f.id === e.target.value);
-                                if (found) setSelectedFont(found);
-                              }}
-                              className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-teal-500"
-                            >
-                              {FONT_PRESETS.map(f => (
-                                <option key={f.id} value={f.id}>{f.name}</option>
-                              ))}
+                            <label htmlFor="rb-font-search" className="text-[10px] font-black uppercase tracking-wider text-slate-600">Typography · {FONT_PRESETS.length} fonts</label>
+                            <input id="rb-font-search" type="search" placeholder="Search language or font…" value={fontSearch} onChange={e=>setFontSearch(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"/>
+                            <select aria-label="Typography" value={selectedFont.id} onChange={e=>{ const found=FONT_PRESETS.find(f=>f.id===e.target.value); if(found) setSelectedFont(found); }} className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-teal-500">
+                              {fontGroups.map(group=><optgroup label={group} key={group}>{visibleFonts.filter(font=>font.group===group).map(font=><option key={font.id} value={font.id}>{font.name}</option>)}</optgroup>)}
                             </select>
+                            <p className="rb-font-example" dir="auto" style={{fontFamily:resumeFontFamily(selectedFont)}}>Aa · اردو · العربية · हिन्दी · Español</p>
+                            <p className="text-[10px] text-slate-600">Selected fonts use web or installed fonts with language-aware fallback. System font appearance can vary by device.</p>
                           </div>
                         </div>
                       </div>
                     </div>
                   </div>
 
-                  <section className="rb-overview" aria-label="Resume overview">
-                    <div className="rb-overview-top">
-                      <div className="rb-ring" style={{ '--rb-progress': resumeCompletionScore + '%' }} role="img" aria-label={'Field completion ' + resumeCompletionScore + ' percent'}>
-                        <span>{resumeCompletionScore}%</span>
-                      </div>
-                      <div><span className="rb-eyebrow">Overview</span><h2>Field completion</h2><p>{completedChecks} of {requiredChecks.length} basic checks filled. This measures field presence, not ATS compatibility or resume quality.</p></div>
-                    </div>
-                    <div className="rb-metrics">
-                      <div><strong>{resumeWordCount}</strong><span>Summary, experience & skill words</span></div>
-                      <div><strong>{resumeData.experience.length}</strong><span>Experience entries</span></div>
-                      <div><strong>{resumeData.education.length}</strong><span>Education entries</span></div>
-                      <div><strong>{resumeData.skills.length}</strong><span>Skills listed</span></div>
-                    </div>
-                    <div className="rb-progress-list">
-                      {sectionProgress.map(section => <button type="button" key={section.id} onClick={() => goToSection(section.id)}>
-                        <span>{section.label}</span><span className="rb-progress-track" aria-hidden="true"><span style={{width: section.checks.filter(Boolean).length / section.checks.length * 100 + '%'}} /></span><small>{section.checks.filter(Boolean).length}/{section.checks.length}</small>
-                      </button>)}
-                    </div>
-                  </section>
+
                 </div>
 
               </div>
