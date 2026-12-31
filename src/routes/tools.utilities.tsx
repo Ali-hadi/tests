@@ -39,6 +39,7 @@ function ToolPanel({tool}: {tool: Utility}) {
     <div className="mt-4 flex flex-wrap gap-3">
       <button type="button" disabled={!!error||!output} onClick={async()=>{try{await navigator.clipboard.writeText(output);setCopyStatus("Copied.");}catch{setCopyStatus("Could not access clipboard. Select and copy the result manually.");}}} className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-teal px-4 font-semibold text-ink disabled:opacity-50"><Copy size={16}/> Copy result</button>
       <button type="button" onClick={()=>{setValues(tool.fields.map(f=>f.initial));setCopyStatus("");}} className="min-h-11 rounded-lg border border-border px-4 font-semibold">Reset example</button>
+      <button type="button" onClick={()=>setCopyStatus("Offline tool download: US$1. Payment setup is pending; no money can be collected yet. Online use remains free.")} className="min-h-11 rounded-lg border border-teal/50 px-4 font-semibold text-teal">Download tool · $1</button>
     </div>
     <p role="status" className="mt-2 text-xs text-muted-foreground">{copyStatus}</p>
   </section>
