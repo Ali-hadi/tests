@@ -7,7 +7,7 @@ import {
   relevanceScore,
   validateDraft,
 } from "./content-gate.mjs";
-import { discover, parseFeed } from "./publish-content.mjs";
+import { buildSitemap, discover, parseFeed } from "./publish-content.mjs";
 
 const parsed = parseFeed(
   `<rss><channel><item><title>OpenAI AI assistant update</title><link>https://openai.com/news/assistant</link><pubDate>Tue, 24 Sep 2026 08:00:00 GMT</pubDate><description>A new AI assistant changes how software teams can review work.</description><enclosure url="https://images.example.org/assistant.jpg" type="image/jpeg" /></item></channel></rss>`,
@@ -173,3 +173,13 @@ assert.equal(
   0,
 );
 console.log("Content quality gate checks passed.");
+
+// Sitemap dates change only for actual updated content, not for a daily check.
+const sitemapFixture = `<urlset><url><loc>https://aitouchsolutions.com/blog</loc><lastmod>2026-12-01</lastmod></url><url><loc>https://aitouchsolutions.com/services</loc><lastmod>2026-11-13</lastmod></url></urlset>`;
+const sitemapPosts = [{slug:"new-post",indexable:true,publishedAt:"2026-12-31T04:58:00Z"}];
+const auditSitemap = buildSitemap(sitemapFixture, sitemapPosts, "2026-12-31T06:00:00Z");
+assert.match(auditSitemap, /<loc>https:\/\/aitouchsolutions\.com\/blog<\/loc><lastmod>2026-12-01<\/lastmod>/);
+const publishSitemap = buildSitemap(sitemapFixture, sitemapPosts, "2026-12-31T06:00:00Z", {listingChanged:true});
+assert.match(publishSitemap, /<loc>https:\/\/aitouchsolutions\.com\/blog<\/loc><lastmod>2026-12-31<\/lastmod>/);
+assert.match(publishSitemap, /<loc>https:\/\/aitouchsolutions\.com\/blog\/new-post<\/loc><lastmod>2026-12-31<\/lastmod>/);
+assert.match(publishSitemap, /<loc>https:\/\/aitouchsolutions\.com\/services<\/loc><lastmod>2026-11-13<\/lastmod>/);

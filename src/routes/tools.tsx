@@ -35,7 +35,7 @@ export const Route = createFileRoute("/tools")({
     return createSeo({
       title: "AI Tools Suite | AiTouchSolutions",
       description:
-        "Explore AiTouchSolutions AI tools for humanizing text, AI detection, resumes, thumbnails, proposals, websites, captions, domains, portfolios, chatbots, browser-based video animation, and weight conversion.",
+        "Explore AiTouchSolutions AI tools for humanizing text, AI detection, resumes, thumbnails, proposals, websites, captions, domains, portfolios, chatbots, browser-based video animation, weight conversion, and 174 browser-based everyday utilities.",
       path: "/tools",
       keywords: [
         "AI tools",
@@ -512,10 +512,11 @@ function ToolsHubPage() {
                 </h1>
                 <p className="mt-8 max-w-2xl text-base leading-relaxed text-muted-foreground lg:text-lg">
                   Humanizer, detector, resume builder, thumbnail generator, proposal writer, website
-                  generator, captions, domains, portfolio builder, chatbot SaaS, video animation and weight conversion.
+                  generator, captions, domains, portfolio builder, chatbot SaaS, video animation weight conversion, and 174 browser-based everyday utilities.
                   Gemini powers the text tools; the Story Studio and weight calculator work on your own device.
                 </p>
                 <div className="mt-10 flex flex-wrap gap-3">
+                  <Link to="/tools/utilities" className="inline-flex items-center gap-2 rounded-md bg-teal px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-ink">174 free utility tools <ArrowRight className="h-4 w-4" /></Link>
                   <a
                     href="#tool-pages"
                     className="inline-flex items-center gap-2 rounded-md bg-teal px-5 py-3 text-xs font-bold uppercase tracking-[0.18em] text-ink transition-colors hover:bg-teal-glow"

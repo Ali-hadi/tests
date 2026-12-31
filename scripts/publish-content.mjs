@@ -245,7 +245,7 @@ export function isSitemapPost(post) {
   return post.indexable === true || (post.indexable !== false && post.contentType === "pillar");
 }
 
-export function buildSitemap(previousXml, posts, date) {
+export function buildSitemap(previousXml, posts, date, { listingChanged = false } = {}) {
   const previousEntries = [
     ...previousXml.matchAll(
       /<url>\s*<loc>(https:\/\/aitouchsolutions\.com[^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?\s*<\/url>/g,
@@ -266,6 +266,11 @@ export function buildSitemap(previousXml, posts, date) {
     urls.add(route);
     const stamp = post.updatedAt || post.publishedAt;
     if (stamp) lastmodByRoute.set(route, stamp.slice(0, 10));
+  }
+  // Only an actual successful publication or explicit listing update changes
+  // the blog index date; routine checks must preserve the previous value.
+  if (listingChanged && urls.has("/blog")) {
+    lastmodByRoute.set("/blog", date.slice(0, 10));
   }
   const entries = [...urls].map((route) => {
     const lastmod =
@@ -399,7 +404,9 @@ async function main() {
   posts.unshift(published);
   const output = { ...stored, generatedAt: now.toISOString(), posts };
   const xml = await readFile(sitemapPath, "utf8");
-  const nextSitemap = buildSitemap(xml, [...(editorial.posts ?? []), ...posts], now.toISOString());
+  const nextSitemap = buildSitemap(xml, [...(editorial.posts ?? []), ...posts], now.toISOString(), {
+    listingChanged: true,
+  });
   await mkdir(path.dirname(publicNewsPath), { recursive: true });
   await writeFile(newsPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
   await writeFile(publicNewsPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");

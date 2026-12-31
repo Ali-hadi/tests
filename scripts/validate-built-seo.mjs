@@ -178,6 +178,7 @@ for (const file of pages) {
       "chatbot-saas",
       "video-generator",
       "weight-converter",
+      "utilities",
     ];
     assertDirectoryLinks(
       $,
@@ -187,6 +188,13 @@ for (const file of pages) {
     for (const id of expectedTools) {
       assert.ok($(`header a[href='/tools/${id}']`).length, `navigation links to ${id}`);
     }
+  }
+  if (route === "/tools/utilities") {
+    const $ = load(html);
+    assertHeading($, "Free online utility tools", route);
+    assert.equal($("main [data-utility]").length, 174, "all 174 tools are server-rendered");
+    assert.equal(normalizeText($("#utility-result").text()), "30", "sample output rendered");
+    assert.ok(!robotsMeta.includes("noindex"));
   }
   if (route === "/tools/weight-converter") {
     const $ = load(html);
@@ -242,6 +250,31 @@ for (const file of pages) {
     assert.ok(normalizeText($("main h1").text()), `${route} has a visible tool heading`);
   }
   if (!robotsMeta.includes("noindex")) {
+    // An indexable heading should remain visible in initial HTML without
+    // requiring hydration or an IntersectionObserver callback.
+    const $ = load(html);
+    const mainHeading = $("main h1");
+    assert.equal(mainHeading.length, 1, `${route} has exactly one indexable main heading`);
+    const headingElements = [
+      ...mainHeading.parents().toArray(),
+      ...mainHeading.toArray(),
+      ...mainHeading.find("*").toArray(),
+    ];
+    for (const element of headingElements) {
+      const style = $(element).attr("style") ?? "";
+      assert.doesNotMatch(
+        style,
+        /(?:^|;)\s*(?:opacity\s*:\s*0|display\s*:\s*none|visibility\s*:\s*hidden)\s*(?:;|$)/i,
+        `${route} has visible initial HTML heading without JavaScript`,
+      );
+    }
+    if (route === "/") {
+      const hero = $("main img").first();
+      assert.equal(hero.attr("fetchpriority"), "high", "homepage hero has high fetch priority");
+      assert.equal(hero.attr("width"), "1920", "homepage hero intrinsic width");
+      assert.equal(hero.attr("height"), "1080", "homepage hero intrinsic height");
+      assert.notEqual(hero.attr("loading"), "lazy", "homepage hero remains eager");
+    }
     assert.ok(locations.includes(canonical), `${file} canonical belongs in sitemap`);
     assert.ok(!indexableTitles.has(title.toLowerCase()), `${file} has a unique indexable title`);
     assert.ok(

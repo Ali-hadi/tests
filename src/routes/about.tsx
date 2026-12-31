@@ -52,7 +52,7 @@ function AboutPage() {
         <div className="max-w-[1400px] mx-auto px-6 lg:px-10 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
           <Reveal className="lg:col-span-5">
             <div className="aspect-[4/5] rounded-2xl overflow-hidden bg-ink-2">
-              <img src={founder} alt="Jon" className="w-full h-full object-cover" loading="lazy" />
+              <img src={founder} alt="Jon" width={1122} height={1402} decoding="async" className="w-full h-full object-cover" loading="lazy" />
             </div>
           </Reveal>
           <Reveal className="lg:col-span-7">

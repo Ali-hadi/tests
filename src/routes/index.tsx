@@ -166,7 +166,15 @@ function HomePage() {
         className="relative min-h-screen flex items-center pt-24 pb-12 overflow-hidden"
       >
         <motion.div style={{ y, scale, opacity }} className="absolute inset-0 -z-10">
-          <img src={heroBg} alt="" className="w-full h-full object-cover opacity-60" />
+          <img
+            src={heroBg}
+            alt=""
+            width={1920}
+            height={1080}
+            fetchPriority="high"
+            decoding="async"
+            className="w-full h-full object-cover opacity-60"
+          />
           <div className="absolute inset-0 bg-gradient-to-b from-ink/50 via-ink/40 to-background" />
           <div className="absolute inset-0 grid-overlay opacity-30" />
           <div className="hero-wave-field" aria-hidden="true">
@@ -178,7 +186,7 @@ function HomePage() {
 
         <div className="relative max-w-[1400px] mx-auto px-6 lg:px-10 w-full">
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 1, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.2, duration: 0.8 }}
             className="inline-flex items-center gap-2 px-3 py-1.5 glass rounded-full text-[10px] font-mono uppercase tracking-[0.3em] text-teal mb-10"
@@ -192,7 +200,7 @@ function HomePage() {
 
           <h1 className="font-display font-bold text-[clamp(2.6rem,9vw,9rem)] leading-[0.9] tracking-[-0.04em] max-w-[18ch]">
             <motion.span
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 1, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, ease: [0.2, 0.8, 0.2, 1] }}
               className="block"
@@ -200,7 +208,7 @@ function HomePage() {
               AI-Powered
             </motion.span>
             <motion.span
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 1, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.1, ease: [0.2, 0.8, 0.2, 1] }}
               className="block gradient-text"
@@ -208,7 +216,7 @@ function HomePage() {
               Software Solutions
             </motion.span>
             <motion.span
-              initial={{ opacity: 0, y: 40 }}
+              initial={{ opacity: 1, y: 12 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.9, delay: 0.2, ease: [0.2, 0.8, 0.2, 1] }}
               className="block text-foreground/70"
@@ -218,7 +226,7 @@ function HomePage() {
           </h1>
 
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 1, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.4, duration: 0.7 }}
             className="mt-10 max-w-xl text-base lg:text-lg text-muted-foreground leading-relaxed"
@@ -229,7 +237,7 @@ function HomePage() {
           </motion.p>
 
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 1, y: 8 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.55, duration: 0.7 }}
             className="mt-10 flex flex-wrap gap-3"
@@ -392,6 +400,9 @@ function HomePage() {
                     <img
                       src={p.img}
                       alt={p.t}
+                      width={1280}
+                      height={896}
+                      decoding="async"
                       className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
                       loading="lazy"
                     />
