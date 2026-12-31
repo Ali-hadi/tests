@@ -43,6 +43,7 @@ for (const location of locations) {
 }
 const indexableTitles = new Set();
 const indexableDescriptions = new Set();
+const utilityInbound = new Map(localUtilities.map(tool => [`/tools/utilities/${tool.id}`, new Set()]));
 
 // A child route can have correct metadata while its parent accidentally renders
 // the directory body. Test the actual prerendered HTML, not only its head.
@@ -157,7 +158,7 @@ for (const file of pages) {
     const $ = load(html);
     assertHeading($, "Examples of systems businesses may need.", route);
     assertDirectoryLinks($, expectedConceptPages.keys(), route);
-    assert.ok(robotsMeta.includes("noindex"), `${route} concept directory remains noindex`);
+    assert.equal(robotsMeta, "noindex,follow", `${route} concept directory stays noindex, while links can be followed`);
   } else if (expectedConceptPages.has(route)) {
     const $ = load(html);
     const project = expectedConceptPages.get(route);
@@ -166,7 +167,7 @@ for (const file of pages) {
       normalizeText($("main").text()).includes(normalizeText(project.description)),
       `${route} includes its project-specific description`,
     );
-    assert.ok(robotsMeta.includes("noindex"), `${route} illustrative product remains noindex`);
+    assert.equal(robotsMeta, "noindex,follow", `${route} illustrative product stays noindex, while links can be followed`);
   }
 
   if (route === "/tools") {
@@ -212,6 +213,9 @@ for (const file of pages) {
     assert.equal(normalizeText($("[data-example-result]").text()), normalizeText(tool.expected || "(empty result)"), `${route} documents its worked example`);
     assert.equal($("main label[for^='utility-field-']").length, tool.fields.length, `${route} renders all accessible fields`);
     assertDirectoryLinks($, ["/tools/utilities"], route);
+    assert.ok($("title").text().length <= 60, `${route} concise title`);
+    const snippet = $("meta[name=description]").attr("content") ?? "";
+    assert.ok(snippet.length >= 80 && snippet.length <= 160, `${route} concise, informative description`);
     assert.ok(!robotsMeta.includes("noindex"), `${route} remains indexable`);
   }
   if (route === "/tools/weight-converter") {
@@ -249,12 +253,12 @@ for (const file of pages) {
     const $ = load(html);
     assertHeading($, "Free online video generator", route);
     assert.equal(
-      $("main iframe[src='/studio/video-generator.html']").length,
+      $("main iframe[src='/studio/video-generator']").length,
       1,
       `${route} embeds the local studio`,
     );
     assert.equal(
-      $("main a[href='/studio/video-generator.html']").length,
+      $("main a[href='/studio/video-generator']").length,
       1,
       `${route} links to the full-screen studio`,
     );
@@ -271,6 +275,15 @@ for (const file of pages) {
     // An indexable heading should remain visible in initial HTML without
     // requiring hydration or an IntersectionObserver callback.
     const $ = load(html);
+    for (const element of $("main a[href]").toArray()) {
+      const link = $(element);
+      const rel = (link.attr("rel") ?? "").toLowerCase().split(/\s+/);
+      if (rel.includes("nofollow")) continue;
+      const href = new URL(link.attr("href"), canonical);
+      if (href.origin === siteUrl && href.pathname !== route && utilityInbound.has(href.pathname)) {
+        utilityInbound.get(href.pathname).add(route);
+      }
+    }
     const mainHeading = $("main h1");
     assert.equal(mainHeading.length, 1, `${route} has exactly one indexable main heading`);
     const headingElements = [
@@ -304,6 +317,7 @@ for (const file of pages) {
   } else {
     assert.ok(!locations.includes(canonical), `${file} noindex URL is excluded from sitemap`);
     if (route.startsWith("/blog/")) {
+      assert.equal(robotsMeta, "noindex,follow", `${file} stays archived without blocking link discovery`);
       assert.match(html, /Archived feed entry/i, `${file} explains its archived status`);
       assert.doesNotMatch(html, /keeps the brief internal|brief stores the story in JSON/i);
     }
@@ -332,6 +346,10 @@ for (const file of pages) {
     assert.match(match[0], /\balt\s*=/i, `${file} image has an alt attribute`);
   }
 }
+for (const [route, sources] of utilityInbound) {
+  assert.ok(sources.has("/tools/utilities"), `${route} receives the catalog link`);
+  assert.ok([...sources].filter(source => source.startsWith("/tools/utilities/")).length >= 2, `${route} receives at least two distinct peer links`);
+}
 // Verify actual SSR responses as well as static HTML. Static Vercel hosting
 // independently returns 404 for missing generated files (no catch-all rewrite).
 const { default: server } = await import("../dist/server/server.js");
@@ -340,6 +358,7 @@ for (const missingRoute of [
   "/services/%24serviceId",
   "/portfolio/nonexistent-seo-test",
   "/tools/nonexistent-seo-test",
+  "/tools/utilities/nonexistent-seo-test",
 ]) {
   const response = await server.fetch(new Request(`${siteUrl}${missingRoute}`), {}, {});
   assert.equal(response.status, 404, `${missingRoute} returns HTTP 404, not a soft 200`);

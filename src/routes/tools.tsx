@@ -35,7 +35,7 @@ export const Route = createFileRoute("/tools")({
     return createSeo({
       title: "AI Tools Suite | AiTouchSolutions",
       description:
-        "Explore AiTouchSolutions AI tools for humanizing text, AI detection, resumes, thumbnails, proposals, websites, captions, domains, portfolios, chatbots, browser-based video animation, weight conversion, and 174 browser-based everyday utilities.",
+        "Explore AI writing, resume and design planning tools, a browser-based video editor, weight converter and 174 everyday calculators and utilities.",
       path: "/tools",
       keywords: [
         "AI tools",

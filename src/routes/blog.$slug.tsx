@@ -38,6 +38,7 @@ function getBlogRouteHead(slug: string) {
     type: "article",
     keywords,
     noIndex: post ? !post.indexable : true,
+    noFollow: !post,
     author: post?.indexable ? post.author : null,
     publishedAt: post?.publishedAt,
     updatedAt: post?.updatedAt,

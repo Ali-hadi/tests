@@ -3,6 +3,7 @@ import { ArrowLeft, Calculator } from "lucide-react";
 import { absoluteUrl, createSeo } from "@/lib/seo";
 import { localUtilities, type Utility } from "@/lib/local-utilities";
 import { ToolPanel } from "./tools.utilities";
+import { relatedUtilities, utilityMetadata } from "@/lib/utility-seo";
 
 function getUtility(id: string) {
   return localUtilities.find((tool) => tool.id === id);
@@ -21,8 +22,10 @@ export const Route = createFileRoute("/tools/utilities/$utilityId")({
   head: ({ params }) => {
     const tool = getUtility(params.utilityId);
     return createSeo({
-      title: tool ? `${tool.title} – Free Online Tool | AiTouchSolutions` : "Utility not found | AiTouchSolutions",
-      description: tool ? `${tool.title}: ${tool.description} Free browser tool with an example and instant results.` : "This utility is not available. Find another tool in the utility library.",
+      ...(tool ? utilityMetadata(tool) : {
+        title: "Utility not found | AiTouchSolutions",
+        description: "This utility is not available. Find another tool in the utility library.",
+      }),
       path: `/tools/utilities/${params.utilityId}`,
       noIndex: !tool,
     });
@@ -47,7 +50,7 @@ function getGuidance(tool: Utility) {
 function UtilityDetailPage() {
   const { utilityId } = Route.useParams();
   const tool = getUtilityOrThrow(utilityId);
-  const related = localUtilities.filter((item) => item.category === tool.category && item.id !== tool.id).slice(0, 6);
+  const related = relatedUtilities(tool);
   const url = absoluteUrl(`/tools/utilities/${tool.id}`);
   const breadcrumb = {
     "@context": "https://schema.org",
@@ -103,7 +106,7 @@ function UtilityDetailPage() {
         </aside>
       </div>
       {related.length > 0 && <section className="mt-12 border-t border-border pt-8">
-        <h2 className="font-display text-2xl font-bold">Related {tool.category.toLowerCase()} tools</h2>
+        <h2 className="font-display text-2xl font-bold">Related tools for your next step</h2>
         <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {related.map((item) => <Link key={item.id} to="/tools/utilities/$utilityId" params={{ utilityId: item.id }} className="min-w-0 rounded-lg border border-border p-4 hover:border-teal/50">
             <span className="block font-semibold text-teal">{item.title}</span>

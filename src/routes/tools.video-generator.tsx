@@ -1,11 +1,11 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { createSeo } from "@/lib/seo";
 
-const studioUrl = "/studio/video-generator.html";
+const studioUrl = "/studio/video-generator";
 
 export const Route = createFileRoute("/tools/video-generator")({
   head: () => createSeo({
-    title: "Free Online Video Generator – 2D & 3D Animation | AiTouchSolutions",
+    title: "2D & 3D Video Generator | AiTouchSolutions",
     description: "Turn a story into stylized 2D or 3D animation in your browser. Edit scenes, add subtitles and your own narration, and export MP4 or WebM without video credits.",
     path: "/tools/video-generator",
     keywords: ["free video generator", "2D animation maker", "3D animation maker", "story to video", "browser video editor"],

@@ -12,7 +12,7 @@ export const Route = createFileRoute("/services")({
     const seo = createSeo({
       title: "AI & Software Development Services | AiTouchSolutions",
       description:
-        "Explore AI agent development, AI automation, custom SaaS, web app development, mobile apps, CRM/ERP, e-commerce, dashboards, cloud, DevOps, cybersecurity, and dedicated developers.",
+        "Explore AI agents, automation, SaaS, web and mobile apps, CRM/ERP, ecommerce, dashboards, DevOps, security and dedicated software developers.",
       path: "/services",
       keywords: [
         "AI development services",

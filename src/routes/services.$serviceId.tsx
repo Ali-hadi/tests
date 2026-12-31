@@ -78,7 +78,6 @@ function ServiceDetailPage() {
           priceCurrency: "USD",
           description: `Contact ${siteConfig.name} for ${service.title}.`,
         },
-        keywords: service.keywords.join(", "),
       },
       {
         "@type": "FAQPage",

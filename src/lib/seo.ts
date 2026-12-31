@@ -36,6 +36,7 @@ type SeoOptions = {
   type?: "website" | "article";
   keywords?: string[];
   noIndex?: boolean;
+  noFollow?: boolean;
   author?: string | null;
   publishedAt?: string;
   updatedAt?: string;
@@ -53,12 +54,16 @@ export function createSeo({
   image = DEFAULT_IMAGE,
   type = "website",
   noIndex = false,
+  noFollow = noIndex,
   author = AUTHOR_NAME,
   publishedAt,
   updatedAt,
 }: SeoOptions) {
   const canonical = absoluteUrl(path);
   const imageUrl = absoluteUrl(image);
+  const robots = noIndex
+    ? `noindex,${noFollow ? "nofollow" : "follow"}`
+    : `index,${noFollow ? "nofollow" : "follow"},max-image-preview:large,max-snippet:-1,max-video-preview:-1`;
 
   return {
     meta: [
@@ -67,21 +72,15 @@ export function createSeo({
       ...(author ? [{ name: "author", content: author }] : []),
       {
         name: "robots",
-        content: noIndex
-          ? "noindex,nofollow"
-          : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+        content: robots,
       },
       {
         name: "googlebot",
-        content: noIndex
-          ? "noindex,nofollow"
-          : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+        content: robots,
       },
       {
         name: "bingbot",
-        content: noIndex
-          ? "noindex,nofollow"
-          : "index,follow,max-image-preview:large,max-snippet:-1,max-video-preview:-1",
+        content: robots,
       },
       { name: "referrer", content: "strict-origin-when-cross-origin" },
       { name: "format-detection", content: "telephone=no" },
@@ -113,7 +112,7 @@ export const organizationJsonLd = {
   "@context": "https://schema.org",
   "@graph": [
     {
-      "@type": ["Organization", "ProfessionalService"],
+      "@type": "Organization",
       "@id": `${SITE_URL}/#organization`,
       name: SITE_NAME,
       url: SITE_URL,
