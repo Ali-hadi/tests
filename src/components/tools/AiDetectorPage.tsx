@@ -181,7 +181,7 @@ export function AiDetectorPage() {
 
 function HeroSection() {
   return (
-    <section className="relative overflow-hidden bg-[#FCFCFC] px-4 pb-14 pt-28 sm:px-6 md:pt-32 lg:px-10 lg:pb-20">
+    <section className="relative overflow-hidden bg-[#FCFCFC] px-4 pb-10 pt-5 sm:px-6 lg:pt-8 lg:pb-14">
       <div className="mx-auto max-w-[1180px]">
         <div className="flex justify-center">
           <span className="inline-flex items-center gap-2 rounded-full bg-[#E8FBD8] px-4 py-2 text-sm font-semibold text-[#315F18] shadow-sm">
@@ -242,8 +242,8 @@ function DetectorTool() {
 
   return (
     <div className="overflow-hidden rounded-[8px] border border-[#E4E7EB] bg-white shadow-[0_24px_80px_rgba(25,35,45,0.08)]">
-      <div className="grid lg:grid-cols-[minmax(0,1fr)_360px]">
-        <div className="border-b border-[#EEF1F4] p-4 sm:p-6 lg:border-b-0 lg:border-r">
+      <div className="grid @min-[900px]/toolcontent:grid-cols-[minmax(0,1fr)_300px]">
+        <div className="border-b border-[#EEF1F4] p-4 sm:p-6 @min-[900px]/toolcontent:border-b-0 @min-[900px]/toolcontent:border-r">
           <div className="flex flex-wrap items-center justify-between gap-3 pb-4">
             <div>
               <p className="text-sm font-bold text-[#2B2B2B]">AI content checker</p>
@@ -436,7 +436,7 @@ function WhyChooseSection() {
 
   return (
     <section className="bg-white px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-      <div className="mx-auto grid max-w-[1180px] gap-10 lg:grid-cols-2 lg:items-center">
+      <div className="mx-auto grid max-w-[1180px] gap-10 @min-[720px]/toolcontent:grid-cols-2 @min-[720px]/toolcontent:items-center">
         <div>
           <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#6DAF39]">
             Why choose AI Touch Solutions
@@ -630,7 +630,7 @@ function FaqSection() {
 
   return (
     <section className="bg-white px-4 py-16 sm:px-6 lg:px-10 lg:py-24">
-      <div className="mx-auto grid max-w-[980px] gap-10 lg:grid-cols-[300px_1fr]">
+      <div className="mx-auto grid max-w-[980px] gap-10 @min-[720px]/toolcontent:grid-cols-[260px_minmax(0,1fr)]">
         <div>
           <p className="text-sm font-extrabold uppercase tracking-[0.18em] text-[#6DAF39]">FAQs</p>
           <h2 className="mt-4 text-3xl font-extrabold text-[#2B2B2B] md:text-5xl">

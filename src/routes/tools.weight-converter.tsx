@@ -105,7 +105,7 @@ function WeightConverterPage() {
 
   return (
     <>
-      <section className="mx-auto max-w-[1100px] px-5 pb-12 pt-28 sm:px-8 lg:pt-40">
+      <section className="mx-auto max-w-[1100px] px-5 pb-8 pt-4 sm:px-6 lg:pt-8">
         <Link
           to="/tools"
           className="inline-flex items-center gap-2 text-sm font-semibold text-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal"
