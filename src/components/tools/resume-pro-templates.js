@@ -1,4 +1,5 @@
 // @ts-nocheck
+import { resumeFontFamily, resumeFontLink, resumeFont } from "./resume-fonts.js";
 // Original, configurable resume layouts. The same escaped document markup is
 // used for the live canvas and PDF/print so selected designs cannot drift.
 const presets = [
@@ -30,10 +31,7 @@ const escape = (value) => String(value ?? '').replace(/&/g,'&amp;').replace(/</g
 const txt = (value) => String(value ?? '').trim();
 const arr = (value) => Array.isArray(value) ? value : [];
 const hex = (value, fallback) => /^#[\da-f]{6}$/i.test(value) ? value : fallback;
-const safeFont = (font) => ({
-  inter:'Inter, Arial, sans-serif', playfair:'"Playfair Display", Georgia, serif',
-  mono:'"JetBrains Mono", Consolas, monospace', merriweather:'Merriweather, Georgia, serif'
-}[font?.id] || 'Inter, Arial, sans-serif');
+const safeFont = (font) => resumeFontFamily(font);
 const section = (heading, html) => html ? '<section class="pro-section"><h3>' + escape(heading) + '</h3>' + html + '</section>' : '';
 const p = (value, cls='') => txt(value) ? '<p class="' + cls + '">' + escape(value) + '</p>' : '';
 const join = (...values) => values.filter(v => txt(v)).map(escape).join(' · ');
@@ -42,6 +40,9 @@ export const PRO_RESUME_CSS = `
 .rb-pro-template { --pro-accent:#246958;--pro-dark:#17352f;--pro-gap:17px; color:#26352e;background:white; min-height:297mm;padding:13mm 13mm 12mm;box-sizing:border-box;line-height:1.5;overflow-wrap:anywhere;font-size:11.5px; }
 .rb-pro-template *, .rb-pro-template *::before { box-sizing:border-box; }
 .rb-pro-template h2,.rb-pro-template h3,.rb-pro-template p,.rb-pro-template ul { margin:0; }
+.rb-pro-template :is(h2,h3,p,li,strong,span){unicode-bidi:plaintext;overflow-wrap:anywhere;}
+.rb-pro-template[data-resume-font=nastaliq],.rb-pro-template[data-resume-font=urdu-system]{line-height:2;}
+.rb-pro-template[data-resume-font=nastaliq] :is(h2,h3),.rb-pro-template[data-resume-font=urdu-system] :is(h2,h3){line-height:1.9;letter-spacing:0;}
 .rb-pro-template h2 { font-size:28px;line-height:1.12;font-weight:800;letter-spacing:-.035em; color:var(--pro-dark);overflow-wrap:anywhere; }
 .rb-pro-template .pro-header { display:flex; flex-direction:column;gap:7px;padding-bottom:15px;margin-bottom:18px;border-bottom:1px solid #d8e2dc; }
 .rb-pro-template .pro-role { font-weight:700;font-size:13px;margin-top:5px;color:#42544b;letter-spacing:.035em; }
@@ -61,8 +62,8 @@ export const PRO_RESUME_CSS = `
 .rb-pro-template .pro-header.band { border-top:9px solid var(--pro-accent);border-bottom:0;padding-top:12px; }
 .rb-pro-template .pro-header.terminal { border-bottom:2px dashed var(--pro-accent); }
 .rb-pro-template .pro-header.terminal h2 { font-size:25px;letter-spacing:-.05em; }
-.rb-pro-template.title-serif h2 {font-family:Georgia,serif;}
-.rb-pro-template.title-mono h2 {font-family:Consolas,"Courier New",monospace;}
+.rb-pro-template.title-serif h2 {font-family:inherit;font-weight:650;letter-spacing:-.035em;}
+.rb-pro-template.title-mono h2 {font-family:inherit;font-weight:800;letter-spacing:.015em;}
 .rb-pro-template .pro-summary { margin-bottom:var(--pro-gap); }
 .rb-pro-template .pro-content { display:grid;grid-template-columns:minmax(0,1fr);gap:var(--pro-gap); }
 .rb-pro-template.layout-left .pro-content { grid-template-columns:minmax(0,.72fr) minmax(0,1.5fr); }
@@ -125,10 +126,10 @@ export function buildProResumeMarkup(resume, template, color, font) {
   if(template.order==='projects') primary=projectsSection+experienceSection;
   if(template.order==='education') { primary=educationSection+experienceSection+projectsSection;secondary=skillsSection+certSection+languageSection; }
   const vars='--pro-accent:'+accent+';--pro-dark:'+dark+';font-family:'+safeFont(font);
-  return '<div class="rb-pro-template layout-'+template.layout+' heading-'+template.heading+' density-'+template.density+' title-'+template.titleFont+'" data-resume-template="'+template.id+'" style="'+escape(vars)+'">'+header+'<div class="pro-summary">'+section('Professional summary',p(resume.summary))+'</div><div class="pro-content"><div class="pro-column pro-main">'+primary+'</div><div class="pro-column pro-aside">'+secondary+'</div></div></div>';
+  return '<div dir="auto" data-resume-font="'+resumeFont(font?.id).id+'" class="rb-pro-template layout-'+template.layout+' heading-'+template.heading+' density-'+template.density+' title-'+template.titleFont+'" data-resume-template="'+template.id+'" style="'+escape(vars)+'">'+header+'<div class="pro-summary">'+section('Professional summary',p(resume.summary))+'</div><div class="pro-content"><div class="pro-column pro-main">'+primary+'</div><div class="pro-column pro-aside">'+secondary+'</div></div></div>';
 }
 export function buildProResumePrintHtml(resume,template,color,font,mode='print') {
   const label=mode==='pdf'?'Save as PDF':'Print Resume';
   const name=escape(resume.personalInfo?.fullName || 'Resume');
-  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+label+' - '+name+'</title><style>@page{size:A4;margin:13mm}body{margin:0;background:#eef2f7;-webkit-print-color-adjust:exact;print-color-adjust:exact}.print-sheet{width:210mm;margin:24px auto;background:white;box-shadow:0 12px 36px #172f2533}@media print{body{background:white}.print-sheet{margin:0;width:auto;box-shadow:none}}'+PRO_RESUME_CSS+'</style></head><body><main class="print-sheet">'+buildProResumeMarkup(resume,template,color,font)+'</main></body></html>';
+  return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>'+label+' - '+name+'</title>'+resumeFontLink(font)+'<style>@page{size:A4;margin:13mm}body{margin:0;background:#eef2f7;-webkit-print-color-adjust:exact;print-color-adjust:exact}.print-sheet{width:210mm;margin:24px auto;background:white;box-shadow:0 12px 36px #172f2533}@media print{body{background:white}.print-sheet{margin:0;width:auto;box-shadow:none}}'+PRO_RESUME_CSS+'</style></head><body><main class="print-sheet">'+buildProResumeMarkup(resume,template,color,font)+'</main></body></html>';
 }

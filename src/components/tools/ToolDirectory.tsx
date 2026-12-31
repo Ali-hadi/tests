@@ -130,8 +130,12 @@ export function ToolPicker({ currentPath, layout = "workspace", showAll = true, 
 }
 
 export function ToolWorkspaceLayout({ currentPath, children }: { currentPath: string; children: ReactNode }) {
+  const canCollapse = currentPath === "/tools/resume-builder";
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const sidebarId = useId();
+  const collapsed = canCollapse && sidebarCollapsed;
   return (
-    <div className="tool-workspace-shell mx-auto grid max-w-[1800px] min-w-0 gap-3 px-2 pb-6 pt-20 sm:px-4 lg:grid-cols-[minmax(0,1fr)_248px] lg:items-start lg:gap-5 lg:px-5 lg:pt-24 xl:grid-cols-[minmax(0,1fr)_288px]">
+    <div className={"tool-workspace-shell grid min-w-0 gap-3 pb-6 pt-20 lg:items-start lg:gap-5 lg:pt-24 " + (canCollapse ? "mx-0 max-w-none px-0 " : "mx-auto max-w-[1800px] px-2 sm:px-4 lg:px-5 ") + (collapsed ? "lg:grid-cols-[minmax(0,1fr)] xl:grid-cols-[minmax(0,1fr)]" : "lg:grid-cols-[minmax(0,1fr)_248px] xl:grid-cols-[minmax(0,1fr)_288px]")}>
       <a href="#tool-workspace-content" onClick={(event) => {
         const target = document.getElementById("tool-workspace-content");
         if (!target) return;
@@ -139,8 +143,17 @@ export function ToolWorkspaceLayout({ currentPath, children }: { currentPath: st
         target.focus({ preventScroll: true });
         target.scrollIntoView({ block: "start", behavior: "instant" });
       }} className="fixed left-4 top-20 z-[60] -translate-y-[200vh] rounded-lg bg-teal px-4 py-3 font-bold text-ink focus:translate-y-0 focus:outline focus:outline-2 focus:outline-foreground">Skip to selected tool</a>
-      <aside data-tool-navigation aria-label="Tool navigation" className="min-w-0 lg:sticky lg:top-24 lg:order-2 lg:self-start"><ToolPicker key={currentPath} currentPath={currentPath} /></aside>
-      <div id="tool-workspace-content" tabIndex={-1} className="tool-workspace-content @container/toolcontent min-w-0 scroll-mt-24 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal lg:order-1">{children}</div>
+      <aside id={sidebarId} data-tool-navigation aria-label="Tool navigation" className={"min-w-0 lg:sticky lg:top-24 lg:order-2 lg:self-start " + (collapsed ? "lg:hidden" : "")}><ToolPicker key={currentPath} currentPath={currentPath} /></aside>
+      <div id="tool-workspace-content" tabIndex={-1} className="tool-workspace-content @container/toolcontent min-w-0 scroll-mt-24 focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal lg:order-1">
+        {canCollapse && <div className="hidden justify-end pb-2 lg:flex">
+          <button type="button" onClick={() => setSidebarCollapsed(value => !value)} aria-expanded={!sidebarCollapsed} aria-controls={sidebarId} className="group inline-flex items-center gap-2 rounded-full border border-teal/30 bg-ink px-3 py-2 text-xs font-bold text-foreground shadow-lg shadow-teal/10 transition-colors hover:border-teal hover:text-teal focus-visible:outline focus-visible:outline-2 focus-visible:outline-teal" title={sidebarCollapsed ? "Show tools sidebar" : "Hide tools sidebar"}>
+            <span className="grid h-7 w-7 place-items-center rounded-full bg-teal/20 text-teal"><SlidersHorizontal size={15} aria-hidden="true"/></span>
+            <span>{sidebarCollapsed ? "Show tools sidebar" : "Hide tools sidebar"}</span>
+            {sidebarCollapsed ? <ChevronLeft size={15} aria-hidden="true"/> : <ChevronRight size={15} aria-hidden="true"/>}
+          </button>
+        </div>}
+        {children}
+      </div>
     </div>
   );
 }
