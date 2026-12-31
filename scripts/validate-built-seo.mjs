@@ -4,6 +4,7 @@ import path from "node:path";
 import { load } from "cheerio";
 import { serviceLandingPages } from "../src/lib/service-seo.ts";
 import { enterpriseProjects } from "../src/lib/project-catalog.ts";
+import { localUtilities } from "../src/lib/local-utilities.ts";
 
 const root = path.resolve("dist/client");
 const siteUrl = "https://aitouchsolutions.com";
@@ -52,7 +53,12 @@ const expectedServicePages = new Map(
 const expectedConceptPages = new Map(
   enterpriseProjects.map((project) => [`/portfolio/${project.id}`, project]),
 );
-for (const route of [...expectedServicePages.keys(), ...expectedConceptPages.keys()]) {
+const expectedUtilityPages = new Map(localUtilities.map((tool) => [`/tools/utilities/${tool.id}`, tool]));
+assert.equal(expectedUtilityPages.size, localUtilities.length, "utility URLs are unique");
+for (const route of expectedUtilityPages.keys()) {
+  assert.ok(locations.includes(siteUrl + route), `${route} appears in sitemap`);
+}
+for (const route of [...expectedServicePages.keys(), ...expectedConceptPages.keys(), ...expectedUtilityPages.keys()]) {
   assert.ok(routes.has(route), `${route} has its own prerendered page`);
 }
 
@@ -192,9 +198,21 @@ for (const file of pages) {
   if (route === "/tools/utilities") {
     const $ = load(html);
     assertHeading($, "Free online utility tools", route);
-    assert.equal($("main [data-utility]").length, 174, "all 174 tools are server-rendered");
+    assert.equal($("main a[data-utility]").length, localUtilities.length, "all tools are server-rendered as links");
+    assertDirectoryLinks($, expectedUtilityPages.keys(), route);
     assert.equal(normalizeText($("#utility-result").text()), "30", "sample output rendered");
     assert.ok(!robotsMeta.includes("noindex"));
+  }
+  if (expectedUtilityPages.has(route)) {
+    const $ = load(html);
+    const tool = expectedUtilityPages.get(route);
+    assertHeading($, tool.title, route);
+    assert.ok(normalizeText($("main").text()).includes(normalizeText(tool.description)), `${route} shows the tool-specific description`);
+    assert.equal(normalizeText($("output#utility-result").text()), normalizeText(tool.expected || "(empty result)"), `${route} renders its own initial result`);
+    assert.equal(normalizeText($("[data-example-result]").text()), normalizeText(tool.expected || "(empty result)"), `${route} documents its worked example`);
+    assert.equal($("main label[for^='utility-field-']").length, tool.fields.length, `${route} renders all accessible fields`);
+    assertDirectoryLinks($, ["/tools/utilities"], route);
+    assert.ok(!robotsMeta.includes("noindex"), `${route} remains indexable`);
   }
   if (route === "/tools/weight-converter") {
     const $ = load(html);

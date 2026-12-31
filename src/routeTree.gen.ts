@@ -37,6 +37,7 @@ import { Route as ToolsProposalGeneratorRouteImport } from './routes/tools.propo
 import { Route as ToolsResumeBuilderRouteImport } from './routes/tools.resume-builder'
 import { Route as ToolsThumbnailGeneratorRouteImport } from './routes/tools.thumbnail-generator'
 import { Route as ToolsUtilitiesRouteImport } from './routes/tools.utilities'
+import { Route as ToolsUtilitiesUtilityIdRouteImport } from './routes/tools.utilities.$utilityId'
 import { Route as ToolsVideoGeneratorRouteImport } from './routes/tools.video-generator'
 import { Route as ToolsWebsiteGeneratorRouteImport } from './routes/tools.website-generator'
 import { Route as ToolsWeightConverterRouteImport } from './routes/tools.weight-converter'
@@ -181,6 +182,11 @@ const ToolsUtilitiesRoute = ToolsUtilitiesRouteImport.update({
   path: '/utilities',
   getParentRoute: () => ToolsRoute,
 } as any)
+const ToolsUtilitiesUtilityIdRoute = ToolsUtilitiesUtilityIdRouteImport.update({
+  id: '/$utilityId',
+  path: '/$utilityId',
+  getParentRoute: () => ToolsUtilitiesRoute,
+} as any)
 const ToolsVideoGeneratorRoute = ToolsVideoGeneratorRouteImport.update({
   id: '/video-generator',
   path: '/video-generator',
@@ -225,7 +231,8 @@ export interface FileRoutesByFullPath {
   '/tools/proposal-generator': typeof ToolsProposalGeneratorRoute
   '/tools/resume-builder': typeof ToolsResumeBuilderRoute
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
-  '/tools/utilities': typeof ToolsUtilitiesRoute
+  '/tools/utilities': typeof ToolsUtilitiesRouteWithChildren
+  '/tools/utilities/$utilityId': typeof ToolsUtilitiesUtilityIdRoute
   '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
   '/tools/weight-converter': typeof ToolsWeightConverterRoute
@@ -258,7 +265,8 @@ export interface FileRoutesByTo {
   '/tools/proposal-generator': typeof ToolsProposalGeneratorRoute
   '/tools/resume-builder': typeof ToolsResumeBuilderRoute
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
-  '/tools/utilities': typeof ToolsUtilitiesRoute
+  '/tools/utilities': typeof ToolsUtilitiesRouteWithChildren
+  '/tools/utilities/$utilityId': typeof ToolsUtilitiesUtilityIdRoute
   '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
   '/tools/weight-converter': typeof ToolsWeightConverterRoute
@@ -292,7 +300,8 @@ export interface FileRoutesById {
   '/tools/proposal-generator': typeof ToolsProposalGeneratorRoute
   '/tools/resume-builder': typeof ToolsResumeBuilderRoute
   '/tools/thumbnail-generator': typeof ToolsThumbnailGeneratorRoute
-  '/tools/utilities': typeof ToolsUtilitiesRoute
+  '/tools/utilities': typeof ToolsUtilitiesRouteWithChildren
+  '/tools/utilities/$utilityId': typeof ToolsUtilitiesUtilityIdRoute
   '/tools/video-generator': typeof ToolsVideoGeneratorRoute
   '/tools/website-generator': typeof ToolsWebsiteGeneratorRoute
   '/tools/weight-converter': typeof ToolsWeightConverterRoute
@@ -328,6 +337,7 @@ export interface FileRouteTypes {
     | '/tools/resume-builder'
     | '/tools/thumbnail-generator'
     | '/tools/utilities'
+    | '/tools/utilities/$utilityId'
     | '/tools/video-generator'
     | '/tools/website-generator'
     | '/tools/weight-converter'
@@ -361,6 +371,7 @@ export interface FileRouteTypes {
     | '/tools/resume-builder'
     | '/tools/thumbnail-generator'
     | '/tools/utilities'
+    | '/tools/utilities/$utilityId'
     | '/tools/video-generator'
     | '/tools/website-generator'
     | '/tools/weight-converter'
@@ -394,6 +405,7 @@ export interface FileRouteTypes {
     | '/tools/resume-builder'
     | '/tools/thumbnail-generator'
     | '/tools/utilities'
+    | '/tools/utilities/$utilityId'
     | '/tools/video-generator'
     | '/tools/website-generator'
     | '/tools/weight-converter'
@@ -614,6 +626,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ToolsUtilitiesRouteImport
       parentRoute: typeof ToolsRoute
     }
+    '/tools/utilities/$utilityId': {
+      id: '/tools/utilities/$utilityId'
+      path: '/$utilityId'
+      fullPath: '/tools/utilities/$utilityId'
+      preLoaderRoute: typeof ToolsUtilitiesUtilityIdRouteImport
+      parentRoute: typeof ToolsUtilitiesRoute
+    }
     '/tools/video-generator': {
       id: '/tools/video-generator'
       path: '/video-generator'
@@ -672,6 +691,16 @@ const ServicesRouteWithChildren = ServicesRoute._addFileChildren(
   ServicesRouteChildren,
 )
 
+interface ToolsUtilitiesRouteChildren {
+  ToolsUtilitiesUtilityIdRoute: typeof ToolsUtilitiesUtilityIdRoute
+}
+
+const ToolsUtilitiesRouteChildren: ToolsUtilitiesRouteChildren = {
+  ToolsUtilitiesUtilityIdRoute: ToolsUtilitiesUtilityIdRoute,
+}
+
+const ToolsUtilitiesRouteWithChildren = ToolsUtilitiesRoute._addFileChildren(ToolsUtilitiesRouteChildren)
+
 interface ToolsRouteChildren {
   ToolsToolIdRoute: typeof ToolsToolIdRoute
   ToolsAiDetectorRoute: typeof ToolsAiDetectorRoute
@@ -683,7 +712,7 @@ interface ToolsRouteChildren {
   ToolsProposalGeneratorRoute: typeof ToolsProposalGeneratorRoute
   ToolsResumeBuilderRoute: typeof ToolsResumeBuilderRoute
   ToolsThumbnailGeneratorRoute: typeof ToolsThumbnailGeneratorRoute
-  ToolsUtilitiesRoute: typeof ToolsUtilitiesRoute
+  ToolsUtilitiesRoute: typeof ToolsUtilitiesRouteWithChildren
   ToolsVideoGeneratorRoute: typeof ToolsVideoGeneratorRoute
   ToolsWebsiteGeneratorRoute: typeof ToolsWebsiteGeneratorRoute
   ToolsWeightConverterRoute: typeof ToolsWeightConverterRoute
@@ -700,7 +729,7 @@ const ToolsRouteChildren: ToolsRouteChildren = {
   ToolsProposalGeneratorRoute: ToolsProposalGeneratorRoute,
   ToolsResumeBuilderRoute: ToolsResumeBuilderRoute,
   ToolsThumbnailGeneratorRoute: ToolsThumbnailGeneratorRoute,
-  ToolsUtilitiesRoute: ToolsUtilitiesRoute,
+  ToolsUtilitiesRoute: ToolsUtilitiesRouteWithChildren,
   ToolsVideoGeneratorRoute: ToolsVideoGeneratorRoute,
   ToolsWebsiteGeneratorRoute: ToolsWebsiteGeneratorRoute,
   ToolsWeightConverterRoute: ToolsWeightConverterRoute,
