@@ -329,26 +329,44 @@ export function AiResumeBuilderPage() {
   const [studioView, setStudioView] = useState('split');
   const [activeSection, setActiveSection] = useState('personal');
   const templateDialogRef = useRef(null);
-  const templateTriggerRef = useRef(null);
-  const [templateModalOpen, setTemplateModalOpen] = useState(false);
+  const designDialogRef = useRef(null);
+  const settingsTriggerRef = useRef(null);
+  // One discriminated modal state: the picker and settings never stack.
+  const [activeSettingsDialog, setActiveSettingsDialog] = useState(null);
+  const templateModalOpen = activeSettingsDialog === 'template';
+  const designModalOpen = activeSettingsDialog === 'design';
   const openTemplateModal = (event) => {
-    templateTriggerRef.current = event.currentTarget;
-    setTemplateFilter('');
-    setTemplateModalOpen(true);
-  };
-  const closeTemplateModal = () => setTemplateModalOpen(false);
-  useEffect(() => {
-    const dialog = templateDialogRef.current;
-    if (!dialog) return;
-    if (templateModalOpen && !dialog.open) {
-      dialog.showModal();
-      document.getElementById('rb-modal-template-filter')?.focus();
-    } else if (!templateModalOpen && dialog.open) {
-      dialog.close();
-      templateTriggerRef.current?.focus();
+    // When browsing from Design Settings, retain the original outer trigger.
+    if (!designDialogRef.current?.contains(event.currentTarget)) {
+      settingsTriggerRef.current = event.currentTarget;
     }
-  }, [templateModalOpen]);
-  const previewFrameRef = useRef(null);
+    setTemplateFilter('');
+    setActiveSettingsDialog('template');
+  };
+  const openDesignModal = (event) => {
+    settingsTriggerRef.current = event.currentTarget;
+    setActiveSettingsDialog('design');
+  };
+  const closeTemplateModal = () => setActiveSettingsDialog(current => current === 'template' ? null : current);
+  const closeDesignModal = () => setActiveSettingsDialog(current => current === 'design' ? null : current);
+  useEffect(() => {
+    const templateDialog = templateDialogRef.current;
+    const designDialog = designDialogRef.current;
+    // Close any outgoing dialog before opening the next one. Native dialog
+    // provides a focus trap and inert background; focus returns to the outer control.
+    if (activeSettingsDialog !== 'template' && templateDialog?.open) templateDialog.close();
+    if (activeSettingsDialog !== 'design' && designDialog?.open) designDialog.close();
+    if (activeSettingsDialog === 'template' && templateDialog && !templateDialog.open) {
+      templateDialog.showModal();
+      document.getElementById('rb-modal-template-filter')?.focus();
+    } else if (activeSettingsDialog === 'design' && designDialog && !designDialog.open) {
+      designDialog.showModal();
+      document.getElementById('rb-design-title')?.focus();
+    } else if (activeSettingsDialog === null) {
+      settingsTriggerRef.current?.focus();
+    }
+  }, [activeSettingsDialog]);
+    const previewFrameRef = useRef(null);
   const [previewFit, setPreviewFit] = useState(1);
 
   useEffect(() => {
@@ -1045,7 +1063,7 @@ Requirements:
   return (
     <div className="rb-shell font-sans antialiased">
       
-      <dialog ref={templateDialogRef} className="rb-template-dialog" aria-labelledby="rb-modal-title" onCancel={e => { e.preventDefault(); closeTemplateModal(); }} onClose={closeTemplateModal} onClick={e => { if (e.target === e.currentTarget) closeTemplateModal(); }}>
+      <dialog ref={templateDialogRef} id="rb-template-chooser" className="rb-template-dialog" aria-labelledby="rb-modal-title" onCancel={e => { e.preventDefault(); closeTemplateModal(); }} onClose={closeTemplateModal} onClick={e => { if (e.target === e.currentTarget) closeTemplateModal(); }}>
         <div className="rb-modal-inner">
           <header className="rb-modal-header">
             <div><span className="rb-eyebrow"><Sparkles size={14}/> Your resume, your style</span><h2 id="rb-modal-title">Find your perfect template</h2><p>Select any pattern to apply it to your current resume instantly. Your content stays exactly as it is.</p></div>
@@ -1082,6 +1100,90 @@ Requirements:
           <footer className="rb-modal-footer"><span><CheckCircle2 size={16}/> {activeTemplateName} is active</span><button type="button" className="rb-light-button" onClick={closeTemplateModal}>Close</button></footer>
         </div>
       </dialog>
+      <dialog ref={designDialogRef} id="rb-design-dialog" className="rb-template-dialog rb-design-dialog" aria-labelledby="rb-design-title" aria-describedby="rb-design-description" onCancel={event => { event.preventDefault(); closeDesignModal(); }} onClose={closeDesignModal} onClick={event => { if (event.target === event.currentTarget) closeDesignModal(); }}>
+        <div className="rb-modal-inner">
+          <header className="rb-modal-header">
+            <div><span className="rb-eyebrow"><Settings size={14}/> Resume personalisation</span><h2 id="rb-design-title" tabIndex={-1}>Design Settings</h2><p id="rb-design-description">Fine-tune your template, accent, typography and zoom. Changes apply instantly and keep your resume content intact.</p></div>
+            <button type="button" className="rb-modal-close" aria-label="Close design settings" onClick={closeDesignModal}><X size={20}/></button>
+          </header>
+          <div className="rb-modal-body">
+                  {/* Style Controller Deck */}
+                  <div id="rb-design-controls" tabIndex={-1} className="rb-design-deck">
+                    <div className="flex flex-col gap-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <span className="flex items-center gap-1.5 text-xs font-black text-slate-900">
+                            <Sliders className="w-4 h-4 text-teal-700" />
+                            <span>Live design controls</span>
+                          </span>
+                          <p className="mt-1 text-[11px] text-slate-600">{activeFontName} / {selectedColor.name} / {zoomLevel}%</p>
+                        </div>
+                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                          <button
+                            onClick={() => setZoomLevel(Math.max(50, zoomLevel - 10))}
+                            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900"
+                            aria-label="Zoom out" title="Zoom out"
+                          >
+                            <ZoomOut className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="min-w-12 text-center font-mono text-[10px] text-slate-600" aria-live="polite">{zoomLevel}%</span>
+                          <button
+                            onClick={() => setZoomLevel(Math.min(150, zoomLevel + 10))}
+                            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900"
+                            aria-label="Zoom in" title="Zoom in"
+                          >
+                            <ZoomIn className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3">
+                        <div className="rb-selected-pattern">
+                          <div><label className="text-[10px] font-black uppercase tracking-wider text-slate-600">Selected template</label><strong className="block text-sm text-slate-900">{activeTemplateName}</strong><p className="text-xs text-slate-600">All {TEMPLATE_PRESETS.length} patterns work with your current resume details.</p></div>
+                          <button type="button" className="rb-light-button" onClick={openTemplateModal} aria-haspopup="dialog" aria-expanded={templateModalOpen} aria-controls="rb-template-chooser"><Layers size={16}/> Browse templates</button>
+                        </div>
+
+                        <div className="rb-design-options">
+                          <div className="rb-design-option-card space-y-2">
+                            <label className="text-[11px] font-black uppercase tracking-wider text-slate-600">Accent Palette</label>
+                            <p className="text-xs text-slate-600">{selectedColor.name}</p>
+                            <div className="flex flex-wrap gap-2">
+                              {COLOR_PALETTES.map((color) => (
+                                <button
+                                  key={color.id}
+                                  aria-label={color.name}
+                                  aria-pressed={selectedColor.id === color.id}
+                                  onClick={() => setSelectedColor(color)}
+                                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
+                                    selectedColor.id === color.id ? 'border-teal-800 bg-teal-50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                                  }`}
+                                  title={color.name}
+                                >
+                                  <span className="h-5 w-5 rounded-full" style={{ backgroundColor: color.primary }} />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="rb-design-option-card space-y-2">
+                            <label htmlFor="rb-font-search" className="text-[10px] font-black uppercase tracking-wider text-slate-600">Typography · {FONT_PRESETS.length} fonts</label>
+                            <input id="rb-font-search" type="search" placeholder="Search language or font…" value={fontSearch} onChange={e=>setFontSearch(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"/>
+                            <select aria-label="Typography" value={selectedFont.id} onChange={e=>{ const found=FONT_PRESETS.find(f=>f.id===e.target.value); if(found) setSelectedFont(found); }} className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-teal-500">
+                              {fontGroups.map(group=><optgroup label={group} key={group}>{visibleFonts.filter(font=>font.group===group).map(font=><option key={font.id} value={font.id}>{font.name}</option>)}</optgroup>)}
+                            </select>
+                            <p className="rb-font-example" dir="auto" style={{fontFamily:resumeFontFamily(selectedFont)}}>Aa · اردو · العربية · हिन्दी · Español</p>
+                            <p className="text-[10px] text-slate-600">Selected fonts use web or installed fonts with language-aware fallback. System font appearance can vary by device.</p>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+          </div>
+          <footer className="rb-modal-footer"><span><CheckCircle2 size={16}/> Changes applied to your preview</span><button type="button" className="rb-design-done" onClick={closeDesignModal}>Done <Check size={15}/></button></footer>
+        </div>
+      </dialog>
+
       {/* Dynamic Floating Notification Toasts */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
         {toasts.map((t) => (
@@ -1419,10 +1521,13 @@ Requirements:
                     </button>
                   ))}
                 </nav>
+                <div className="rb-view-actions">
                 <div className="rb-view-controls" role="group" aria-label="Workspace view">
                   {[['split','Editor + preview', LayoutDashboard],['edit','Editor',Edit2],['preview','Preview',Eye]].map(([id,label,Icon]) => (
                     <button key={id} type="button" onClick={() => setStudioView(id)} aria-pressed={studioView === id} className={studioView === id ? 'is-active' : ''}><Icon size={14}/>{label}</button>
                   ))}
+                </div>
+                <button type="button" className="rb-design-trigger" aria-haspopup="dialog" aria-expanded={designModalOpen} aria-controls="rb-design-dialog" onClick={openDesignModal}><Settings size={17} aria-hidden="true"/><span>Design Settings</span><ChevronRight size={15} aria-hidden="true"/></button>
                 </div>
               </div>
               <div className="rb-workspace" data-view={studioView}>
@@ -2035,76 +2140,6 @@ Requirements:
                     </div>
                   </div>
 
-                  {/* Style Controller Deck */}
-                  <div id="rb-design-controls" tabIndex={-1} className="rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-xl shadow-slate-200/30">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <span className="flex items-center gap-1.5 text-xs font-black text-slate-900">
-                            <Sliders className="w-4 h-4 text-teal-700" />
-                            <span>Design Controls</span>
-                          </span>
-                          <p className="mt-1 text-[11px] text-slate-600">{activeFontName} / {selectedColor.name} / {zoomLevel}%</p>
-                        </div>
-                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
-                          <button
-                            onClick={() => setZoomLevel(Math.max(50, zoomLevel - 10))}
-                            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900"
-                            aria-label="Zoom out" title="Zoom out"
-                          >
-                            <ZoomOut className="w-3.5 h-3.5" />
-                          </button>
-                          <span className="min-w-12 text-center font-mono text-[10px] text-slate-600">{zoomLevel}%</span>
-                          <button
-                            onClick={() => setZoomLevel(Math.min(150, zoomLevel + 10))}
-                            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900"
-                            aria-label="Zoom in" title="Zoom in"
-                          >
-                            <ZoomIn className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3">
-                        <div className="rb-selected-pattern">
-                          <div><label className="text-[10px] font-black uppercase tracking-wider text-slate-600">Selected template</label><strong className="block text-sm text-slate-900">{activeTemplateName}</strong><p className="text-xs text-slate-600">All {TEMPLATE_PRESETS.length} patterns work with your current resume details.</p></div>
-                          <button type="button" className="rb-light-button" onClick={openTemplateModal} aria-haspopup="dialog" aria-expanded={templateModalOpen}><Layers size={16}/> Browse templates</button>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
-                          <div className="space-y-2">
-                            <label className="text-[9px] font-black uppercase tracking-wider text-slate-600">Accent Palette</label>
-                            <div className="flex flex-wrap gap-2">
-                              {COLOR_PALETTES.map((color) => (
-                                <button
-                                  key={color.id}
-                                  aria-label={color.name}
-                                  aria-pressed={selectedColor.id === color.id}
-                                  onClick={() => setSelectedColor(color)}
-                                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
-                                    selectedColor.id === color.id ? 'border-teal-800 bg-teal-50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'
-                                  }`}
-                                  title={color.name}
-                                >
-                                  <span className="h-5 w-5 rounded-full" style={{ backgroundColor: color.primary }} />
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="space-y-2">
-                            <label htmlFor="rb-font-search" className="text-[10px] font-black uppercase tracking-wider text-slate-600">Typography · {FONT_PRESETS.length} fonts</label>
-                            <input id="rb-font-search" type="search" placeholder="Search language or font…" value={fontSearch} onChange={e=>setFontSearch(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm"/>
-                            <select aria-label="Typography" value={selectedFont.id} onChange={e=>{ const found=FONT_PRESETS.find(f=>f.id===e.target.value); if(found) setSelectedFont(found); }} className="h-10 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-teal-500">
-                              {fontGroups.map(group=><optgroup label={group} key={group}>{visibleFonts.filter(font=>font.group===group).map(font=><option key={font.id} value={font.id}>{font.name}</option>)}</optgroup>)}
-                            </select>
-                            <p className="rb-font-example" dir="auto" style={{fontFamily:resumeFontFamily(selectedFont)}}>Aa · اردو · العربية · हिन्दी · Español</p>
-                            <p className="text-[10px] text-slate-600">Selected fonts use web or installed fonts with language-aware fallback. System font appearance can vary by device.</p>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
 
 
                 </div>
