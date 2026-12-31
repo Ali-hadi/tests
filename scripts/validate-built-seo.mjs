@@ -178,6 +178,7 @@ for (const file of pages) {
       "chatbot-saas",
       "video-generator",
       "weight-converter",
+      "utilities",
     ];
     assertDirectoryLinks(
       $,
@@ -187,6 +188,13 @@ for (const file of pages) {
     for (const id of expectedTools) {
       assert.ok($(`header a[href='/tools/${id}']`).length, `navigation links to ${id}`);
     }
+  }
+  if (route === "/tools/utilities") {
+    const $ = load(html);
+    assertHeading($, "Free online utility tools", route);
+    assert.equal($("main [data-utility]").length, 119, "all 119 tools are server-rendered");
+    assert.equal(normalizeText($("#utility-result").text()), "30", "sample output rendered");
+    assert.ok(!robotsMeta.includes("noindex"));
   }
   if (route === "/tools/weight-converter") {
     const $ = load(html);
