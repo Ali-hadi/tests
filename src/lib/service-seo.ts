@@ -99,7 +99,7 @@ export const serviceGroups: ServiceGroup[] = [
         shortTitle: "AI Automation",
         summary:
           "AI-powered automation for operations, support, sales, reporting, document workflows, and internal decision support.",
-        metaTitle: "AI Automation Agency for Business Workflows | AiTouchSolutions",
+        metaTitle: "Business AI Automation Agency | AiTouchSolutions",
         metaDescription:
           "Automate business workflows with AI. AiTouchSolutions builds AI automation for documents, customer support, sales ops, reporting, and internal tools.",
         keywords: [
@@ -761,7 +761,7 @@ export const serviceGroups: ServiceGroup[] = [
         shortTitle: "Cybersecurity",
         summary:
           "Security audits, application hardening, authentication reviews, access control, vulnerability fixes, and safer deployments.",
-        metaTitle: "Cybersecurity Services for Web Apps & SaaS | AiTouchSolutions",
+        metaTitle: "Web App & SaaS Cybersecurity | AiTouchSolutions",
         metaDescription:
           "Improve web app, SaaS, API, and cloud security with AiTouchSolutions. We provide audits, hardening, vulnerability fixes, and access control.",
         keywords: [

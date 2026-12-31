@@ -21,6 +21,7 @@ export const Route = createFileRoute("/portfolio/$projectId")({
         : "Explore an illustrative software product concept from AiTouchSolutions.",
       path: `/portfolio/${params.projectId}`,
       noIndex: true,
+      noFollow: !project,
     });
   },
   loader: ({ params }) => {

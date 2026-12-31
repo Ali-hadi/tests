@@ -6,7 +6,7 @@ import { ArrowLeft, Calculator, Copy, Search } from "lucide-react";
 
 export const Route = createFileRoute("/tools/utilities")({
   head: ({ matches }) => matches[matches.length - 1]?.fullPath !== "/tools/utilities" ? {} : createSeo({
-    title: "174 Free Online Utility Tools, Calculators & Converters | AiTouchSolutions",
+    title: "174 Free Calculators & Utilities | AiTouchSolutions",
     description: "Use 174 free browser-based tools for calculations, unit conversions, text formatting, developer tasks and SEO metrics. All processing stays on your device.",
     path: "/tools/utilities",
     keywords: ["free utility tools", "online calculators", "unit converters", "developer tools", "SEO calculators"],

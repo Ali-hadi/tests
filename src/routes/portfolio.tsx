@@ -23,6 +23,7 @@ export const Route = createFileRoute("/portfolio")({
         "Explore illustrative software solution concepts across CRM, ERP, AI automation, e-commerce, mobile apps, and SaaS. These examples are not client case studies.",
       path: "/portfolio",
       noIndex: true,
+      noFollow: false,
       keywords: [
         "CRM portfolio",
         "ERP project examples",

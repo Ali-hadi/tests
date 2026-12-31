@@ -9,7 +9,7 @@ const path = "/tools/weight-converter";
 export const Route = createFileRoute("/tools/weight-converter")({
   head: () =>
     createSeo({
-      title: "Free Weight Converter: Kilograms, Pounds, Grams & Ounces | AiTouchSolutions",
+      title: "Free Weight Converter: kg, lb, g & oz | AiTouchSolutions",
       description:
         "Convert weight and mass instantly between kg, lb, grams, ounces, milligrams and metric tonnes. Free calculator with formulas, examples and no sign-up.",
       path,

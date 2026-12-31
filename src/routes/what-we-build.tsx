@@ -6,7 +6,7 @@ import { createSeo } from "@/lib/seo";
 export const Route = createFileRoute("/what-we-build")({
   head: () =>
     createSeo({
-      title: "What Can We Build? Business Software and AI Solutions | AiTouchSolutions",
+      title: "Business Software & AI Solutions | AiTouchSolutions",
       description:
         "Explore software options for business workflows, customer relationships, online stores, mobile apps, AI assistants, automation, and SaaS products.",
       path: "/what-we-build",
