@@ -30,6 +30,7 @@ const toolLinks = [
   { to: "/tools/chatbot-saas", label: "Chatbot SaaS" },
   { to: "/tools/video-generator", label: "Video Generator" },
   { to: "/tools/weight-converter", label: "Weight Converter" },
+  { to: "/tools/utilities", label: "174 Free Utility Tools" },
 ] as const;
 
 export function Nav() {

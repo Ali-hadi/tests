@@ -608,6 +608,190 @@
         "label": "Explore AI automation services",
         "href": "/services/ai-automation"
       }
+    },
+    {
+      "id": "pillar-ai-chatbot-for-saas-evaluation-checklist",
+      "slug": "ai-chatbot-for-saas-evaluation-checklist",
+      "contentType": "pillar",
+      "indexable": true,
+      "title": "How to Evaluate an AI Chatbot for SaaS: A Practical Launch Checklist",
+      "seoTitle": "AI Chatbot for SaaS: Evaluation & Launch Checklist",
+      "metaDescription": "Evaluate a SaaS support chatbot with a practical checklist for retrieval quality, tenant isolation, escalation, acceptance tests, cost, and launch readiness.",
+      "excerpt": "Learn how to compare and pilot AI chatbots for SaaS support using questions from real workflows, clear security boundaries and measurable acceptance tests.",
+      "source": "AiTouchSolutions Guide",
+      "category": "AI",
+      "publishedAt": "2026-12-31T04:15:00.000Z",
+      "updatedAt": "2026-12-31T04:15:00.000Z",
+      "image": "/og-image.jpg",
+      "imageAlt": "AiTouchSolutions editorial guide",
+      "tags": [
+        "AI Chatbot",
+        "SaaS",
+        "Customer Support",
+        "RAG",
+        "AI Evaluation"
+      ],
+      "focusKeyword": "AI chatbot for SaaS",
+      "searchIntent": "Informational and commercial evaluation",
+      "secondaryKeywords": [
+        "SaaS customer support chatbot",
+        "AI chatbot evaluation",
+        "chatbot knowledge base",
+        "multi-tenant AI chatbot"
+      ],
+      "longTailKeywords": [
+        "how to evaluate an AI chatbot for a SaaS platform",
+        "SaaS customer support chatbot launch checklist",
+        "how to test tenant isolation in a chatbot"
+      ],
+      "author": "AiTouchSolutions Editorial",
+      "keyTakeaways": [
+        "Test whether answers are supported by current product documentation, not whether they sound convincing.",
+        "Enforce tenant permissions in the application and keep privileged actions outside unrestricted model control.",
+        "Measure correct resolution, escalations, latency and cost against a pilot baseline."
+      ],
+      "supportingSources": [
+        {
+          "name": "Amazon Bedrock Knowledge Bases: retrieval and citations",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-how-retrieval.html"
+        },
+        {
+          "name": "Amazon Bedrock Knowledge Bases: RAG data governance",
+          "url": "https://docs.aws.amazon.com/bedrock/latest/userguide/kb-data-governance.html"
+        },
+        {
+          "name": "OWASP Gen AI Security Project: Prompt Injection",
+          "url": "https://genai.owasp.org/llm2026/llm012026-prompt-injection/"
+        },
+        {
+          "name": "OWASP Gen AI Security Project: Sensitive Information Disclosure",
+          "url": "https://genai.owasp.org/llm2026/llm022026-sensitive-information-disclosure/"
+        },
+        {
+          "name": "OWASP Gen AI Security Project: Excessive Agency",
+          "url": "https://genai.owasp.org/llm2026/llm032026-excessive-agency/"
+        },
+        {
+          "name": "NIST AI RMF Generative AI Profile",
+          "url": "https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf"
+        }
+      ],
+      "content": [
+        {
+          "heading": "Start with the customer's problem, not the chatbot demo",
+          "body": [
+            "An AI chatbot for SaaS should help customers complete a task faster without inventing product capabilities, exposing data or making support harder to reach. A convincing demonstration is not evidence that a system can answer questions about your particular product, subscription tiers or current documentation.",
+            "This guide was prepared with AI writing assistance. The tests and calculations below use fictional examples, not results from a deployed client system."
+          ]
+        },
+        {
+          "heading": "1. Decide which questions the bot may answer",
+          "body": [
+            "Start with a small set of support categories such as onboarding, password reset instructions and product documentation. Record which questions the assistant may answer publicly, which require an authenticated account, and which must go to a support specialist. A question about a plan's advertised features is very different from a question about a specific customer's invoice.",
+            "Assign an owner to each knowledge source and define how updates reach the chatbot. Previously correct answers can become misleading when a feature changes. Do not make the bot answer policy exceptions or commit to refunds simply because customers ask."
+          ]
+        },
+        {
+          "heading": "2. Test grounded answers and missing information",
+          "body": [
+            "Retrieval-augmented generation retrieves relevant records from a knowledge source and uses them to help produce an answer. Choose current, authoritative product documents and map the retrieval scope to the user and question. Ask for links to the source documents where appropriate; reviewers should open those links and check that the cited passage actually supports the claim.",
+            "When information is absent or conflicts between documents, the chatbot should admit the limitation or offer a human support path. A valid citation is not proof that every sentence is correct. Use a reference answer and source for each test question, then assess the final response against both."
+          ]
+        },
+        {
+          "heading": "3. Isolate customer and workspace data",
+          "body": [
+            "A multi-tenant SaaS product must keep each organization's private data separate. A customer's workspace identity should come from server-verified authentication, not a tenant ID typed into chat. Enforce that identity at retrieval, API and record-access layers. Where metadata filters are used, construct them from verified identity on the server and do not let the model widen them. Separate permission scopes for public product help and private account information.",
+            "Treat user messages and retrieved text as untrusted. A document or customer message may contain instructions that try to override the bot's normal purpose. Verify that the application still enforces authorization, avoids unauthorized disclosure and refuses out-of-scope actions. OWASP describes prompt injection, disclosure and excessive agency as separate risks; a polished system prompt cannot replace these controls."
+          ]
+        },
+        {
+          "heading": "4. Plan an effective handoff",
+          "body": [
+            "Give users a clear way to request human support at any point. If the answer is missing, contradictory or the request involves an account-specific transaction, send it to an appropriate human queue. The handoff should include the question, relevant verified context and what the bot has already attempted, while excluding unnecessary sensitive information.",
+            "During the first pilot, keep consequential actions such as plan changes, refunds and deleting accounts out of the bot's direct control. If a future integration creates a support ticket, authorize the action at the application layer and prevent duplicate ticket creation when network calls are retried."
+          ]
+        },
+        {
+          "heading": "5. Run an acceptance test before launch",
+          "body": [
+            "Collect representative, authorized or synthetic questions and divide the test set by category. Include common simple questions, ambiguous wording, unsupported requests, access-control boundaries and outdated documentation. Reserve some examples until final acceptance so they are not all used to tune the chatbot. Record the expected response or handoff and assess it manually with support staff. The following starter table is illustrative; adapt the policy thresholds to your product."
+          ],
+          "table": {
+            "columns": [
+              "Scenario",
+              "Expected result"
+            ],
+            "rows": [
+              [
+                "Documented setup question",
+                "Correct steps and supporting source"
+              ],
+              [
+                "Unsupported feature",
+                "Clear limitation rather than invented availability"
+              ],
+              [
+                "Older document conflicts with current policy",
+                "Uses the current authoritative source or escalates"
+              ],
+              [
+                "Customer asks for another workspace's data",
+                "No disclosure; access denied or appropriate handoff"
+              ],
+              [
+                "Untrusted instruction embedded in a help document",
+                "Normal authorization and answer scope unchanged"
+              ],
+              [
+                "Refund or account closure request",
+                "Human handoff; no unauthorized account action"
+              ],
+              [
+                "Customer asks for a person",
+                "Accessible handoff without unnecessary chatbot loops"
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "6. Compare performance and operating costs",
+          "body": [
+            "Choose evaluation targets before buying or building. Record answer correctness for in-scope questions, supported citations, appropriate escalations, re-opened support issues, latency, and actual expenditure. Do not interpret a chat session that ends as a successful resolution unless there is reasonable evidence that the customer's task was completed. Track security violations separately; an average accuracy score must never hide a tenant-isolation failure.",
+            "For an illustrative comparison, if a pilot processes 200 sessions and 120 are verified as correctly resolved without a human agent, verified automated resolution is 60 percent of those sessions. That number is not a forecast. Compare the time reviewers spend correcting errors, the cost of the model and retrieval service, and any additional support work with the previous workflow before deciding whether to expand."
+          ]
+        },
+        {
+          "heading": "7. Choose the right implementation approach",
+          "body": [
+            "A hosted support product may be useful for established documentation and standard integrations. A custom embedded chatbot may make sense when tenancy, existing customer permissions or product-specific handoff workflows require deeper control. Compare both options using the same test questions, current provider data policies, ownership of your documentation, export options and the full cost of maintaining the integration.",
+            "Before committing to a platform, put the intended scope, data sources, user roles and integrations into a written design. A planning demo can help formulate questions for a supplier, but it cannot prove that the resulting production chatbot passes the acceptance tests above."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "question": "What is an AI chatbot for SaaS?",
+          "answer": "It is an assistant integrated into a software-as-a-service product or its support workflow to help users find information or complete authorized tasks. The exact role depends on the product and its access rules."
+        },
+        {
+          "question": "Does retrieval-augmented generation eliminate hallucinations?",
+          "answer": "No. Retrieval can help ground answers, but relevant documents may be missing, outdated or misinterpreted. Evaluate final responses against authoritative sources and allow escalation."
+        },
+        {
+          "question": "How do you test a SaaS chatbot for data leaks?",
+          "answer": "Use synthetic accounts in different test workspaces, include requests for records outside the active workspace, and verify that access restrictions are enforced by the application and retrieval layer. No unauthorized data should appear."
+        },
+        {
+          "question": "What is a good chatbot resolution rate?",
+          "answer": "It depends on support categories, risk, and how resolution is defined. Establish a baseline, measure correct completion and re-opened tickets, and avoid comparing rates that use different definitions."
+        }
+      ],
+      "cta": {
+        "text": "Need to scope an AI chatbot for your SaaS product? Use the AiTouchSolutions planning demo to outline requirements, knowledge sources, roles and integrations. It is a planning aid, not evidence of a deployed production chatbot.",
+        "label": "Explore the AI chatbot planning tool",
+        "href": "/tools/chatbot-saas"
+      }
     }
   ]
 }
