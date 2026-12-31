@@ -1,5 +1,7 @@
 // @ts-nocheck
 import React, { useState, useEffect, useRef } from 'react';
+import './AiResumeBuilderPage.css';
+import { ADDITIONAL_TEMPLATE_PRESETS, findProResumeTemplate, PRO_RESUME_CSS, buildProResumeMarkup, buildProResumePrintHtml } from './resume-pro-templates';
 import { callGeminiTool } from '@/lib/gemini-client';
 import { 
   Sparkles, FileText, LayoutDashboard, Briefcase, CheckCircle, 
@@ -99,7 +101,8 @@ const TEMPLATE_PRESETS = [
   { id: 'modern', name: 'Modern Gradient', desc: 'Sleek, stylish side accent' },
   { id: 'executive', name: 'Executive Monocle', desc: 'Elegant typography, classical header' },
   { id: 'tech', name: 'Tech Terminal', desc: 'Developer-oriented, high density' },
-  { id: 'creative', name: 'Creative Bold', desc: 'Modern layout, strong visual headings' }
+  { id: 'creative', name: 'Creative Bold', desc: 'Modern layout, strong visual headings' },
+  ...ADDITIONAL_TEMPLATE_PRESETS,
 ];
 
 const COLOR_PALETTES = [
@@ -326,7 +329,36 @@ const normalizeImportedResume = (payload, fallbackText = '') => {
 
 export function AiResumeBuilderPage() {
   // Navigation View
-  const [activeTab, setActiveTab] = useState('dashboard');
+  const [activeTab, setActiveTab] = useState('builder');
+  const [studioView, setStudioView] = useState('split');
+  const [activeSection, setActiveSection] = useState('personal');
+  const previewFrameRef = useRef(null);
+  const [previewFit, setPreviewFit] = useState(1);
+
+  useEffect(() => {
+    if (activeTab !== 'builder' || studioView === 'edit') return;
+    const frame = previewFrameRef.current;
+    if (!frame) return;
+    const update = () => setPreviewFit(Math.min(1, Math.max(0.12, (frame.clientWidth - 32) / 794)));
+    update();
+    if (typeof ResizeObserver === 'undefined') {
+      window.addEventListener('resize', update);
+      return () => window.removeEventListener('resize', update);
+    }
+    const observer = new ResizeObserver(update);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [activeTab, studioView]);
+
+  const goToSection = (id) => {
+    setActiveSection(id);
+    if (studioView === 'preview') setStudioView('split');
+    // Let the editor mount and layout before revealing a section.
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const section = document.getElementById('rb-section-' + id);
+      section?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }));
+  };
   
   const [isImportResumeModalOpen, setIsImportResumeModalOpen] = useState(false);
   const [importResumeText, setImportResumeText] = useState('');
@@ -346,6 +378,9 @@ export function AiResumeBuilderPage() {
   const [selectedColor, setSelectedColor] = useState(COLOR_PALETTES[0]);
   const [selectedFont, setSelectedFont] = useState(FONT_PRESETS[0]);
   const [zoomLevel, setZoomLevel] = useState(100);
+  const [templateFilter, setTemplateFilter] = useState('');
+  const proTemplate = findProResumeTemplate(selectedTemplate);
+  const visibleTemplates = TEMPLATE_PRESETS.filter(t => (t.name + ' ' + t.desc).toLowerCase().includes(templateFilter.trim().toLowerCase()));
 
   // Job Tracker CRM State
   const [jobsCRM, setJobsCRM] = useState(INITIAL_JOBS_CRM);
@@ -391,17 +426,23 @@ Requirements:
     ...resumeData.experience.flatMap((exp) => [exp.position, exp.company, ...exp.achievements]),
     ...resumeData.skills,
   ].join(' ').split(/\s+/).filter(Boolean).length;
-  const resumeCompletionScore = Math.min(
-    100,
-    35 +
-      (resumeData.personalInfo.fullName ? 8 : 0) +
-      (resumeData.personalInfo.email ? 8 : 0) +
-      (resumeData.personalInfo.phone ? 6 : 0) +
-      (resumeData.summary ? 12 : 0) +
-      Math.min(resumeData.experience.length * 8, 16) +
-      Math.min(resumeData.education.length * 5, 10) +
-      Math.min(resumeData.skills.length * 2, 10),
-  );
+  const hasText = (value) => typeof value === 'string' && value.trim().length > 0;
+  // Transparent field presence: optional sections and content quality are not scored.
+  const sectionProgress = [
+    { id: 'personal', label: 'Your details', checks: ['fullName', 'jobTitle', 'email', 'phone', 'location'].map(key => hasText(resumeData.personalInfo[key])) },
+    { id: 'summary', label: 'Short bio', checks: [hasText(resumeData.summary)] },
+    { id: 'experience', label: 'Experience', checks: [
+      resumeData.experience.some(exp => hasText(exp.position) && hasText(exp.company)),
+      resumeData.experience.some(exp => hasText(exp.duration)),
+      resumeData.experience.some(exp => exp.achievements.some(hasText)),
+    ] },
+    { id: 'education', label: 'Education', checks: [resumeData.education.some(edu => hasText(edu.institution) && hasText(edu.degree))] },
+    { id: 'skills', label: 'Skills', checks: [resumeData.skills.some(hasText)] },
+  ];
+  const requiredChecks = sectionProgress.flatMap(section => section.checks);
+  const completedChecks = requiredChecks.filter(Boolean).length;
+  const resumeCompletionScore = Math.round(100 * completedChecks / requiredChecks.length);
+  const currentSectionIndex = sectionProgress.findIndex(section => section.id === activeSection);
   const activeTemplateName = TEMPLATE_PRESETS.find((template) => template.id === selectedTemplate)?.name || 'ATS Minimalist';
   const activeFontName = FONT_PRESETS.find((font) => font.id === selectedFont.id)?.name || selectedFont.name;
 
@@ -685,7 +726,13 @@ Requirements:
     }
   };
 
-  const applyImportedResume = (importedResume, importMode = 'AI import') => {
+  const applyImportedResume = (importedResume, importMode = 'AI import', importedDesign = null) => {
+    const restoredTemplate = TEMPLATE_PRESETS.find(template => template.id === importedDesign?.template)?.id || selectedTemplate;
+    const restoredColor = COLOR_PALETTES.find(color => color.id === importedDesign?.color);
+    const restoredFont = FONT_PRESETS.find(font => font.id === importedDesign?.font);
+    setSelectedTemplate(restoredTemplate);
+    if (restoredColor) setSelectedColor(restoredColor);
+    if (restoredFont) setSelectedFont(restoredFont);
     const importedId = `res-import-${Date.now()}`;
     const name = `${importedResume.personalInfo.fullName || 'Imported Candidate'} - Imported Resume`;
 
@@ -696,11 +743,13 @@ Requirements:
         id: importedId,
         name,
         date: new Date().toISOString().slice(0, 10),
-        template: selectedTemplate,
+        template: restoredTemplate,
       },
       ...prev,
     ]);
     setActiveTab('builder');
+    setStudioView('split');
+    setActiveSection('personal');
     setIsImportResumeModalOpen(false);
     setImportResumeText('');
     setImportResumeFileName('');
@@ -740,7 +789,7 @@ Requirements:
       const directJson = extractResumeJson(sourceText);
 
       if (directJson?.personalInfo || directJson?.personal_info || directJson?.summary) {
-        applyImportedResume(normalizeImportedResume(directJson, sourceText), "JSON import");
+        applyImportedResume(normalizeImportedResume(directJson, sourceText), "JSON import", directJson.design);
         return;
       }
 
@@ -763,7 +812,7 @@ Requirements:
   };
 
   const handleExportResumeJson = () => {
-    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(resumeData, null, 2));
+    const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify({ ...resumeData, design: { template: selectedTemplate, color: selectedColor.id, font: selectedFont.id } }, null, 2));
     const downloadAnchor = document.createElement('a');
     downloadAnchor.setAttribute("href", dataStr);
     downloadAnchor.setAttribute("download", `${resumeData.personalInfo.fullName.replace(/\s+/g, '_')}_resume.json`);
@@ -774,6 +823,7 @@ Requirements:
   };
 
   const buildPrintableResumeHtml = (mode = 'print') => {
+    if (proTemplate) return buildProResumePrintHtml(resumeData, proTemplate, selectedColor, selectedFont, mode);
     const candidateName = escapeHtml(resumeData.personalInfo.fullName || 'Resume');
     const accent = selectedColor.primary;
     const darkAccent = selectedColor.secondary;
@@ -952,16 +1002,16 @@ Requirements:
   };
 
   return (
-    <div className="min-h-screen bg-slate-950 text-slate-100 font-sans flex flex-col antialiased pt-16 lg:pt-20">
+    <div className="rb-shell font-sans antialiased">
       
       {/* Dynamic Floating Notification Toasts */}
       <div className="fixed bottom-6 right-6 z-50 flex flex-col gap-2 max-w-sm pointer-events-none">
         {toasts.map((t) => (
           <div 
             key={t.id} 
-            className={`p-4 rounded-xl shadow-2xl border flex items-center gap-3 animate-slide-up pointer-events-auto backdrop-blur-md bg-slate-900/90 ${
-              t.type === 'success' ? 'border-emerald-500/50 text-emerald-400' :
-              t.type === 'error' ? 'border-rose-500/50 text-rose-400' : 'border-indigo-500/50 text-indigo-400'
+            className={`p-4 rounded-xl shadow-2xl border flex items-center gap-3 animate-slide-up pointer-events-auto backdrop-blur-md bg-white/90 ${
+              t.type === 'success' ? 'border-emerald-500/50 text-emerald-700' :
+              t.type === 'error' ? 'border-rose-500/50 text-rose-700' : 'border-teal-500/50 text-teal-700'
             }`}
           >
             <Sparkles className="w-5 h-5 shrink-0" />
@@ -972,14 +1022,14 @@ Requirements:
 
       {/* Global AI Processing Overlay Panel */}
       {globalAiLoading && (
-        <div className="fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex flex-col items-center justify-center">
-          <div className="bg-slate-900/90 border border-indigo-500/20 p-8 rounded-3xl max-w-md text-center shadow-2xl flex flex-col items-center">
+        <div className="fixed inset-0 z-50 bg-white/95 backdrop-blur-sm flex flex-col items-center justify-center">
+          <div className="bg-white/90 border border-teal-500/20 p-8 rounded-3xl max-w-md text-center shadow-2xl flex flex-col items-center">
             <div className="relative mb-6">
-              <div className="w-16 h-16 rounded-full border-4 border-indigo-500/30 border-t-indigo-500 animate-spin"></div>
-              <Sparkles className="w-6 h-6 text-indigo-400 absolute inset-0 m-auto animate-pulse" />
+              <div className="w-16 h-16 rounded-full border-4 border-teal-500/30 border-t-indigo-500 animate-spin"></div>
+              <Sparkles className="w-6 h-6 text-teal-700 absolute inset-0 m-auto animate-pulse" />
             </div>
-            <h3 className="text-xl font-bold text-white mb-2">Open Resume Engine</h3>
-            <p className="text-slate-400 text-sm">Gemini is working on your resume...</p>
+            <h3 className="text-xl font-bold text-slate-900 mb-2">Open Resume Engine</h3>
+            <p className="text-slate-600 text-sm">Gemini is working on your resume...</p>
           </div>
         </div>
       )}
@@ -987,29 +1037,29 @@ Requirements:
       {/* Resume Import Modal */}
       {isImportResumeModalOpen && (
         <div className="fixed inset-0 z-40 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-2xl p-6 relative max-h-[90vh] overflow-y-auto">
+          <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-2xl p-6 relative max-h-[90vh] overflow-y-auto">
             <button
               onClick={() => setIsImportResumeModalOpen(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white transition-colors"
+              className="absolute top-4 right-4 text-slate-600 hover:text-slate-900 transition-colors"
             >
               <X className="w-5 h-5" />
             </button>
             <div className="flex items-center gap-3 mb-4">
-              <div className="p-2 rounded-xl bg-indigo-500/10 border border-indigo-500/20 text-indigo-400">
+              <div className="p-2 rounded-xl bg-teal-200/10 border border-teal-500/20 text-teal-700">
                 <Upload className="w-5 h-5" />
               </div>
               <div>
-                <h3 className="text-lg font-bold text-white">Import Existing Resume</h3>
-                <p className="text-xs text-slate-400">Upload JSON/text or paste resume content for AI mapping.</p>
+                <h3 className="text-lg font-bold text-slate-900">Import Existing Resume</h3>
+                <p className="text-xs text-slate-600">Upload JSON/text or paste resume content for AI mapping.</p>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-[220px_1fr] gap-4">
               <div className="space-y-3">
-                <label className="min-h-36 rounded-2xl border border-dashed border-slate-700 bg-slate-950/70 hover:border-indigo-500/50 transition cursor-pointer flex flex-col items-center justify-center gap-3 p-4 text-center">
-                  <FileText className="w-7 h-7 text-indigo-400" />
-                  <span className="text-xs font-bold text-white">Choose File</span>
-                  <span className="text-[10px] text-slate-500">JSON, TXT, or MD</span>
+                <label className="min-h-36 rounded-2xl border border-dashed border-slate-300 bg-white hover:border-teal-500/50 transition cursor-pointer flex flex-col items-center justify-center gap-3 p-4 text-center">
+                  <FileText className="w-7 h-7 text-teal-700" />
+                  <span className="text-xs font-bold text-slate-900">Choose File</span>
+                  <span className="text-[10px] text-slate-600">JSON, TXT, or MD</span>
                   <input
                     type="file"
                     accept=".json,.txt,.md"
@@ -1018,30 +1068,30 @@ Requirements:
                   />
                 </label>
                 {importResumeFileName && (
-                  <div className="rounded-xl bg-slate-950 border border-slate-800 p-3">
-                    <span className="text-[10px] uppercase font-bold text-slate-500 block mb-1">Loaded File</span>
-                    <p className="text-xs text-indigo-300 break-all">{importResumeFileName}</p>
+                  <div className="rounded-xl bg-slate-50 border border-slate-200 p-3">
+                    <span className="text-[10px] uppercase font-bold text-slate-600 block mb-1">Loaded File</span>
+                    <p className="text-xs text-teal-800 break-all">{importResumeFileName}</p>
                   </div>
                 )}
               </div>
 
               <div className="space-y-2">
-                <label className="text-[10px] font-bold text-slate-400 uppercase">Resume Text / JSON</label>
+                <label className="text-[10px] font-bold text-slate-600 uppercase">Resume Text / JSON</label>
                 <textarea
                   rows={12}
                   value={importResumeText}
                   onChange={(e) => setImportResumeText(e.target.value)}
                   placeholder="Paste your resume text here..."
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-slate-200 placeholder-slate-600 focus:outline-none focus:border-indigo-500 leading-relaxed resize-y"
+                  className="w-full bg-slate-50 border border-slate-200 rounded-xl p-3 text-xs text-slate-800 placeholder-slate-600 focus:outline-none focus:border-teal-500 leading-relaxed resize-y"
                 />
-                <div className="flex items-center justify-between text-[11px] text-slate-500">
+                <div className="flex items-center justify-between text-[11px] text-slate-600">
                   <span>{importResumeText.trim().split(/\s+/).filter(Boolean).length} words detected</span>
                   <button
                     onClick={() => {
                       setImportResumeText('');
                       setImportResumeFileName('');
                     }}
-                    className="hover:text-slate-300 transition"
+                    className="hover:text-slate-700 transition"
                   >
                     Clear
                   </button>
@@ -1052,14 +1102,14 @@ Requirements:
             <div className="mt-6 flex flex-col sm:flex-row sm:justify-end gap-3">
               <button
                 onClick={() => setIsImportResumeModalOpen(false)}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-950 border border-slate-800 text-slate-400 hover:text-white transition"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-slate-50 border border-slate-200 text-slate-600 hover:text-slate-900 transition"
               >
                 Cancel
               </button>
               <button
                 onClick={handleApplyResumeImport}
                 disabled={isImportingResume || !importResumeText.trim()}
-                className="px-4 py-2 rounded-lg text-xs font-semibold bg-indigo-600 text-white hover:bg-indigo-500 disabled:bg-indigo-600/40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
+                className="px-4 py-2 rounded-lg text-xs font-semibold bg-teal-800 text-white hover:bg-teal-700 disabled:bg-teal-800/40 disabled:cursor-not-allowed transition flex items-center justify-center gap-2"
               >
                 {isImportingResume ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                 <span>{isImportingResume ? 'Importing...' : 'Import Resume'}</span>
@@ -1069,154 +1119,63 @@ Requirements:
         </div>
       )}
 
-      {}
-      <header className="border-b border-slate-900 bg-slate-950/80 backdrop-blur-md sticky top-16 z-30 lg:top-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="bg-gradient-to-tr from-indigo-500 to-fuchsia-500 p-2.5 rounded-xl shadow-lg shadow-indigo-500/20">
-              <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <div>
-              <span className="text-lg font-black tracking-tight bg-gradient-to-r from-white via-indigo-200 to-indigo-400 bg-clip-text text-transparent">
-                Open Resume <span className="font-light text-slate-400 text-sm">Builder</span>
-              </span>
-              <p className="text-[10px] text-slate-500 tracking-wider font-semibold uppercase">Open Source AI Toolkit</p>
-            </div>
-          </div>
-
-          {/* Quick Stats Banner / Settings Bar */}
-          <div className="hidden lg:flex items-center gap-6">
-            <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800">
-              <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse"></span>
-              <span className="text-xs font-medium text-slate-300">Keyword checklist (demo)</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs text-slate-400">Provider:</span>
-              <span className="text-xs font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-full">Gemini</span>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 rounded-lg border border-emerald-500/20 bg-emerald-500/10 px-3.5 py-1.5 text-xs font-black text-emerald-300">
-              <CheckCircle2 className="w-3.5 h-3.5" />
-              Open Source
-            </span>
+      <header className="rb-topbar">
+        <div className="rb-brand">
+          <div className="rb-mark"><FileText size={20} aria-hidden="true" /></div>
+          <div>
+            <strong>AI Touch <span>Resume Studio</span></strong>
+            <small>Open Source AI Toolkit</small>
           </div>
         </div>
+        <div className="rb-topbar-status">
+          <span className="rb-status"><span aria-hidden="true" /> Gemini AI</span>
+          <span className="rb-status"><CheckCircle2 size={14} /> Open Source</span>
+          <button type="button" onClick={handleExportPdf} className="rb-download"><Download size={16} /> <span>Save as PDF</span></button>
+        </div>
       </header>
-
-      {}
-      <div className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8 flex flex-col md:flex-row gap-8">
-        
-        {/* Left Side Global Navigation Dashboard Sidebar */}
-        <aside className="w-full md:w-64 shrink-0 flex flex-col gap-2">
-          <div className="bg-slate-900/60 border border-slate-900 p-4 rounded-2xl mb-4">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-full bg-indigo-500/10 flex items-center justify-center text-indigo-400 font-bold border border-indigo-500/20">
-                AM
-              </div>
-              <div>
-                <h4 className="text-sm font-bold text-white">Alexander Mercer <span className="ml-1 rounded bg-amber-500/20 px-1.5 py-0.5 text-[9px] font-black uppercase text-amber-300">Sample</span></h4>
-                <p className="text-[11px] text-slate-400">Sample data · Open Source Workspace</p>
-              </div>
-            </div>
-            <div className="bg-slate-950 p-2.5 rounded-lg border border-slate-900 text-center">
-              <span className="text-[10px] text-slate-500 font-bold block mb-1">RESUME COMPLETENESS</span>
-              <span className="text-xl font-black text-indigo-400">{resumeCompletionScore}%</span>
-            </div>
-          </div>
-
-          <p className="text-[10px] font-bold text-slate-500 px-3 tracking-wider uppercase mb-1">PLATFORM ENGINE</p>
-          <nav className="flex flex-col gap-1">
-            <button 
-              onClick={() => setActiveTab('dashboard')}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${
-                activeTab === 'dashboard' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/15' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <LayoutDashboard className="w-4 h-4" />
-              <span>Control Dashboard</span>
+      <div className="rb-navigation">
+        <nav aria-label="Resume workspace" className="rb-tabs">
+          {[
+            ['dashboard', 'Control Dashboard', LayoutDashboard],
+            ['builder', 'Resume Architect', FileText],
+            ['matcher', 'Keyword Checklist', CheckCircle],
+            ['coverletter', 'AI Cover Letters', MessageSquare],
+            ['crm', 'Job Tracker CRM', Briefcase],
+            ['coach', 'AI Career Coach', Compass],
+          ].map(([id, label, Icon]) => (
+            <button key={id} type="button" onClick={() => setActiveTab(id)}
+              aria-current={activeTab === id ? 'page' : undefined}
+              className={activeTab === id ? 'rb-tab is-active' : 'rb-tab'}>
+              <Icon size={16} aria-hidden="true" /><span>{label}</span>
             </button>
-            <button 
-              onClick={() => setActiveTab('builder')}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${
-                activeTab === 'builder' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/15' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <FileText className="w-4 h-4" />
-              <span>Resume Architect</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab('matcher')}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${
-                activeTab === 'matcher' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/15' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <CheckCircle className="w-4 h-4" />
-              <span>Keyword Checklist</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab('coverletter')}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${
-                activeTab === 'coverletter' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/15' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <MessageSquare className="w-4 h-4" />
-              <span>AI Cover Letters</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab('crm')}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${
-                activeTab === 'crm' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/15' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <Briefcase className="w-4 h-4" />
-              <span>Job Tracker CRM</span>
-            </button>
-            <button 
-              onClick={() => setActiveTab('coach')}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${
-                activeTab === 'coach' ? 'bg-indigo-600 text-white shadow-lg shadow-indigo-600/15' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <Compass className="w-4 h-4" />
-              <span>AI Career Coach</span>
-            </button>
-          </nav>
-
-          {/* <p className="text-[10px] font-bold text-slate-500 px-3 tracking-wider uppercase mt-4 mb-1">ENTERPRISE SYSTEM</p>
-          <nav className="flex flex-col gap-1">
-            <button 
-              onClick={() => setActiveTab('admin')}
-              className={`w-full text-left px-4 py-3 rounded-xl text-sm font-medium flex items-center gap-3 transition-all ${
-                activeTab === 'admin' ? 'bg-indigo-600 text-white' : 'text-slate-400 hover:bg-slate-900 hover:text-white'
-              }`}
-            >
-              <Layers className="w-4 h-4" />
-              <span>Analytics Admin</span>
-            </button>
-          </nav> */}
-        </aside>
-
+          ))}
+        </nav>
+        <div className="rb-profile-summary">
+          <span className="rb-avatar" aria-hidden="true">{resumeData.personalInfo.fullName.trim().split(/\s+/).slice(0,2).map(s=>s[0]).join('').toUpperCase() || 'CV'}</span>
+          <div><strong>{resumeData.personalInfo.fullName || 'Your resume'}</strong><small>{activeResumeId.startsWith('res-import-') ? 'Imported resume · session workspace' : 'Sample resume · replace the sample details'}</small></div>
+          <span className="rb-profile-stat"><strong>{resumeCompletionScore}%</strong> field completion</span>
+        </div>
+      </div>
+      <div className="rb-content">
         {/* Dynamic Inner Component Panel (Switched based on State ActiveTab) */}
-        <main className="flex-1 min-w-0">
+        <div className="rb-main min-w-0">
           
           {/* ==================== SCREEN 1: CONTROL DASHBOARD ==================== */}
           {activeTab === 'dashboard' && (
             <div className="space-y-6">
               
               {/* Open Source Welcome Hero Card */}
-              <div className="relative bg-gradient-to-r from-slate-900 via-indigo-950/40 to-slate-900 border border-indigo-500/10 p-6 rounded-3xl overflow-hidden shadow-2xl">
-                <div className="absolute top-0 right-0 w-80 h-80 bg-indigo-500/10 rounded-full filter blur-3xl -z-10"></div>
+              <div className="relative bg-gradient-to-r from-white via-emerald-50/40 to-white border border-teal-500/10 p-6 rounded-3xl overflow-hidden shadow-2xl">
+                <div className="absolute top-0 right-0 w-80 h-80 bg-teal-200/10 rounded-full filter blur-3xl -z-10"></div>
                 <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
                   <div>
-                    <span className="text-xs font-bold text-emerald-400 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full">Open Source Core Active</span>
-                    <h1 className="text-2xl sm:text-3xl font-black text-white mt-2 mb-1">Welcome back, {resumeData.personalInfo.fullName.split(' ')[0]}!</h1>
-                    <p className="text-slate-400 text-sm">Your active resume is ready to edit, review, print, and export with transparent local-first tooling.</p>
+                    <span className="text-xs font-bold text-emerald-700 uppercase tracking-widest bg-emerald-500/10 px-3 py-1 rounded-full">Open Source Core Active</span>
+                    <h1 className="text-2xl sm:text-3xl font-black text-slate-900 mt-2 mb-1">Welcome back, {resumeData.personalInfo.fullName.split(' ')[0]}!</h1>
+                    <p className="text-slate-600 text-sm">Your active resume is ready to edit, review, print, and export with transparent local-first tooling.</p>
                   </div>
                   <button 
                     onClick={() => setActiveTab('builder')}
-                    className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition transform hover:-translate-y-0.5 active:translate-y-0 shrink-0"
+                    className="bg-teal-800 hover:bg-teal-700 text-white font-bold text-sm px-5 py-3 rounded-xl flex items-center gap-2 transition transform hover:-translate-y-0.5 active:translate-y-0 shrink-0"
                   >
                     <Plus className="w-4 h-4" />
                     <span>Open Resume Editor</span>
@@ -1226,35 +1185,35 @@ Requirements:
 
               {/* Grid Metrics Display */}
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-                <div className="bg-slate-900/50 border border-slate-900 rounded-2xl p-4 flex items-center justify-between">
+                <div className="bg-white/50 border border-slate-200 rounded-2xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase">Live Templates</span>
-                    <p className="text-2xl font-black text-white mt-1">5 OSS</p>
-                    <p className="text-xs text-indigo-400 hover:underline cursor-pointer mt-1" onClick={() => setActiveTab('builder')}>Customize Styles</p>
+                    <span className="text-[10px] font-bold text-slate-600 uppercase">Live Templates</span>
+                    <p className="text-2xl font-black text-slate-900 mt-1">{TEMPLATE_PRESETS.length} OSS</p>
+                    <p className="text-xs text-teal-700 hover:underline cursor-pointer mt-1" onClick={() => setActiveTab('builder')}>Customize Styles</p>
                   </div>
-                  <div className="p-3 bg-indigo-500/10 rounded-xl text-indigo-400">
+                  <div className="p-3 bg-teal-200/10 rounded-xl text-teal-700">
                     <FileText className="w-6 h-6" />
                   </div>
                 </div>
 
-                <div className="bg-slate-900/50 border border-slate-900 rounded-2xl p-4 flex items-center justify-between">
+                <div className="bg-white/50 border border-slate-200 rounded-2xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase">Keyword Checklist</span>
-                    <p className="text-2xl font-black text-emerald-400 mt-1">{atsAnalysisResult ? `${atsAnalysisResult.matched.length}/10` : "—"}</p>
-                    <p className="text-xs text-slate-400 mt-1">keywords found in resume (demo)</p>
+                    <span className="text-[10px] font-bold text-slate-600 uppercase">Keyword Checklist</span>
+                    <p className="text-2xl font-black text-emerald-700 mt-1">{atsAnalysisResult ? `${atsAnalysisResult.matched.length}/10` : "—"}</p>
+                    <p className="text-xs text-slate-600 mt-1">keywords found in resume (demo)</p>
                   </div>
-                  <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-400">
+                  <div className="p-3 bg-emerald-500/10 rounded-xl text-emerald-700">
                     <CheckCircle className="w-6 h-6" />
                   </div>
                 </div>
 
-                <div className="bg-slate-900/50 border border-slate-900 rounded-2xl p-4 flex items-center justify-between">
+                <div className="bg-white/50 border border-slate-200 rounded-2xl p-4 flex items-center justify-between">
                   <div>
-                    <span className="text-[10px] font-bold text-slate-500 uppercase">Tracked Career Applications</span>
-                    <p className="text-2xl font-black text-white mt-1">{jobsCRM.length} Active</p>
-                    <p className="text-xs text-indigo-400 hover:underline cursor-pointer mt-1" onClick={() => setActiveTab('crm')}>Manage Kanban CRM</p>
+                    <span className="text-[10px] font-bold text-slate-600 uppercase">Tracked Career Applications</span>
+                    <p className="text-2xl font-black text-slate-900 mt-1">{jobsCRM.length} Active</p>
+                    <p className="text-xs text-teal-700 hover:underline cursor-pointer mt-1" onClick={() => setActiveTab('crm')}>Manage Kanban CRM</p>
                   </div>
-                  <div className="p-3 bg-indigo-500/10 rounded-xl text-indigo-400">
+                  <div className="p-3 bg-teal-200/10 rounded-xl text-teal-700">
                     <Briefcase className="w-6 h-6" />
                   </div>
                 </div>
@@ -1264,25 +1223,25 @@ Requirements:
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 {/* Active Resumes Mini-List */}
-                <div className="lg:col-span-7 bg-slate-900/30 border border-slate-900 rounded-2xl p-5">
+                <div className="lg:col-span-7 bg-white/30 border border-slate-200 rounded-2xl p-5">
                   <div className="flex items-center justify-between mb-4">
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                      <FileCheck className="w-4 h-4 text-indigo-400" />
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2">
+                      <FileCheck className="w-4 h-4 text-teal-700" />
                       <span>Created Resumes</span>
                     </h3>
-                    <span className="text-xs text-slate-500 font-semibold uppercase">{savedResumes.length} profiles</span>
+                    <span className="text-xs text-slate-600 font-semibold uppercase">{savedResumes.length} profiles</span>
                   </div>
 
                   <div className="space-y-3">
                     {savedResumes.map((res) => (
-                      <div key={res.id} className="bg-slate-900/80 border border-slate-900/60 p-4 rounded-xl flex items-center justify-between hover:border-indigo-500/30 transition">
+                      <div key={res.id} className="bg-white/80 border border-slate-200/60 p-4 rounded-xl flex items-center justify-between hover:border-teal-500/30 transition">
                         <div className="flex items-center gap-3">
-                          <div className="w-10 h-10 rounded-lg bg-slate-950 flex items-center justify-center border border-slate-800">
-                            <FileText className="w-5 h-5 text-indigo-400" />
+                          <div className="w-10 h-10 rounded-lg bg-slate-50 flex items-center justify-center border border-slate-200">
+                            <FileText className="w-5 h-5 text-teal-700" />
                           </div>
                           <div>
-                            <h4 className="text-xs font-bold text-white leading-snug">{res.name}</h4>
-                            <p className="text-[10px] text-slate-500 mt-0.5">Last modified: {res.date} • Style: {res.template.toUpperCase()}</p>
+                            <h4 className="text-xs font-bold text-slate-900 leading-snug">{res.name}</h4>
+                            <p className="text-[10px] text-slate-600 mt-0.5">Last modified: {res.date} • Style: {res.template.toUpperCase()}</p>
                           </div>
                         </div>
                         <div className="flex items-center gap-2.5">
@@ -1291,7 +1250,7 @@ Requirements:
                               setActiveTab('builder');
                               showToast(`Loaded ${res.name}`, "info");
                             }}
-                            className="p-1.5 rounded bg-slate-950 border border-slate-800 hover:text-white transition text-slate-400 text-xs"
+                            className="p-1.5 rounded bg-slate-50 border border-slate-200 hover:text-slate-900 transition text-slate-600 text-xs"
                           >
                             Edit
                           </button>
@@ -1302,27 +1261,27 @@ Requirements:
                 </div>
 
                 {/* AI Rec Engine Recommendations Box */}
-                <div className="lg:col-span-5 bg-gradient-to-b from-indigo-950/20 to-slate-900/60 border border-indigo-500/15 rounded-2xl p-5 flex flex-col justify-between">
+                <div className="lg:col-span-5 bg-gradient-to-b from-emerald-50/20 to-white/60 border border-teal-500/15 rounded-2xl p-5 flex flex-col justify-between">
                   <div>
-                    <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3">
-                      <Sparkles className="w-4 h-4 text-indigo-400" />
+                    <h3 className="text-sm font-bold text-slate-900 flex items-center gap-2 mb-3">
+                      <Sparkles className="w-4 h-4 text-teal-700" />
                       <span>Community Optimization Tips</span>
                     </h3>
                     <div className="space-y-3">
-                      <div className="flex gap-2.5 items-start text-xs text-slate-400">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
+                      <div className="flex gap-2.5 items-start text-xs text-slate-600">
+                        <span className="w-1.5 h-1.5 rounded-full bg-teal-600 mt-1.5 shrink-0"></span>
                         <p>Keyword checklist: add any missing skills from the checklist to your resume.</p>
                       </div>
-                      <div className="flex gap-2.5 items-start text-xs text-slate-400">
-                        <span className="w-1.5 h-1.5 rounded-full bg-indigo-400 mt-1.5 shrink-0"></span>
+                      <div className="flex gap-2.5 items-start text-xs text-slate-600">
+                        <span className="w-1.5 h-1.5 rounded-full bg-teal-600 mt-1.5 shrink-0"></span>
                         <p>Write standard metrics for your Stanford University entry. Recruiters appreciate GPA, honors or high-impact research tags.</p>
                       </div>
                     </div>
                   </div>
-                  <div className="mt-4 pt-4 border-t border-slate-800/60">
+                  <div className="mt-4 pt-4 border-t border-slate-200/60">
                     <button 
                       onClick={() => setActiveTab('matcher')} 
-                      className="w-full text-center py-2 bg-slate-950 border border-slate-800 hover:bg-slate-900 transition rounded-xl text-xs font-bold text-indigo-400 block"
+                      className="w-full text-center py-2 bg-slate-50 border border-slate-200 hover:bg-white transition rounded-xl text-xs font-bold text-teal-700 block"
                     >
                       Check keywords
                     </button>
@@ -1338,151 +1297,118 @@ Requirements:
           {activeTab === 'builder' && (
             <div className="space-y-6">
               
-              {/* Build Action Controllers Header bar */}
-              <div className="relative overflow-hidden rounded-3xl border border-indigo-500/15 bg-gradient-to-r from-slate-900 via-slate-900 to-indigo-950/50 p-5 shadow-2xl shadow-indigo-950/20">
-                <div className="absolute -right-20 -top-24 h-56 w-56 rounded-full bg-indigo-500/10 blur-3xl" />
-                <div className="relative flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
-                  <div className="space-y-3">
-                    <div>
-                      <span className="inline-flex items-center gap-1.5 rounded-full border border-indigo-500/20 bg-indigo-500/10 px-3 py-1 text-[10px] font-black uppercase tracking-widest text-indigo-300">
-                        <Sparkles className="h-3 w-3" />
-                        AI Resume Studio
-                      </span>
-                      <h2 className="mt-3 text-2xl font-black tracking-tight text-white">Resume Architect Studio</h2>
-                      <p className="mt-1 max-w-2xl text-xs leading-relaxed text-slate-400">
-                        Import, refine, preview, and print a resume. AI writing help runs on Google Gemini.
-                      </p>
-                    </div>
-                    <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-                      <span className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] text-slate-400">
-                        <strong className="block text-sm text-white">{resumeCompletionScore}%</strong>
-                        Complete
-                      </span>
-                      <span className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] text-slate-400">
-                        <strong className="block text-sm text-white">{resumeWordCount}</strong>
-                        Words
-                      </span>
-                      <span className="rounded-xl border border-slate-800 bg-slate-950/70 px-3 py-2 text-[11px] text-slate-400">
-                        <strong className="block text-sm text-white">{activeTemplateName}</strong>
-                        Template
-                      </span>
-                    </div>
-                  </div>
-                  <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-800 bg-slate-950/70 p-2">
-                    <button
-                      onClick={() => setIsImportResumeModalOpen(true)}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-indigo-500/40 hover:text-white"
-                    >
-                      <Upload className="w-3.5 h-3.5" />
-                      <span>Import Resume</span>
+              {/* Reference-inspired document workspace and active controls */}
+              <section className="rb-studio-intro">
+                <div>
+                  <span className="rb-eyebrow"><Sparkles size={13} aria-hidden="true" /> AI Resume Studio</span>
+                  <h1>AI Resume Builder</h1>
+                  <p>Build a resume that feels like you. Write, refine and preview in one workspace. Optional writing help uses Gemini.</p>
+                </div>
+                <div className="rb-intro-actions">
+                  <button type="button" className="rb-light-button" onClick={() => setIsImportResumeModalOpen(true)}><Upload size={15}/> Import Resume</button>
+                  <button type="button" className="rb-light-button" onClick={handleExportResumeJson}><Download size={15}/> Backup Config</button>
+                  <button type="button" className="rb-light-button" onClick={handlePrintResume}><Printer size={15}/> Print Resume</button>
+                </div>
+              </section>
+              <div className="rb-view-toolbar">
+                <nav aria-label="Resume editor sections" className="rb-steps">
+                  {sectionProgress.map((section, index) => (
+                    <button key={section.id} type="button" className={activeSection === section.id ? 'rb-step is-active' : 'rb-step'} aria-current={activeSection === section.id ? 'step' : undefined} onClick={() => goToSection(section.id)}>
+                      <span className="rb-step-number">{section.checks.every(Boolean) ? <Check size={12} aria-label="Complete" /> : index + 1}</span>{section.label}
                     </button>
-                    <button
-                      onClick={handleExportResumeJson}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-indigo-500/40 hover:text-white"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Backup Config</span>
-                    </button>
-                    <button
-                      onClick={handlePrintResume}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-indigo-500/40 hover:text-white"
-                    >
-                      <Printer className="w-3.5 h-3.5" />
-                      <span>Print Resume</span>
-                    </button>
-                    <button
-                      onClick={handleExportPdf}
-                      className="inline-flex items-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-xs font-black text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500"
-                    >
-                      <Download className="w-3.5 h-3.5" />
-                      <span>Save as PDF</span>
-                    </button>
-                  </div>
+                  ))}
+                </nav>
+                <div className="rb-view-controls" role="group" aria-label="Workspace view">
+                  {[['split','Editor + preview', LayoutDashboard],['edit','Editor',Edit2],['preview','Preview',Eye]].map(([id,label,Icon]) => (
+                    <button key={id} type="button" onClick={() => setStudioView(id)} aria-pressed={studioView === id} className={studioView === id ? 'is-active' : ''}><Icon size={14}/>{label}</button>
+                  ))}
                 </div>
               </div>
-
-              {/* Two Panel Interface */}
-              <div className="grid grid-cols-1 xl:grid-cols-12 gap-6">
-                
-                {/* LEFT PANEL: Form Inputs / Editor Sections */}
-                <div className="xl:col-span-6 space-y-6 max-h-[85vh] overflow-y-auto pr-1">
-                  
+              <div className="rb-workspace" data-view={studioView}>
+                {/* Editing sections and a live-document preview share the same state. */}
+                <div className="rb-editor space-y-5" hidden={studioView === 'preview'}>
                   {/* Tab 1: Personal Information Form block */}
-                  <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 space-y-4">
-                    <div className="flex items-center gap-2 border-b border-slate-800 pb-3">
-                      <User className="w-4 h-4 text-indigo-400" />
-                      <h3 className="text-sm font-bold text-white">1. Personal Information</h3>
+                  <div id="rb-section-personal" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                    <div className="flex items-center gap-2 border-b border-slate-200 pb-3">
+                      <User className="w-4 h-4 text-teal-700" />
+                      <h3 className="text-sm font-bold text-slate-900">1. Personal Information</h3>
                     </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="rb-form-grid grid grid-cols-1 gap-4">
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase">Full Name</label>
-                        <input 
+                        <label htmlFor="rb-fullName" className="text-[10px] font-bold text-slate-600 uppercase">Full Name</label>
+                        <input id="rb-fullName" 
                           type="text" 
                           value={resumeData.personalInfo.fullName}
                           onChange={(e) => handleUpdatePersonalInfo('fullName', e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase">Target Job Title</label>
-                        <input 
+                        <label htmlFor="rb-jobTitle" className="text-[10px] font-bold text-slate-600 uppercase">Target Job Title</label>
+                        <input id="rb-jobTitle" 
                           type="text" 
                           value={resumeData.personalInfo.jobTitle}
                           onChange={(e) => handleUpdatePersonalInfo('jobTitle', e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase">Email Address</label>
-                        <input 
+                        <label htmlFor="rb-email" className="text-[10px] font-bold text-slate-600 uppercase">Email Address</label>
+                        <input id="rb-email" 
                           type="email" 
                           value={resumeData.personalInfo.email}
                           onChange={(e) => handleUpdatePersonalInfo('email', e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase">Phone Number</label>
-                        <input 
+                        <label htmlFor="rb-phone" className="text-[10px] font-bold text-slate-600 uppercase">Phone Number</label>
+                        <input id="rb-phone" 
                           type="text" 
                           value={resumeData.personalInfo.phone}
                           onChange={(e) => handleUpdatePersonalInfo('phone', e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase">Location (City, State)</label>
-                        <input 
+                        <label htmlFor="rb-location" className="text-[10px] font-bold text-slate-600 uppercase">Location (City, State)</label>
+                        <input id="rb-location" 
                           type="text" 
                           value={resumeData.personalInfo.location}
                           onChange={(e) => handleUpdatePersonalInfo('location', e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                         />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-[10px] font-bold text-slate-400 uppercase">Personal Website</label>
-                        <input 
+                        <label htmlFor="rb-website" className="text-[10px] font-bold text-slate-600 uppercase">Personal Website</label>
+                        <input id="rb-website" 
                           type="text" 
                           value={resumeData.personalInfo.website}
                           onChange={(e) => handleUpdatePersonalInfo('website', e.target.value)}
-                          className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-sm text-white focus:outline-none focus:border-indigo-500"
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                         />
+                      </div>
+                      <div className="space-y-1">
+                        <label htmlFor="rb-linkedin" className="text-[10px] font-bold text-slate-600 uppercase">LinkedIn URL (optional)</label>
+                        <input id="rb-linkedin" type="url" value={resumeData.personalInfo.linkedin}
+                          onChange={(e) => handleUpdatePersonalInfo('linkedin', e.target.value)}
+                          className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500" />
                       </div>
                     </div>
                   </div>
 
                   {/* Tab 2: Professional Summary Input with integrated AI optimization */}
-                  <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div id="rb-section-summary" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                    <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
-                        <Award className="w-4 h-4 text-indigo-400" />
-                        <h3 className="text-sm font-bold text-white">2. Professional Profile Summary</h3>
+                        <Award className="w-4 h-4 text-teal-700" />
+                        <h3 className="text-sm font-bold text-slate-900">2. Professional Profile Summary</h3>
                       </div>
                       <button 
                         onClick={handleAiImproveSummary}
-                        className="text-xs bg-indigo-500/10 hover:bg-indigo-500/20 text-indigo-300 font-bold px-2.5 py-1 rounded flex items-center gap-1 transition"
+                        className="text-xs bg-teal-200/10 hover:bg-teal-200/20 text-teal-800 font-bold px-2.5 py-1 rounded flex items-center gap-1 transition"
                       >
-                        <Sparkles className="w-3 h-3 text-indigo-400" />
+                        <Sparkles className="w-3 h-3 text-teal-700" />
                         <span>AI Polish Summary</span>
                       </button>
                     </div>
@@ -1492,9 +1418,9 @@ Requirements:
                         value={resumeData.summary}
                         onChange={(e) => handleUpdateSummary(e.target.value)}
                         placeholder="Draft your overarching experience timeline here. Let our AI upgrade action keywords dynamically."
-                        className="w-full bg-slate-950 border border-slate-800 rounded-lg p-3 text-sm text-white focus:outline-none focus:border-indigo-500"
+                        aria-label="Professional summary" className="w-full bg-slate-50 border border-slate-200 rounded-lg p-3 text-sm text-slate-900 focus:outline-none focus:border-teal-500"
                       />
-                      <div className="flex justify-between text-[11px] text-slate-500 pt-1">
+                      <div className="flex justify-between text-[11px] text-slate-600 pt-1">
                         <span>Characters: {resumeData.summary.length}</span>
                         <span>Estimated Word Count: {resumeData.summary.split(/\s+/).filter(Boolean).length}</span>
                       </div>
@@ -1502,15 +1428,15 @@ Requirements:
                   </div>
 
                   {/* Tab 3: Work Experience dynamic block constructor */}
-                  <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div id="rb-section-experience" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                    <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
-                        <Briefcase className="w-4 h-4 text-indigo-400" />
-                        <h3 className="text-sm font-bold text-white">3. Professional Work History</h3>
+                        <Briefcase className="w-4 h-4 text-teal-700" />
+                        <h3 className="text-sm font-bold text-slate-900">3. Professional Work History</h3>
                       </div>
                       <button 
                         onClick={handleAddExperience}
-                        className="px-2.5 py-1 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white rounded transition flex items-center gap-1"
+                        className="px-2.5 py-1 text-xs font-bold bg-teal-800 hover:bg-teal-700 text-white rounded transition flex items-center gap-1"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Add Job Block</span>
@@ -1519,49 +1445,50 @@ Requirements:
 
                     <div className="space-y-4">
                       {resumeData.experience.map((exp, expIdx) => (
-                        <div key={exp.id} className="p-4 bg-slate-950 border border-slate-800/80 rounded-xl space-y-3 relative">
+                        <div key={exp.id} className="p-4 bg-slate-50 border border-slate-200/80 rounded-xl space-y-3 relative">
                           <button 
+                            aria-label="Remove experience entry"
                             onClick={() => handleRemoveExperience(exp.id)}
-                            className="absolute top-4 right-4 text-slate-500 hover:text-rose-400 transition"
+                            className="rb-remove text-slate-600 hover:text-rose-700"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
                           
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="rb-form-grid grid grid-cols-1 gap-3">
                             <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Company Name</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Company Name</label>
                               <input 
                                 type="text" 
                                 value={exp.company}
                                 onChange={(e) => handleExperienceChange(expIdx, 'company', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Position Role</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Position Role</label>
                               <input 
                                 type="text" 
                                 value={exp.position}
                                 onChange={(e) => handleExperienceChange(expIdx, 'position', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Dates / Duration</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Dates / Duration</label>
                               <input 
                                 type="text" 
                                 value={exp.duration}
                                 onChange={(e) => handleExperienceChange(expIdx, 'duration', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                             <div className="space-y-1">
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Location</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Location</label>
                               <input 
                                 type="text" 
                                 value={exp.location}
                                 onChange={(e) => handleExperienceChange(expIdx, 'location', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                           </div>
@@ -1569,10 +1496,10 @@ Requirements:
                           {/* Achievements list tracker */}
                           <div className="space-y-2 pt-2">
                             <div className="flex items-center justify-between">
-                              <span className="text-[10px] font-bold text-slate-400 uppercase">Key Role Achievements & Metrics</span>
+                              <span className="text-[10px] font-bold text-slate-600 uppercase">Key Role Achievements & Metrics</span>
                               <button 
                                 onClick={() => handleAiImproveAchievements(expIdx)}
-                                className="text-[10px] text-indigo-400 hover:underline font-bold flex items-center gap-1"
+                                className="text-[10px] text-teal-700 hover:underline font-bold flex items-center gap-1"
                               >
                                 <Sparkles className="w-3 h-3" />
                                 <span>Boost Metrics with AI</span>
@@ -1585,11 +1512,12 @@ Requirements:
                                   type="text" 
                                   value={ach}
                                   onChange={(e) => handleAchievementChange(expIdx, achIdx, e.target.value)}
-                                  className="w-full bg-slate-900 border border-slate-800/60 rounded p-2 text-xs text-white focus:outline-none"
+                                  className="w-full bg-white border border-slate-200/60 rounded p-2 text-xs text-slate-900 focus:outline-none"
                                 />
                                 <button 
+                                  aria-label="Remove bullet point"
                                   onClick={() => handleRemoveAchievement(expIdx, achIdx)}
-                                  className="text-slate-500 hover:text-rose-400 shrink-0"
+                                  className="text-slate-600 hover:text-rose-700 shrink-0"
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
                                 </button>
@@ -1598,7 +1526,7 @@ Requirements:
 
                             <button 
                               onClick={() => handleAddAchievement(expIdx)}
-                              className="text-[10px] text-indigo-400 hover:text-indigo-300 font-bold flex items-center gap-1 pt-1"
+                              className="text-[10px] text-teal-700 hover:text-teal-800 font-bold flex items-center gap-1 pt-1"
                             >
                               <Plus className="w-3.5 h-3.5" />
                               <span>Add Bullet Point</span>
@@ -1610,15 +1538,15 @@ Requirements:
                   </div>
 
                   {/* Tab 4: Education History Block */}
-                  <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div id="rb-section-education" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                    <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
-                        <BookOpen className="w-4 h-4 text-indigo-400" />
-                        <h3 className="text-sm font-bold text-white">4. Education</h3>
+                        <BookOpen className="w-4 h-4 text-teal-700" />
+                        <h3 className="text-sm font-bold text-slate-900">4. Education</h3>
                       </div>
                       <button 
                         onClick={handleAddEducation}
-                        className="px-2.5 py-1 text-xs font-bold bg-indigo-600 hover:bg-indigo-500 text-white rounded transition flex items-center gap-1"
+                        className="px-2.5 py-1 text-xs font-bold bg-teal-800 hover:bg-teal-700 text-white rounded transition flex items-center gap-1"
                       >
                         <Plus className="w-3 h-3" />
                         <span>Add Education</span>
@@ -1627,48 +1555,49 @@ Requirements:
 
                     <div className="space-y-4">
                       {resumeData.education.map((edu, eduIdx) => (
-                        <div key={edu.id} className="p-4 bg-slate-950 border border-slate-800 rounded-xl relative space-y-3">
+                        <div key={edu.id} className="p-4 bg-slate-50 border border-slate-200 rounded-xl relative space-y-3">
                           <button 
+                            aria-label="Remove education entry"
                             onClick={() => handleRemoveEducation(edu.id)}
-                            className="absolute top-4 right-4 text-slate-500 hover:text-rose-400"
+                            className="rb-remove text-slate-600 hover:text-rose-700"
                           >
                             <Trash2 className="w-4 h-4" />
                           </button>
-                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                          <div className="rb-form-grid grid grid-cols-1 gap-3">
                             <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Institution</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Institution</label>
                               <input 
                                 type="text" 
                                 value={edu.institution}
                                 onChange={(e) => handleEducationChange(eduIdx, 'institution', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Degree</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Degree</label>
                               <input 
                                 type="text" 
                                 value={edu.degree}
                                 onChange={(e) => handleEducationChange(eduIdx, 'degree', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Dates</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Dates</label>
                               <input 
                                 type="text" 
                                 value={edu.duration}
                                 onChange={(e) => handleEducationChange(eduIdx, 'duration', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] font-bold text-slate-500 uppercase">Location</label>
+                              <label className="text-[10px] font-bold text-slate-600 uppercase">Location</label>
                               <input 
                                 type="text" 
                                 value={edu.location}
                                 onChange={(e) => handleEducationChange(eduIdx, 'location', e.target.value)}
-                                className="w-full bg-slate-900 border border-slate-800 rounded p-2 text-xs text-white focus:outline-none"
+                                className="w-full bg-white border border-slate-200 rounded p-2 text-xs text-slate-900 focus:outline-none"
                               />
                             </div>
                           </div>
@@ -1678,21 +1607,21 @@ Requirements:
                   </div>
 
                   {/* Tab 5: Skills Tag Matrix constructor */}
-                  <div className="bg-slate-900/40 border border-slate-900 rounded-2xl p-5 space-y-4">
-                    <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+                  <div id="rb-section-skills" tabIndex={-1} className="bg-white/40 border border-slate-200 rounded-2xl p-5 space-y-4">
+                    <div className="rb-section-heading flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
                       <div className="flex items-center gap-2">
-                        <Terminal className="w-4 h-4 text-indigo-400" />
-                        <h3 className="text-sm font-bold text-white">5. Skill Matrix</h3>
+                        <Terminal className="w-4 h-4 text-teal-700" />
+                        <h3 className="text-sm font-bold text-slate-900">5. Skill Matrix</h3>
                       </div>
                     </div>
                     <div className="flex flex-wrap gap-2">
                       {resumeData.skills.map((skill) => (
                         <span 
                           key={skill} 
-                          className="px-3 py-1 rounded-lg bg-indigo-500/10 border border-indigo-500/20 text-xs font-bold text-indigo-300 flex items-center gap-1.5"
+                          className="px-3 py-1 rounded-lg bg-teal-200/10 border border-teal-500/20 text-xs font-bold text-teal-800 flex items-center gap-1.5"
                         >
                           <span>{skill}</span>
-                          <button onClick={() => handleRemoveSkill(skill)} className="hover:text-white">&times;</button>
+                          <button aria-label={'Remove skill ' + skill} onClick={() => handleRemoveSkill(skill)} className="hover:text-slate-900">&times;</button>
                         </span>
                       ))}
                     </div>
@@ -1706,7 +1635,7 @@ Requirements:
                             e.currentTarget.value = '';
                           }
                         }}
-                        className="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-xs text-white focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-xs text-slate-900 focus:outline-none"
                       />
                       <button 
                         onClick={(e) => {
@@ -1716,128 +1645,46 @@ Requirements:
                             input.value = '';
                           }
                         }}
-                        className="px-4 bg-slate-850 hover:bg-slate-800 rounded-lg text-xs font-bold border border-slate-800"
+                        className="px-4 bg-slate-100 hover:bg-slate-200 rounded-lg text-xs font-bold border border-slate-200"
                       >
                         Add
                       </button>
                     </div>
                   </div>
 
+                  <div className="rb-editor-footer">
+                    <button type="button" className="rb-light-button" disabled={currentSectionIndex === 0} onClick={() => goToSection(sectionProgress[currentSectionIndex - 1].id)}>← Back</button>
+                    <span>Section {currentSectionIndex + 1} of {sectionProgress.length}</span>
+                    <button type="button" className="rb-light-button" onClick={() => currentSectionIndex === sectionProgress.length - 1 ? setStudioView('preview') : goToSection(sectionProgress[currentSectionIndex + 1].id)}>
+                      {currentSectionIndex === sectionProgress.length - 1 ? 'Preview' : 'Next'} →
+                    </button>
+                  </div>
                 </div>
 
                 {/* ==================== RIGHT PANEL: REAL-TIME PREMIUM THEME PREVIEW ==================== */}
-                <div className="xl:col-span-6 space-y-4 flex flex-col">
+                <div className="rb-preview-stack space-y-4" hidden={studioView === 'edit'}>
                   
-                  {/* Style Controller Deck */}
-                  <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-4 shadow-xl shadow-slate-950/30">
-                    <div className="flex flex-col gap-4">
-                      <div className="flex flex-wrap items-center justify-between gap-3">
-                        <div>
-                          <span className="flex items-center gap-1.5 text-xs font-black text-white">
-                            <Sliders className="w-4 h-4 text-indigo-400" />
-                            <span>Design Controls</span>
-                          </span>
-                          <p className="mt-1 text-[11px] text-slate-500">{activeFontName} / {selectedColor.name} / {zoomLevel}%</p>
-                        </div>
-                        <div className="flex items-center gap-1 rounded-xl border border-slate-800 bg-slate-950 p-1">
-                          <button
-                            onClick={() => setZoomLevel(Math.max(50, zoomLevel - 10))}
-                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-900 hover:text-white"
-                            title="Zoom out"
-                          >
-                            <ZoomOut className="w-3.5 h-3.5" />
-                          </button>
-                          <span className="min-w-12 text-center font-mono text-[10px] text-slate-400">{zoomLevel}%</span>
-                          <button
-                            onClick={() => setZoomLevel(Math.min(150, zoomLevel + 10))}
-                            className="rounded-lg p-1.5 text-slate-400 transition hover:bg-slate-900 hover:text-white"
-                            title="Zoom in"
-                          >
-                            <ZoomIn className="w-3.5 h-3.5" />
-                          </button>
-                        </div>
-                      </div>
-
-                      <div className="grid grid-cols-1 gap-3">
-                        <div className="space-y-2">
-                          <label className="text-[9px] font-black uppercase tracking-wider text-slate-500">Template</label>
-                          <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-                            {TEMPLATE_PRESETS.map((template) => (
-                              <button
-                                key={template.id}
-                                onClick={() => setSelectedTemplate(template.id)}
-                                className={`rounded-xl border p-2 text-left transition ${
-                                  selectedTemplate === template.id
-                                    ? 'border-indigo-500 bg-indigo-500/10 text-white'
-                                    : 'border-slate-800 bg-slate-950 text-slate-400 hover:border-slate-700 hover:text-white'
-                                }`}
-                              >
-                                <span className="block text-[11px] font-bold">{template.name}</span>
-                                <span className="mt-0.5 block truncate text-[9px] text-slate-500">{template.desc}</span>
-                              </button>
-                            ))}
-                          </div>
-                        </div>
-
-                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
-                          <div className="space-y-2">
-                            <label className="text-[9px] font-black uppercase tracking-wider text-slate-500">Accent Palette</label>
-                            <div className="flex flex-wrap gap-2">
-                              {COLOR_PALETTES.map((color) => (
-                                <button
-                                  key={color.id}
-                                  onClick={() => setSelectedColor(color)}
-                                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
-                                    selectedColor.id === color.id ? 'border-white/70 bg-white/10' : 'border-slate-800 bg-slate-950 hover:border-slate-700'
-                                  }`}
-                                  title={color.name}
-                                >
-                                  <span className="h-5 w-5 rounded-full" style={{ backgroundColor: color.primary }} />
-                                </button>
-                              ))}
-                            </div>
-                          </div>
-
-                          <div className="space-y-2">
-                            <label className="text-[9px] font-black uppercase tracking-wider text-slate-500">Typography</label>
-                            <select
-                              value={selectedFont.id}
-                              onChange={(e) => {
-                                const found = FONT_PRESETS.find(f => f.id === e.target.value);
-                                if (found) setSelectedFont(found);
-                              }}
-                              className="h-9 w-full rounded-xl border border-slate-800 bg-slate-950 px-3 text-xs font-bold text-slate-300 focus:outline-none focus:border-indigo-500"
-                            >
-                              {FONT_PRESETS.map(f => (
-                                <option key={f.id} value={f.id}>{f.name}</option>
-                              ))}
-                            </select>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="rounded-3xl border border-slate-800 bg-slate-900/70 p-3 shadow-xl shadow-slate-950/30">
+                  <div className="rounded-3xl border border-slate-200 bg-white/70 p-3 shadow-xl shadow-slate-200/30">
                     <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                       <div>
-                        <span className="flex items-center gap-1.5 text-xs font-black text-white">
-                          <Eye className="w-4 h-4 text-indigo-400" />
+                        <span className="flex items-center gap-1.5 text-xs font-black text-slate-900">
+                          <Eye className="w-4 h-4 text-teal-700" />
                           <span>Live Resume Preview</span>
                         </span>
-                        <p className="mt-1 text-[11px] text-slate-500">A4 print-ready canvas / {activeTemplateName}</p>
+                        <p className="mt-1 text-[11px] text-slate-600">A4 print-ready canvas / {activeTemplateName}</p>
                       </div>
-                      <div className="grid grid-cols-2 gap-2 sm:flex sm:items-center">
+                      <div className="flex flex-wrap gap-2 items-center">
+                        <button type="button" onClick={() => document.getElementById('rb-design-controls')?.scrollIntoView({behavior:'smooth',block:'start'})} className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-500/40 hover:text-slate-900"><Sliders size={14}/> Change template</button>
                         <button
                           onClick={handlePrintResume}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-800 bg-slate-950 px-3 py-2 text-xs font-bold text-slate-300 transition hover:border-indigo-500/40 hover:text-white"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-bold text-slate-700 transition hover:border-teal-500/40 hover:text-slate-900"
                         >
                           <Printer className="w-3.5 h-3.5" />
                           <span>Print Resume</span>
                         </button>
                         <button
                           onClick={handleExportPdf}
-                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-3 py-2 text-xs font-black text-white shadow-lg shadow-indigo-600/20 transition hover:bg-indigo-500"
+                          className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-teal-800 px-3 py-2 text-xs font-black text-white shadow-lg shadow-emerald-900/20 transition hover:bg-teal-700"
                         >
                           <Download className="w-3.5 h-3.5" />
                           <span>Save as PDF</span>
@@ -1847,16 +1694,21 @@ Requirements:
                   </div>
 
                   {/* Clean Render Canvas container */}
-                  <div className="bg-slate-950 border border-slate-800 rounded-3xl p-4 sm:p-6 relative overflow-auto shadow-inner flex justify-center items-start min-h-[600px]">
+                  <div className="rb-paper-frame" ref={previewFrameRef} aria-label="Live resume document preview">
                     <div 
                       id="resume-canvas-render"
-                      className="bg-white text-slate-900 p-8 w-[210mm] min-h-[297mm] shadow-2xl transition-all duration-300 relative rounded-md border border-slate-300/40"
+                      className={"rb-document bg-white text-slate-900 min-h-[297mm] relative border border-slate-300/40 " + (proTemplate ? "rb-pro-document" : "p-8")}
                       style={{ 
-                        transform: `scale(${zoomLevel / 100})`, 
-                        transformOrigin: 'top center',
+                        zoom: previewFit * zoomLevel / 100,
                         fontFamily: selectedFont.family,
                       }}
                     >
+                      {proTemplate && (
+                        <>
+                          <style>{PRO_RESUME_CSS}</style>
+                          <div dangerouslySetInnerHTML={{ __html: buildProResumeMarkup(resumeData, proTemplate, selectedColor, selectedFont) }} />
+                        </>
+                      )}
                       {/* ACCENT COLORED TOP BANNER OR SIDEBAR ACCORDING TO ACTIVE SELECTED TEMPLATE STYLE */}
                       {selectedTemplate === 'modern' && (
                         <div className="absolute top-0 left-0 w-3 h-full" style={{ backgroundColor: selectedColor.primary }}></div>
@@ -1866,9 +1718,9 @@ Requirements:
                       {selectedTemplate === 'ats' && (
                         <div className="space-y-6">
                           <div className="text-center border-b pb-4">
-                            <h1 className="text-2xl font-bold tracking-tight uppercase" style={{ color: selectedColor.primary }}>
+                            <h2 className="text-2xl font-bold tracking-tight uppercase" style={{ color: selectedColor.primary }}>
                               {resumeData.personalInfo.fullName}
-                            </h1>
+                            </h2>
                             <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-0.5">{resumeData.personalInfo.jobTitle}</p>
                             <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10px] text-slate-500 mt-2">
                               <span>{resumeData.personalInfo.email}</span>
@@ -1878,6 +1730,7 @@ Requirements:
                               <span>{resumeData.personalInfo.location}</span>
                               <span>•</span>
                               <span className="underline">{resumeData.personalInfo.website}</span>
+                              {resumeData.personalInfo.linkedin && <span>{resumeData.personalInfo.linkedin}</span>}
                             </div>
                           </div>
 
@@ -1932,7 +1785,7 @@ Requirements:
                         <div className="space-y-5 pl-4">
                           <div className="flex justify-between items-start">
                             <div>
-                              <h1 className="text-2xl font-black text-slate-900 tracking-tight">{resumeData.personalInfo.fullName}</h1>
+                              <h2 className="text-2xl font-black text-slate-900 tracking-tight">{resumeData.personalInfo.fullName}</h2>
                               <p className="text-sm font-bold tracking-widest uppercase" style={{ color: selectedColor.primary }}>{resumeData.personalInfo.jobTitle}</p>
                             </div>
                             <div className="text-right text-[10px] text-slate-500 space-y-0.5">
@@ -1940,6 +1793,7 @@ Requirements:
                               <p>{resumeData.personalInfo.phone}</p>
                               <p>{resumeData.personalInfo.location}</p>
                               <p className="font-mono text-indigo-600">{resumeData.personalInfo.website}</p>
+                              {resumeData.personalInfo.linkedin && <p>{resumeData.personalInfo.linkedin}</p>}
                             </div>
                           </div>
 
@@ -1987,17 +1841,19 @@ Requirements:
                       )}
 
                       {/* FALLBACK TEMPLATES: EXECUTIVE / TECH COMPACT RENDERING (Toggled smoothly via Javascript state) */}
-                      {(selectedTemplate !== 'ats' && selectedTemplate !== 'modern') && (
+                      {(!proTemplate && selectedTemplate !== 'ats' && selectedTemplate !== 'modern') && (
                         <div className="space-y-5">
                           <div className="p-4 bg-slate-900 text-white rounded-xl flex justify-between items-center" style={{ backgroundColor: selectedColor.secondary }}>
                             <div>
-                              <h1 className="text-xl font-bold tracking-tight">{resumeData.personalInfo.fullName}</h1>
+                              <h2 className="text-xl font-bold tracking-tight">{resumeData.personalInfo.fullName}</h2>
                               <p className="text-xs text-indigo-300 font-semibold">{resumeData.personalInfo.jobTitle}</p>
                             </div>
                             <div className="text-right text-[9px] text-indigo-200">
                               <p>{resumeData.personalInfo.email}</p>
                               <p>{resumeData.personalInfo.phone}</p>
                               <p>{resumeData.personalInfo.location}</p>
+                              {resumeData.personalInfo.website && <p>{resumeData.personalInfo.website}</p>}
+                              {resumeData.personalInfo.linkedin && <p>{resumeData.personalInfo.linkedin}</p>}
                             </div>
                           </div>
 
@@ -2029,6 +1885,124 @@ Requirements:
                     </div>
                   </div>
 
+                  {/* Style Controller Deck */}
+                  <div id="rb-design-controls" tabIndex={-1} className="rounded-3xl border border-slate-200 bg-white/70 p-4 shadow-xl shadow-slate-200/30">
+                    <div className="flex flex-col gap-4">
+                      <div className="flex flex-wrap items-center justify-between gap-3">
+                        <div>
+                          <span className="flex items-center gap-1.5 text-xs font-black text-slate-900">
+                            <Sliders className="w-4 h-4 text-teal-700" />
+                            <span>Design Controls</span>
+                          </span>
+                          <p className="mt-1 text-[11px] text-slate-600">{activeFontName} / {selectedColor.name} / {zoomLevel}%</p>
+                        </div>
+                        <div className="flex items-center gap-1 rounded-xl border border-slate-200 bg-slate-50 p-1">
+                          <button
+                            onClick={() => setZoomLevel(Math.max(50, zoomLevel - 10))}
+                            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900"
+                            aria-label="Zoom out" title="Zoom out"
+                          >
+                            <ZoomOut className="w-3.5 h-3.5" />
+                          </button>
+                          <span className="min-w-12 text-center font-mono text-[10px] text-slate-600">{zoomLevel}%</span>
+                          <button
+                            onClick={() => setZoomLevel(Math.min(150, zoomLevel + 10))}
+                            className="rounded-lg p-1.5 text-slate-600 transition hover:bg-white hover:text-slate-900"
+                            aria-label="Zoom in" title="Zoom in"
+                          >
+                            <ZoomIn className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-1 gap-3">
+                        <div className="space-y-2">
+                          <div className="rb-template-heading">
+                            <label htmlFor="rb-template-filter" className="text-[11px] font-black tracking-wider text-slate-600">Choose from {TEMPLATE_PRESETS.length} templates</label>
+                            <span className="text-[10px] text-slate-600">{visibleTemplates.length} shown</span>
+                          </div>
+                          <input id="rb-template-filter" type="search" placeholder="Find a template…" value={templateFilter} onChange={e => setTemplateFilter(e.target.value)} className="w-full bg-slate-50 border border-slate-200 rounded-lg p-2 text-sm text-slate-900 focus:outline-none focus:border-teal-500" />
+                          {visibleTemplates.length === 0 && <p className="text-xs text-slate-600">No templates match. Try another search.</p>}
+                          <div className="rb-template-gallery" aria-label="Resume template gallery">
+                            {visibleTemplates.map((template) => (
+                              <button
+                                key={template.id}
+                                aria-pressed={selectedTemplate === template.id}
+                                onClick={() => setSelectedTemplate(template.id)}
+                                className={`rounded-xl border p-2 text-left transition ${
+                                  selectedTemplate === template.id
+                                    ? 'border-teal-500 bg-teal-200/10 text-slate-900'
+                                    : 'border-slate-200 bg-slate-50 text-slate-600 hover:border-slate-300 hover:text-slate-900'
+                                }`}
+                              >
+                                <span className={"rb-template-thumb rb-template-" + template.id + (template.pro ? " rb-pro-thumb thumb-header-" + template.header + " thumb-layout-" + template.layout + " thumb-heading-" + template.heading : "")} aria-hidden="true"><i/><b/><em/><em/><em/><u/><u/></span>
+                                <span className="block text-[11px] font-bold">{template.name}</span>
+                                <span className="mt-0.5 block text-[10px] leading-snug text-slate-600">{template.desc}</span>
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+
+                        <div className="grid grid-cols-1 gap-3 sm:grid-cols-[1fr_180px]">
+                          <div className="space-y-2">
+                            <label className="text-[9px] font-black uppercase tracking-wider text-slate-600">Accent Palette</label>
+                            <div className="flex flex-wrap gap-2">
+                              {COLOR_PALETTES.map((color) => (
+                                <button
+                                  key={color.id}
+                                  aria-label={color.name}
+                                  aria-pressed={selectedColor.id === color.id}
+                                  onClick={() => setSelectedColor(color)}
+                                  className={`flex h-9 w-9 items-center justify-center rounded-xl border transition ${
+                                    selectedColor.id === color.id ? 'border-teal-800 bg-teal-50' : 'border-slate-200 bg-slate-50 hover:border-slate-300'
+                                  }`}
+                                  title={color.name}
+                                >
+                                  <span className="h-5 w-5 rounded-full" style={{ backgroundColor: color.primary }} />
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+
+                          <div className="space-y-2">
+                            <label className="text-[9px] font-black uppercase tracking-wider text-slate-600">Typography</label>
+                            <select
+                              aria-label="Typography" value={selectedFont.id}
+                              onChange={(e) => {
+                                const found = FONT_PRESETS.find(f => f.id === e.target.value);
+                                if (found) setSelectedFont(found);
+                              }}
+                              className="h-9 w-full rounded-xl border border-slate-200 bg-slate-50 px-3 text-xs font-bold text-slate-700 focus:outline-none focus:border-teal-500"
+                            >
+                              {FONT_PRESETS.map(f => (
+                                <option key={f.id} value={f.id}>{f.name}</option>
+                              ))}
+                            </select>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <section className="rb-overview" aria-label="Resume overview">
+                    <div className="rb-overview-top">
+                      <div className="rb-ring" style={{ '--rb-progress': resumeCompletionScore + '%' }} role="img" aria-label={'Field completion ' + resumeCompletionScore + ' percent'}>
+                        <span>{resumeCompletionScore}%</span>
+                      </div>
+                      <div><span className="rb-eyebrow">Overview</span><h2>Field completion</h2><p>{completedChecks} of {requiredChecks.length} basic checks filled. This measures field presence, not ATS compatibility or resume quality.</p></div>
+                    </div>
+                    <div className="rb-metrics">
+                      <div><strong>{resumeWordCount}</strong><span>Summary, experience & skill words</span></div>
+                      <div><strong>{resumeData.experience.length}</strong><span>Experience entries</span></div>
+                      <div><strong>{resumeData.education.length}</strong><span>Education entries</span></div>
+                      <div><strong>{resumeData.skills.length}</strong><span>Skills listed</span></div>
+                    </div>
+                    <div className="rb-progress-list">
+                      {sectionProgress.map(section => <button type="button" key={section.id} onClick={() => goToSection(section.id)}>
+                        <span>{section.label}</span><span className="rb-progress-track" aria-hidden="true"><span style={{width: section.checks.filter(Boolean).length / section.checks.length * 100 + '%'}} /></span><small>{section.checks.filter(Boolean).length}/{section.checks.length}</small>
+                      </button>)}
+                    </div>
+                  </section>
                 </div>
 
               </div>
@@ -2040,31 +2014,31 @@ Requirements:
           {activeTab === 'matcher' && (
             <div className="space-y-6">
               
-              <div className="bg-slate-900/40 border border-slate-900 p-6 rounded-3xl">
-                <h2 className="text-xl font-black text-white flex items-center gap-2 mb-1">
-                  <CheckCircle className="w-5 h-5 text-indigo-400" />
+              <div className="bg-white/40 border border-slate-200 p-6 rounded-3xl">
+                <h2 className="text-xl font-black text-slate-900 flex items-center gap-2 mb-1">
+                  <CheckCircle className="w-5 h-5 text-teal-700" />
                   <span>Keyword Checklist (Demo)</span>
                 </h2>
-                <p className="text-xs text-slate-400">Paste your target job description below for reference. The demo checklist checks 10 common tech keywords against your resume — it does not analyze the job description and is not an ATS score.</p>
+                <p className="text-xs text-slate-600">Paste your target job description below for reference. The demo checklist checks 10 common tech keywords against your resume — it does not analyze the job description and is not an ATS score.</p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 {/* Inputs Pane left */}
                 <div className="lg:col-span-6 space-y-4">
-                  <div className="bg-slate-900/60 border border-slate-900 p-5 rounded-2xl space-y-3">
-                    <span className="text-xs font-bold text-slate-300 block">Target Job Description</span>
+                  <div className="bg-white/60 border border-slate-200 p-5 rounded-2xl space-y-3">
+                    <span className="text-xs font-bold text-slate-700 block">Target Job Description</span>
                     <textarea 
                       rows={10}
                       value={jobDescriptionInput}
                       onChange={(e) => setJobDescriptionInput(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-850 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-indigo-500 font-mono leading-relaxed"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-xl p-3 text-xs text-slate-900 focus:outline-none focus:border-teal-500 font-mono leading-relaxed"
                     />
                     <div className="flex justify-end pt-1">
                       <button 
                         onClick={() => runATSAnalysis(false)}
                         disabled={isAnalyzingATS}
-                        className="px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition flex items-center gap-2"
+                        className="px-5 py-2.5 bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition flex items-center gap-2"
                       >
                         {isAnalyzingATS ? (
                           <RefreshCw className="w-4 h-4 animate-spin" />
@@ -2081,23 +2055,23 @@ Requirements:
                 <div className="lg:col-span-6 space-y-4">
                   
                   {atsAnalysisResult ? (
-                    <div className="bg-slate-900/40 border border-slate-900 p-5 rounded-2xl space-y-6">
+                    <div className="bg-white/40 border border-slate-200 p-5 rounded-2xl space-y-6">
                       
                       {/* Keyword checklist summary (no score) */}
-                      <div className="flex items-center gap-6 bg-slate-950 p-4 rounded-xl border border-slate-900">
+                      <div className="flex items-center gap-6 bg-slate-50 p-4 rounded-xl border border-slate-200">
                         <div>
-                          <h4 className="text-sm font-bold text-white">Keyword checklist — {atsAnalysisResult.matched.length} of 10 found</h4>
-                          <p className="text-xs text-slate-400 mt-1">Demo checklist only. It checks 10 common tech keywords against your resume text; it is not an ATS score and the pasted job description is not analyzed yet.</p>
+                          <h4 className="text-sm font-bold text-slate-900">Keyword checklist — {atsAnalysisResult.matched.length} of 10 found</h4>
+                          <p className="text-xs text-slate-600 mt-1">Demo checklist only. It checks 10 common tech keywords against your resume text; it is not an ATS score and the pasted job description is not analyzed yet.</p>
                         </div>
                       </div>
 
                       {/* Matching and Missing keywords */}
                       <div className="space-y-4">
                         <div>
-                          <span className="text-[10px] font-bold text-slate-500 uppercase block mb-1.5">Matched Keywords ({atsAnalysisResult.matched.length})</span>
+                          <span className="text-[10px] font-bold text-slate-600 uppercase block mb-1.5">Matched Keywords ({atsAnalysisResult.matched.length})</span>
                           <div className="flex flex-wrap gap-1.5">
                             {atsAnalysisResult.matched.map(m => (
-                              <span key={m} className="px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-400 flex items-center gap-1">
+                              <span key={m} className="px-2.5 py-1 rounded bg-emerald-500/10 border border-emerald-500/20 text-[10px] font-bold text-emerald-700 flex items-center gap-1">
                                 <Check className="w-3 h-3" />
                                 <span>{m.toUpperCase()}</span>
                               </span>
@@ -2106,10 +2080,10 @@ Requirements:
                         </div>
 
                         <div>
-                          <span className="text-[10px] font-bold text-slate-500 uppercase block mb-1.5">Missing Crucial Skills ({atsAnalysisResult.missing.length})</span>
+                          <span className="text-[10px] font-bold text-slate-600 uppercase block mb-1.5">Missing Crucial Skills ({atsAnalysisResult.missing.length})</span>
                           <div className="flex flex-wrap gap-1.5">
                             {atsAnalysisResult.missing.map(m => (
-                              <span key={m} className="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/20 text-[10px] font-bold text-rose-400 flex items-center gap-1">
+                              <span key={m} className="px-2.5 py-1 rounded bg-rose-500/10 border border-rose-500/20 text-[10px] font-bold text-rose-700 flex items-center gap-1">
                                 <AlertCircle className="w-3 h-3" />
                                 <span>{m.toUpperCase()}</span>
                               </span>
@@ -2119,12 +2093,12 @@ Requirements:
                       </div>
 
                       {/* Bulleted Action suggestions */}
-                      <div className="space-y-3 pt-4 border-t border-slate-800">
-                        <span className="text-xs font-bold text-white block">Actionable Improvements</span>
+                      <div className="space-y-3 pt-4 border-t border-slate-200">
+                        <span className="text-xs font-bold text-slate-900 block">Actionable Improvements</span>
                         <div className="space-y-2">
                           {atsAnalysisResult.improvements.map((imp, idx) => (
-                            <div key={idx} className="flex gap-2.5 items-start text-xs text-slate-400">
-                              <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 mt-1.5 shrink-0"></span>
+                            <div key={idx} className="flex gap-2.5 items-start text-xs text-slate-600">
+                              <span className="w-1.5 h-1.5 rounded-full bg-teal-200 mt-1.5 shrink-0"></span>
                               <p>{imp}</p>
                             </div>
                           ))}
@@ -2133,7 +2107,7 @@ Requirements:
 
                     </div>
                   ) : (
-                    <div className="bg-slate-900/30 border border-slate-900 p-8 rounded-2xl text-center text-slate-500">
+                    <div className="bg-white/30 border border-slate-200 p-8 rounded-2xl text-center text-slate-600">
                       <Sparkles className="w-10 h-10 text-slate-700 mx-auto mb-3" />
                       <p className="text-sm">Run the check to see matched and missing keywords.</p>
                     </div>
@@ -2150,20 +2124,20 @@ Requirements:
           {activeTab === 'coverletter' && (
             <div className="space-y-6">
               
-              <div className="bg-slate-900/40 border border-slate-900 p-6 rounded-3xl">
-                <h2 className="text-xl font-black text-white flex items-center gap-2 mb-1">
-                  <MessageSquare className="w-5 h-5 text-indigo-400" />
+              <div className="bg-white/40 border border-slate-200 p-6 rounded-3xl">
+                <h2 className="text-xl font-black text-slate-900 flex items-center gap-2 mb-1">
+                  <MessageSquare className="w-5 h-5 text-teal-700" />
                   <span>AI Cover Letter Architect</span>
                 </h2>
-                <p className="text-xs text-slate-400">Generate tailor-fitted, high-conversion formal business narratives aligning to corporate standards.</p>
+                <p className="text-xs text-slate-600">Generate tailor-fitted, high-conversion formal business narratives aligning to corporate standards.</p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 {/* Configuration settings on left */}
                 <div className="lg:col-span-5 space-y-4">
-                  <div className="bg-slate-900/60 border border-slate-900 p-5 rounded-2xl space-y-4">
-                    <span className="text-xs font-bold text-white block">Tone & Style Selection</span>
+                  <div className="bg-white/60 border border-slate-200 p-5 rounded-2xl space-y-4">
+                    <span className="text-xs font-bold text-slate-900 block">Tone & Style Selection</span>
                     
                     <div className="grid grid-cols-2 gap-2">
                       {['executive', 'formal', 'technical', 'creative'].map(style => (
@@ -2171,7 +2145,7 @@ Requirements:
                           key={style}
                           onClick={() => setCoverLetterStyle(style)}
                           className={`p-3 rounded-xl border text-xs font-bold capitalize transition text-center ${
-                            coverLetterStyle === style ? 'border-indigo-500 bg-indigo-500/10 text-indigo-300' : 'border-slate-800 bg-slate-950/60 text-slate-400 hover:text-white'
+                            coverLetterStyle === style ? 'border-teal-500 bg-teal-200/10 text-teal-800' : 'border-slate-200 bg-slate-50 text-slate-600 hover:text-slate-900'
                           }`}
                         >
                           {style} Style
@@ -2180,18 +2154,18 @@ Requirements:
                     </div>
 
                     <div className="space-y-1">
-                      <label className="text-[10px] font-bold text-slate-500 uppercase">Hiring Company Context</label>
+                      <label className="text-[10px] font-bold text-slate-600 uppercase">Hiring Company Context</label>
                       <input 
                         type="text" 
                         placeholder="Company name (e.g. Anthropic AI)" 
-                        className="w-full bg-slate-950 border border-slate-850 rounded-lg p-2.5 text-xs text-white focus:outline-none"
+                        className="w-full bg-slate-50 border border-slate-300 rounded-lg p-2.5 text-xs text-slate-900 focus:outline-none"
                       />
                     </div>
 
                     <button 
                       onClick={handleGenerateCoverLetter}
                       disabled={isGeneratingCoverLetter}
-                      className="w-full text-center py-3 bg-indigo-600 hover:bg-indigo-500 disabled:bg-indigo-600/50 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2"
+                      className="w-full text-center py-3 bg-teal-800 hover:bg-teal-700 disabled:bg-teal-800/50 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2"
                     >
                       {isGeneratingCoverLetter ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                       <span>Generate Corporate Cover Letter</span>
@@ -2201,16 +2175,16 @@ Requirements:
 
                 {/* Cover letter text results pane */}
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="bg-slate-900/40 border border-slate-900 p-5 rounded-2xl space-y-4 min-h-[400px]">
-                    <div className="flex justify-between items-center border-b border-slate-800 pb-3">
-                      <span className="text-xs font-bold text-white">Generated Letter Output</span>
+                  <div className="bg-white/40 border border-slate-200 p-5 rounded-2xl space-y-4 min-h-[400px]">
+                    <div className="flex justify-between items-center border-b border-slate-200 pb-3">
+                      <span className="text-xs font-bold text-slate-900">Generated Letter Output</span>
                       {coverLetterResult && (
                         <button 
                           onClick={() => {
                             navigator.clipboard.writeText(coverLetterResult);
                             showToast("Copied cover letter to clipboard!", "success");
                           }}
-                          className="px-2.5 py-1 text-[10px] bg-slate-950 border border-slate-800 hover:text-white rounded transition flex items-center gap-1 text-slate-400"
+                          className="px-2.5 py-1 text-[10px] bg-slate-50 border border-slate-200 hover:text-slate-900 rounded transition flex items-center gap-1 text-slate-600"
                         >
                           <Copy className="w-3.5 h-3.5" />
                           <span>Copy Letter</span>
@@ -2219,11 +2193,11 @@ Requirements:
                     </div>
 
                     {coverLetterResult ? (
-                      <div className="text-xs text-slate-300 leading-relaxed font-mono whitespace-pre-wrap bg-slate-950 p-4 rounded-xl border border-slate-900">
+                      <div className="text-xs text-slate-700 leading-relaxed font-mono whitespace-pre-wrap bg-slate-50 p-4 rounded-xl border border-slate-200">
                         {coverLetterResult}
                       </div>
                     ) : (
-                      <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 py-16">
+                      <div className="h-full flex flex-col items-center justify-center text-center text-slate-600 py-16">
                         <MessageSquare className="w-10 h-10 text-slate-700 mb-3" />
                         <p className="text-sm">Click generate above to turn resume details into a clear introductory statement.</p>
                       </div>
@@ -2240,17 +2214,17 @@ Requirements:
           {activeTab === 'crm' && (
             <div className="space-y-6">
               
-              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-slate-900/40 border border-slate-900 p-6 rounded-3xl">
+              <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white/40 border border-slate-200 p-6 rounded-3xl">
                 <div>
-                  <h2 className="text-xl font-black text-white flex items-center gap-2">
-                    <Briefcase className="w-5 h-5 text-indigo-400" />
+                  <h2 className="text-xl font-black text-slate-900 flex items-center gap-2">
+                    <Briefcase className="w-5 h-5 text-teal-700" />
                     <span>Job Applications Tracker CRM</span>
                   </h2>
-                  <p className="text-xs text-slate-400">Keep absolute tracks of interviews, notes, and pending offers in this interactive pipeline dashboard.</p>
+                  <p className="text-xs text-slate-600">Keep absolute tracks of interviews, notes, and pending offers in this interactive pipeline dashboard.</p>
                 </div>
                 <button 
                   onClick={() => setNewJobModal(true)}
-                  className="bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 transition"
+                  className="bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs px-4 py-2 rounded-xl flex items-center gap-1.5 transition"
                 >
                   <Plus className="w-4 h-4" />
                   <span>Add Application Card</span>
@@ -2260,25 +2234,25 @@ Requirements:
               {/* Add Job Modal popup block */}
               {newJobModal && (
                 <div className="fixed inset-0 z-40 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
-                  <div className="bg-slate-900 border border-slate-800 rounded-2xl w-full max-w-md p-6 relative">
-                    <button onClick={() => setNewJobModal(false)} className="absolute top-4 right-4 text-slate-400 hover:text-white">&times;</button>
-                    <h3 className="text-sm font-bold text-white mb-4">Add Target Job Entry</h3>
+                  <div className="bg-white border border-slate-200 rounded-2xl w-full max-w-md p-6 relative">
+                    <button onClick={() => setNewJobModal(false)} className="absolute top-4 right-4 text-slate-600 hover:text-slate-900">&times;</button>
+                    <h3 className="text-sm font-bold text-slate-900 mb-4">Add Target Job Entry</h3>
                     <div className="space-y-3 text-xs">
                       <div className="space-y-1">
-                        <label className="text-slate-400 uppercase text-[9px] font-bold">Company</label>
-                        <input type="text" placeholder="e.g. Anthropic" className="w-full bg-slate-950 border border-slate-850 rounded p-2 text-white" onChange={(e) => setNewJobData({...newJobData, company: e.target.value})} />
+                        <label className="text-slate-600 uppercase text-[9px] font-bold">Company</label>
+                        <input type="text" placeholder="e.g. Anthropic" className="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900" onChange={(e) => setNewJobData({...newJobData, company: e.target.value})} />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-slate-400 uppercase text-[9px] font-bold">Role Title</label>
-                        <input type="text" placeholder="e.g. Senior AI Strategist" className="w-full bg-slate-950 border border-slate-850 rounded p-2 text-white" onChange={(e) => setNewJobData({...newJobData, role: e.target.value})} />
+                        <label className="text-slate-600 uppercase text-[9px] font-bold">Role Title</label>
+                        <input type="text" placeholder="e.g. Senior AI Strategist" className="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900" onChange={(e) => setNewJobData({...newJobData, role: e.target.value})} />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-slate-400 uppercase text-[9px] font-bold">Target Salary Compensation</label>
-                        <input type="text" placeholder="e.g. $220,000" className="w-full bg-slate-950 border border-slate-850 rounded p-2 text-white" onChange={(e) => setNewJobData({...newJobData, salary: e.target.value})} />
+                        <label className="text-slate-600 uppercase text-[9px] font-bold">Target Salary Compensation</label>
+                        <input type="text" placeholder="e.g. $220,000" className="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900" onChange={(e) => setNewJobData({...newJobData, salary: e.target.value})} />
                       </div>
                       <div className="space-y-1">
-                        <label className="text-slate-400 uppercase text-[9px] font-bold">Pipeline Status</label>
-                        <select className="w-full bg-slate-950 border border-slate-850 rounded p-2 text-white" onChange={(e) => setNewJobData({...newJobData, status: e.target.value})}>
+                        <label className="text-slate-600 uppercase text-[9px] font-bold">Pipeline Status</label>
+                        <select className="w-full bg-slate-50 border border-slate-300 rounded p-2 text-slate-900" onChange={(e) => setNewJobData({...newJobData, status: e.target.value})}>
                           <option value="saved">Saved / Tracking</option>
                           <option value="applied">Applied</option>
                           <option value="interview">Interviewing</option>
@@ -2287,7 +2261,7 @@ Requirements:
                       </div>
                     </div>
                     <div className="mt-6 flex justify-end gap-2 text-xs font-bold">
-                      <button onClick={() => setNewJobModal(false)} className="px-3.5 py-1.5 bg-slate-950 border border-slate-850 text-slate-400 rounded">Cancel</button>
+                      <button onClick={() => setNewJobModal(false)} className="px-3.5 py-1.5 bg-slate-50 border border-slate-300 text-slate-600 rounded">Cancel</button>
                       <button 
                         onClick={() => {
                           const newCard = { id: `job-${Date.now()}`, ...newJobData };
@@ -2295,7 +2269,7 @@ Requirements:
                           setNewJobModal(false);
                           showToast("New career application tracked!", "success");
                         }}
-                        className="px-4 py-1.5 bg-indigo-600 hover:bg-indigo-500 text-white rounded"
+                        className="px-4 py-1.5 bg-teal-800 hover:bg-teal-700 text-white rounded"
                       >
                         Save Entry
                       </button>
@@ -2308,24 +2282,24 @@ Requirements:
               <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
                 
                 {/* COLUMN 1: SAVED */}
-                <div className="bg-slate-900/30 border border-slate-900 rounded-2xl p-4 flex flex-col gap-3">
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                    <span className="text-xs font-bold text-slate-300">Saved Opportunities</span>
-                    <span className="text-[10px] bg-slate-850 px-2 py-0.5 rounded text-slate-400 font-bold">{jobsCRM.filter(j => j.status === 'saved').length}</span>
+                <div className="bg-white/30 border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+                    <span className="text-xs font-bold text-slate-700">Saved Opportunities</span>
+                    <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-600 font-bold">{jobsCRM.filter(j => j.status === 'saved').length}</span>
                   </div>
                   <div className="space-y-2 flex-1">
                     {jobsCRM.filter(j => j.status === 'saved').map(job => (
-                      <div key={job.id} className="p-3 bg-slate-950 border border-slate-900 rounded-xl space-y-2 relative group hover:border-slate-800">
-                        <button onClick={() => setJobsCRM(jobsCRM.filter(j => j.id !== job.id))} className="absolute top-2 right-2 text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100 transition"><Trash2 className="w-3.5 h-3.5" /></button>
-                        <h4 className="text-xs font-bold text-white">{job.role}</h4>
-                        <p className="text-[10px] text-indigo-400 font-semibold">{job.company}</p>
-                        <div className="flex justify-between items-center text-[9px] text-slate-500 pt-1 border-t border-slate-900">
+                      <div key={job.id} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative group hover:border-slate-200">
+                        <button onClick={() => setJobsCRM(jobsCRM.filter(j => j.id !== job.id))} className="absolute top-2 right-2 text-slate-600 hover:text-rose-700 opacity-0 group-hover:opacity-100 transition"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <h4 className="text-xs font-bold text-slate-900">{job.role}</h4>
+                        <p className="text-[10px] text-teal-700 font-semibold">{job.company}</p>
+                        <div className="flex justify-between items-center text-[9px] text-slate-600 pt-1 border-t border-slate-200">
                           <span>{job.salary}</span>
                           <button onClick={() => {
                             const updated = jobsCRM.map(j => j.id === job.id ? {...j, status: 'applied'} : j);
                             setJobsCRM(updated);
                             showToast("Shifted job state to Applied", "info");
-                          }} className="text-indigo-400 hover:underline">Apply &rarr;</button>
+                          }} className="text-teal-700 hover:underline">Apply &rarr;</button>
                         </div>
                       </div>
                     ))}
@@ -2333,23 +2307,23 @@ Requirements:
                 </div>
 
                 {/* COLUMN 2: APPLIED */}
-                <div className="bg-slate-900/30 border border-slate-900 rounded-2xl p-4 flex flex-col gap-3">
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                    <span className="text-xs font-bold text-slate-300">Applied</span>
-                    <span className="text-[10px] bg-slate-850 px-2 py-0.5 rounded text-slate-400 font-bold">{jobsCRM.filter(j => j.status === 'applied').length}</span>
+                <div className="bg-white/30 border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+                    <span className="text-xs font-bold text-slate-700">Applied</span>
+                    <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-600 font-bold">{jobsCRM.filter(j => j.status === 'applied').length}</span>
                   </div>
                   <div className="space-y-2 flex-1">
                     {jobsCRM.filter(j => j.status === 'applied').map(job => (
-                      <div key={job.id} className="p-3 bg-slate-950 border border-slate-900 rounded-xl space-y-2 relative group hover:border-slate-800">
-                        <button onClick={() => setJobsCRM(jobsCRM.filter(j => j.id !== job.id))} className="absolute top-2 right-2 text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100"><Trash2 className="w-3.5 h-3.5" /></button>
-                        <h4 className="text-xs font-bold text-white">{job.role}</h4>
-                        <p className="text-[10px] text-indigo-400 font-semibold">{job.company}</p>
-                        <div className="flex justify-between items-center text-[9px] text-slate-500 pt-1 border-t border-slate-900">
+                      <div key={job.id} className="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-2 relative group hover:border-slate-200">
+                        <button onClick={() => setJobsCRM(jobsCRM.filter(j => j.id !== job.id))} className="absolute top-2 right-2 text-slate-600 hover:text-rose-700 opacity-0 group-hover:opacity-100"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <h4 className="text-xs font-bold text-slate-900">{job.role}</h4>
+                        <p className="text-[10px] text-teal-700 font-semibold">{job.company}</p>
+                        <div className="flex justify-between items-center text-[9px] text-slate-600 pt-1 border-t border-slate-200">
                           <span>{job.salary}</span>
                           <button onClick={() => {
                             const updated = jobsCRM.map(j => j.id === job.id ? {...j, status: 'interview'} : j);
                             setJobsCRM(updated);
-                          }} className="text-indigo-400 hover:underline">Interview &rarr;</button>
+                          }} className="text-teal-700 hover:underline">Interview &rarr;</button>
                         </div>
                       </div>
                     ))}
@@ -2357,25 +2331,25 @@ Requirements:
                 </div>
 
                 {/* COLUMN 3: INTERVIEWING */}
-                <div className="bg-slate-900/30 border border-slate-900 rounded-2xl p-4 flex flex-col gap-3">
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                    <span className="text-xs font-bold text-slate-300">Interviewing</span>
-                    <span className="text-[10px] bg-slate-850 px-2 py-0.5 rounded text-slate-400 font-bold">{jobsCRM.filter(j => j.status === 'interview').length}</span>
+                <div className="bg-white/30 border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+                    <span className="text-xs font-bold text-slate-700">Interviewing</span>
+                    <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-600 font-bold">{jobsCRM.filter(j => j.status === 'interview').length}</span>
                   </div>
                   <div className="space-y-2 flex-1">
                     {jobsCRM.filter(j => j.status === 'interview').map(job => (
-                      <div key={job.id} className="p-3 bg-slate-950 border border-indigo-500/30 rounded-xl space-y-2 relative group">
-                        <button onClick={() => setJobsCRM(jobsCRM.filter(j => j.id !== job.id))} className="absolute top-2 right-2 text-slate-500 hover:text-rose-400 opacity-0 group-hover:opacity-100"><Trash2 className="w-3.5 h-3.5" /></button>
-                        <h4 className="text-xs font-bold text-white">{job.role}</h4>
-                        <p className="text-[10px] text-indigo-400 font-semibold">{job.company}</p>
-                        <p className="text-[9px] text-indigo-300 leading-snug font-mono bg-indigo-950/40 p-1.5 rounded">{job.notes}</p>
-                        <div className="flex justify-between items-center text-[9px] text-slate-500 pt-1 border-t border-slate-900">
+                      <div key={job.id} className="p-3 bg-slate-50 border border-teal-500/30 rounded-xl space-y-2 relative group">
+                        <button onClick={() => setJobsCRM(jobsCRM.filter(j => j.id !== job.id))} className="absolute top-2 right-2 text-slate-600 hover:text-rose-700 opacity-0 group-hover:opacity-100"><Trash2 className="w-3.5 h-3.5" /></button>
+                        <h4 className="text-xs font-bold text-slate-900">{job.role}</h4>
+                        <p className="text-[10px] text-teal-700 font-semibold">{job.company}</p>
+                        <p className="text-[9px] text-teal-800 leading-snug font-mono bg-emerald-50/40 p-1.5 rounded">{job.notes}</p>
+                        <div className="flex justify-between items-center text-[9px] text-slate-600 pt-1 border-t border-slate-200">
                           <span>{job.salary}</span>
                           <button onClick={() => {
                             const updated = jobsCRM.map(j => j.id === job.id ? {...j, status: 'offer'} : j);
                             setJobsCRM(updated);
                             showToast("Congratulations on reaching Offer state!", "success");
-                          }} className="text-emerald-400 hover:underline">Offer &rarr;</button>
+                          }} className="text-emerald-700 hover:underline">Offer &rarr;</button>
                         </div>
                       </div>
                     ))}
@@ -2383,18 +2357,18 @@ Requirements:
                 </div>
 
                 {/* COLUMN 4: OFFERS */}
-                <div className="bg-slate-900/30 border border-slate-900 rounded-2xl p-4 flex flex-col gap-3">
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                    <span className="text-xs font-bold text-slate-300">Offers & Contracts</span>
-                    <span className="text-[10px] bg-slate-850 px-2 py-0.5 rounded text-slate-400 font-bold">{jobsCRM.filter(j => j.status === 'offer').length}</span>
+                <div className="bg-white/30 border border-slate-200 rounded-2xl p-4 flex flex-col gap-3">
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200">
+                    <span className="text-xs font-bold text-slate-700">Offers & Contracts</span>
+                    <span className="text-[10px] bg-slate-100 px-2 py-0.5 rounded text-slate-600 font-bold">{jobsCRM.filter(j => j.status === 'offer').length}</span>
                   </div>
                   <div className="space-y-2 flex-1">
                     {jobsCRM.filter(j => j.status === 'offer').map(job => (
-                      <div key={job.id} className="p-3 bg-indigo-950/20 border border-emerald-500/30 rounded-xl space-y-2 relative">
-                        <div className="absolute top-2 right-2 bg-emerald-500/10 text-emerald-400 text-[8px] font-bold px-1.5 py-0.5 rounded">Active</div>
-                        <h4 className="text-xs font-bold text-white">{job.role}</h4>
-                        <p className="text-[10px] text-emerald-400 font-bold">{job.company}</p>
-                        <div className="text-[9px] text-slate-400 font-semibold">{job.salary} Base + Equity</div>
+                      <div key={job.id} className="p-3 bg-emerald-50/20 border border-emerald-500/30 rounded-xl space-y-2 relative">
+                        <div className="absolute top-2 right-2 bg-emerald-500/10 text-emerald-700 text-[8px] font-bold px-1.5 py-0.5 rounded">Active</div>
+                        <h4 className="text-xs font-bold text-slate-900">{job.role}</h4>
+                        <p className="text-[10px] text-emerald-700 font-bold">{job.company}</p>
+                        <div className="text-[9px] text-slate-600 font-semibold">{job.salary} Base + Equity</div>
                       </div>
                     ))}
                   </div>
@@ -2409,30 +2383,30 @@ Requirements:
           {activeTab === 'coach' && (
             <div className="space-y-6">
               
-              <div className="bg-slate-900/40 border border-slate-900 p-6 rounded-3xl">
-                <h2 className="text-xl font-black text-white flex items-center gap-2 mb-1">
-                  <Compass className="w-5 h-5 text-indigo-400" />
+              <div className="bg-white/40 border border-slate-200 p-6 rounded-3xl">
+                <h2 className="text-xl font-black text-slate-900 flex items-center gap-2 mb-1">
+                  <Compass className="w-5 h-5 text-teal-700" />
                   <span>AI Career Strategist Coach</span>
                 </h2>
-                <p className="text-xs text-slate-400">Identify technical skill bottlenecks, align professional compensation metrics, and map exact multi-year routes to executive offices.</p>
+                <p className="text-xs text-slate-600">Identify technical skill bottlenecks, align professional compensation metrics, and map exact multi-year routes to executive offices.</p>
               </div>
 
               <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
                 
                 {/* Inputs Pane Left */}
                 <div className="lg:col-span-5 space-y-4">
-                  <div className="bg-slate-900/60 border border-slate-900 p-5 rounded-2xl space-y-3">
-                    <span className="text-xs font-bold text-white block">Ask your Executive Advisor</span>
+                  <div className="bg-white/60 border border-slate-200 p-5 rounded-2xl space-y-3">
+                    <span className="text-xs font-bold text-slate-900 block">Ask your Executive Advisor</span>
                     <textarea 
                       rows={6}
                       value={careerCoachInput}
                       onChange={(e) => setCareerCoachInput(e.target.value)}
-                      className="w-full bg-slate-950 border border-slate-850 rounded-lg p-3 text-xs text-white focus:outline-none focus:border-indigo-500 font-medium leading-relaxed"
+                      className="w-full bg-slate-50 border border-slate-300 rounded-lg p-3 text-xs text-slate-900 focus:outline-none focus:border-teal-500 font-medium leading-relaxed"
                     />
                     <button 
                       onClick={handleAskCareerCoach}
                       disabled={isCoachLoading}
-                      className="w-full text-center py-2.5 bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2"
+                      className="w-full text-center py-2.5 bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs rounded-xl transition flex items-center justify-center gap-2"
                     >
                       {isCoachLoading ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Sparkles className="w-4 h-4" />}
                       <span>Formulate Career Strategy</span>
@@ -2442,15 +2416,15 @@ Requirements:
 
                 {/* Render strategy right */}
                 <div className="lg:col-span-7 space-y-4">
-                  <div className="bg-slate-900/40 border border-slate-900 p-5 rounded-2xl min-h-[350px]">
-                    <span className="text-xs font-bold text-white block mb-4 border-b border-slate-800 pb-2">Technical Transition Strategy Plan</span>
+                  <div className="bg-white/40 border border-slate-200 p-5 rounded-2xl min-h-[350px]">
+                    <span className="text-xs font-bold text-slate-900 block mb-4 border-b border-slate-200 pb-2">Technical Transition Strategy Plan</span>
                     
                     {coachResponse ? (
-                      <div className="text-xs text-slate-300 leading-relaxed font-sans whitespace-pre-wrap bg-slate-950 p-4 rounded-xl border border-slate-900">
+                      <div className="text-xs text-slate-700 leading-relaxed font-sans whitespace-pre-wrap bg-slate-50 p-4 rounded-xl border border-slate-200">
                         {coachResponse}
                       </div>
                     ) : (
-                      <div className="h-full flex flex-col items-center justify-center text-center text-slate-500 py-12">
+                      <div className="h-full flex flex-col items-center justify-center text-center text-slate-600 py-12">
                         <Compass className="w-10 h-10 text-slate-700 mb-3 animate-spin-slow" />
                         <p className="text-sm">Initiate the career strategy advisor engine to construct structural leadership plans.</p>
                       </div>
@@ -2467,37 +2441,37 @@ Requirements:
           {activeTab === 'admin' && (
             <div className="space-y-6">
               
-              <div className="bg-slate-900/40 border border-slate-900 p-6 rounded-3xl">
-                <h2 className="text-xl font-black text-white flex items-center gap-2 mb-1">
-                  <Layers className="w-5 h-5 text-indigo-400" />
+              <div className="bg-white/40 border border-slate-200 p-6 rounded-3xl">
+                <h2 className="text-xl font-black text-slate-900 flex items-center gap-2 mb-1">
+                  <Layers className="w-5 h-5 text-teal-700" />
                   <span>Open Source Diagnostics</span>
                 </h2>
-                <p className="text-xs text-slate-400">Verify local parser state, optional provider usage, and export readiness.</p>
+                <p className="text-xs text-slate-600">Verify local parser state, optional provider usage, and export readiness.</p>
               </div>
 
               {/* Grid with structural specs */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="p-4 bg-slate-900/60 border border-slate-900 rounded-2xl">
-                  <span className="text-[10px] text-slate-500 font-bold uppercase">License Mode</span>
-                  <h3 className="text-2xl font-black text-white mt-1">Open Source</h3>
-                  <p className="text-[10px] text-slate-400 mt-1">Core builder, templates, and local parser are free to inspect and extend.</p>
+                <div className="p-4 bg-white/60 border border-slate-200 rounded-2xl">
+                  <span className="text-[10px] text-slate-600 font-bold uppercase">License Mode</span>
+                  <h3 className="text-2xl font-black text-slate-900 mt-1">Open Source</h3>
+                  <p className="text-[10px] text-slate-600 mt-1">Core builder, templates, and local parser are free to inspect and extend.</p>
                 </div>
-                <div className="p-4 bg-slate-900/60 border border-slate-900 rounded-2xl">
-                  <span className="text-[10px] text-slate-500 font-bold uppercase">Provider Mode</span>
-                  <h3 className="text-2xl font-black text-white mt-1">Gemini</h3>
-                  <p className="text-[10px] text-slate-400 mt-1">AI writing help runs on Google Gemini through the site backend.</p>
+                <div className="p-4 bg-white/60 border border-slate-200 rounded-2xl">
+                  <span className="text-[10px] text-slate-600 font-bold uppercase">Provider Mode</span>
+                  <h3 className="text-2xl font-black text-slate-900 mt-1">Gemini</h3>
+                  <p className="text-[10px] text-slate-600 mt-1">AI writing help runs on Google Gemini through the site backend.</p>
                 </div>
-                <div className="p-4 bg-slate-900/60 border border-slate-900 rounded-2xl">
-                  <span className="text-[10px] text-slate-500 font-bold uppercase">Template Access</span>
-                  <h3 className="text-2xl font-black text-indigo-400 mt-1 uppercase">Unlocked</h3>
-                  <p className="text-[10px] text-slate-400 mt-1">All bundled templates are available without accounts or paywalls.</p>
+                <div className="p-4 bg-white/60 border border-slate-200 rounded-2xl">
+                  <span className="text-[10px] text-slate-600 font-bold uppercase">Template Access</span>
+                  <h3 className="text-2xl font-black text-teal-700 mt-1 uppercase">Unlocked</h3>
+                  <p className="text-[10px] text-slate-600 mt-1">All bundled templates are available without accounts or paywalls.</p>
                 </div>
               </div>
 
             </div>
           )}
 
-        </main>
+        </div>
 
       </div>
 
