@@ -1289,8 +1289,8 @@ Requirements:
               <section className="rb-studio-intro">
                 <div>
                   <span className="rb-eyebrow"><Sparkles size={13} aria-hidden="true" /> AI Resume Studio</span>
-                  <h1>Build a resume that feels like you.</h1>
-                  <p>Write, refine and preview in one workspace. Optional writing help uses Gemini.</p>
+                  <h1>AI Resume Builder</h1>
+                  <p>Build a resume that feels like you. Write, refine and preview in one workspace. Optional writing help uses Gemini.</p>
                 </div>
                 <div className="rb-intro-actions">
                   <button type="button" className="rb-light-button" onClick={() => setIsImportResumeModalOpen(true)}><Upload size={15}/> Import Resume</button>
@@ -1699,9 +1699,9 @@ Requirements:
                       {selectedTemplate === 'ats' && (
                         <div className="space-y-6">
                           <div className="text-center border-b pb-4">
-                            <h1 className="text-2xl font-bold tracking-tight uppercase" style={{ color: selectedColor.primary }}>
+                            <h2 className="text-2xl font-bold tracking-tight uppercase" style={{ color: selectedColor.primary }}>
                               {resumeData.personalInfo.fullName}
-                            </h1>
+                            </h2>
                             <p className="text-xs font-semibold text-slate-500 uppercase tracking-widest mt-0.5">{resumeData.personalInfo.jobTitle}</p>
                             <div className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-[10px] text-slate-500 mt-2">
                               <span>{resumeData.personalInfo.email}</span>
@@ -1766,7 +1766,7 @@ Requirements:
                         <div className="space-y-5 pl-4">
                           <div className="flex justify-between items-start">
                             <div>
-                              <h1 className="text-2xl font-black text-slate-900 tracking-tight">{resumeData.personalInfo.fullName}</h1>
+                              <h2 className="text-2xl font-black text-slate-900 tracking-tight">{resumeData.personalInfo.fullName}</h2>
                               <p className="text-sm font-bold tracking-widest uppercase" style={{ color: selectedColor.primary }}>{resumeData.personalInfo.jobTitle}</p>
                             </div>
                             <div className="text-right text-[10px] text-slate-500 space-y-0.5">
@@ -1826,7 +1826,7 @@ Requirements:
                         <div className="space-y-5">
                           <div className="p-4 bg-slate-900 text-white rounded-xl flex justify-between items-center" style={{ backgroundColor: selectedColor.secondary }}>
                             <div>
-                              <h1 className="text-xl font-bold tracking-tight">{resumeData.personalInfo.fullName}</h1>
+                              <h2 className="text-xl font-bold tracking-tight">{resumeData.personalInfo.fullName}</h2>
                               <p className="text-xs text-indigo-300 font-semibold">{resumeData.personalInfo.jobTitle}</p>
                             </div>
                             <div className="text-right text-[9px] text-indigo-200">
