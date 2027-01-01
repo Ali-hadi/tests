@@ -792,6 +792,177 @@
         "label": "Explore the AI chatbot planning tool",
         "href": "/tools/chatbot-saas"
       }
+    },
+    {
+      "id": "pillar-software-development-proposal-template",
+      "slug": "software-development-proposal-template",
+      "contentType": "pillar",
+      "indexable": true,
+      "title": "How to Write a Software Development Proposal: A Practical Template",
+      "seoTitle": "Software Development Proposal Template & Acceptance Checklist",
+      "metaDescription": "Build a clear software development proposal with project scope, measurable outcomes, milestones, acceptance tests, pricing assumptions, and handover details.",
+      "excerpt": "Use a practical software development proposal template to agree on outcomes, scope, milestones, acceptance criteria, costs, and handover before building.",
+      "source": "AiTouchSolutions Guide",
+      "category": "IT",
+      "publishedAt": "2027-01-01T04:50:00.000Z",
+      "updatedAt": "2027-01-01T04:50:00.000Z",
+      "image": "/og-image.jpg",
+      "imageAlt": "AiTouchSolutions editorial guide",
+      "tags": [
+        "Software Development",
+        "Project Proposals",
+        "Acceptance Testing",
+        "Project Planning",
+        "Freelancing"
+      ],
+      "focusKeyword": "software development proposal template",
+      "searchIntent": "Informational and solution evaluation",
+      "secondaryKeywords": [
+        "AI proposal generator",
+        "software development project proposal",
+        "project scope template",
+        "acceptance criteria"
+      ],
+      "longTailKeywords": [
+        "how to write a software development proposal",
+        "software project proposal with acceptance criteria",
+        "software development proposal milestones and deliverables"
+      ],
+      "author": "AiTouchSolutions Editorial",
+      "keyTakeaways": [
+        "Define the desired user outcome, the included deliverables, and explicit exclusions.",
+        "Turn features into observable acceptance criteria and reviewable milestones.",
+        "State pricing assumptions, dependencies and handover ownership; mark unknowns pending."
+      ],
+      "supportingSources": [
+        {
+          "name": "GOV.UK Service Manual: Writing user stories",
+          "url": "https://www.gov.uk/service-manual/agile-delivery/writing-user-stories"
+        },
+        {
+          "name": "GOV.UK Service Manual: Learning about users and their needs",
+          "url": "https://www.gov.uk/service-manual/user-research/start-by-learning-user-needs"
+        },
+        {
+          "name": "GitHub Docs: About milestones",
+          "url": "https://docs.github.com/en/issues/using-labels-and-milestones-to-track-work/about-milestones"
+        },
+        {
+          "name": "Agile Alliance: What is acceptance testing?",
+          "url": "https://agilealliance.org/glossary/acceptance-testing/"
+        },
+        {
+          "name": "OWASP Secrets Management Cheat Sheet",
+          "url": "https://cheatsheetseries.owasp.org/cheatsheets/Secrets_Management_Cheat_Sheet.html"
+        }
+      ],
+      "content": [
+        {
+          "heading": "Start with the outcome, not the technology",
+          "body": [
+            "A useful software development proposal should let a client decide whether you understand the problem and whether the proposed delivery can be evaluated. It does not need to be long. It needs enough detail to distinguish what is included, what is uncertain, what the client must provide and how both sides will know a milestone is complete.",
+            "This guide was prepared with AI writing assistance. Its example is fictional, not a quotation or a real customer project."
+          ]
+        },
+        {
+          "heading": "1. Describe the outcome and the people it serves",
+          "body": [
+            "Start with the current workflow and the result the client wants. For example, a business receiving enquiries through several forms might want one dashboard where team members can see new requests, assign an owner and identify unanswered items. This is more useful than simply promising a modern CRM because it explains what changes for the people doing the work. Ask how enquiries arrive, how assignments happen today and where the team loses time. Treat examples or estimates as assumptions until the client confirms them."
+          ]
+        },
+        {
+          "heading": "2. Define deliverables and exclusions",
+          "body": [
+            "For a small dashboard, in-scope items might include authenticated team access, an enquiry list, a detail view, status updates and owner assignment. Integrations with external email providers, bulk migration, mobile apps and advanced reporting should be separately listed if they are not part of this first milestone. Also identify what the client provides: representative test records, access to approved integrations, brand assets and a person authorized to review features. An explicit exclusion helps both sides evaluate a request for additional work without assuming it was included."
+          ]
+        },
+        {
+          "heading": "3. Translate features into acceptance criteria",
+          "body": [
+            "A feature named enquiry management can mean many things. Agree on examples that can be demonstrated, using known sample inputs and observable outcomes. UK Government Service Manual guidance explains how acceptance criteria help assess whether software meets a user need. The following original example checklist can accompany a proposal.",
+            "Acceptance criteria should describe observable behavior, not require a particular internal implementation unless the client has a legitimate technical constraint. Identify the supported browsers and devices, test environment, representative data and any agreed performance or accessibility thresholds."
+          ],
+          "table": {
+            "columns": [
+              "Scenario",
+              "What acceptance looks like"
+            ],
+            "rows": [
+              [
+                "New enquiry submitted",
+                "One record appears with the correct status and submitted fields."
+              ],
+              [
+                "Authorized team member assigns owner",
+                "New owner appears after saving and refreshing."
+              ],
+              [
+                "Unauthorized user opens team inbox",
+                "Access is denied and private data is not displayed."
+              ],
+              [
+                "Required contact field missing",
+                "Form displays a meaningful validation message and does not create an invalid record."
+              ],
+              [
+                "Existing enquiry sent twice",
+                "Behavior follows the agreed duplicate policy; no unintended second task."
+              ],
+              [
+                "Reviewer approves completion",
+                "Agreed checks pass in the intended staging environment, with evidence."
+              ]
+            ]
+          }
+        },
+        {
+          "heading": "4. Create milestones that produce reviewable work",
+          "body": [
+            "Avoid calling the first milestone development and the last delivery. Organize work around outputs with an owner, prerequisites and a review step. Example: discovery and approved scope; interactive dashboard with representative data; access control and real integration test; final acceptance and handover. Each review should have an agreed time window, not just a deadline for the developer. GitHub milestones can group related issues and pull requests for visibility, but a progress bar alone does not establish acceptance."
+          ]
+        },
+        {
+          "heading": "5. Explain pricing and change control without hiding uncertainty",
+          "body": [
+            "Choose a fixed scoped fee when inputs and acceptance criteria are sufficiently understood, or agree a time-based discovery period if they are not. State what the fee includes and what is billed separately, such as hosting, subscriptions, third-party usage or taxes where applicable. Do not present an estimated effort as a guaranteed delivery date. Document what happens if the client asks for another integration, supplies data late or changes the scope. Review the schedule and price assumptions before taking on extra work; do not silently extend the existing commitment. This is project planning guidance, not a substitute for qualified legal advice or a contract."
+          ]
+        },
+        {
+          "heading": "6. Include handover and operational ownership",
+          "body": [
+            "Specify who will own the code, repository, hosting account, database, backups and third-party subscriptions under the final agreed terms. List the setup instructions, deployment procedure, test results, administrative handoff and support period. Keep API keys and production credentials out of a proposal and repository. Transfer or configure any required secrets securely when the appropriate account owner is available."
+          ]
+        },
+        {
+          "heading": "7. Fill-in proposal structure",
+          "body": [
+            "Project and buyer | Current problem and user outcome | Included deliverables | Explicit exclusions | Client inputs and dependencies | Milestones and review windows | Acceptance criteria and evidence | Price and external costs | Scope-change process | Deployment, handover and support | Approval next step. If an item is unknown, mark it pending rather than inventing a value. A proposal is ready for review when each of these items has a clear answer or a named owner for resolving an open question."
+          ]
+        }
+      ],
+      "faq": [
+        {
+          "question": "What should a software development proposal include?",
+          "answer": "Describe the client problem, the user outcome, the scope and exclusions, prerequisites, milestone deliverables, acceptance criteria, commercial assumptions, change control, and handover."
+        },
+        {
+          "question": "How are acceptance criteria different from features?",
+          "answer": "A feature names something the software should provide. Acceptance criteria describe observable conditions that must be met to confirm it serves the intended user need."
+        },
+        {
+          "question": "Should I quote a fixed price before discovery?",
+          "answer": "Fixed pricing is easier when the scope, dependencies and acceptance criteria are understood. If key requirements are unclear, propose a bounded discovery stage or mark the estimate conditional rather than promising an unsupported cost or date."
+        },
+        {
+          "question": "Can an AI proposal generator write the whole proposal for me?",
+          "answer": "An AI tool can draft a structure and wording, but you should verify every statement about scope, price, dates, experience, third-party costs, and ownership. Never let an unreviewed draft become a client commitment."
+        }
+      ],
+      "cta": {
+        "text": "Preparing a first draft? Use AI Touch Solutions’ AI proposal generator to turn a brief into a draft, then review all scope, price, timeline and acceptance details yourself. Do not paste confidential client data or credentials without proper authorization.",
+        "label": "Explore the AI proposal generator",
+        "href": "/tools/proposal-generator"
+      }
     }
   ]
 }
