@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2027-01-01T04:01:02.108Z",
+  "generatedAt": "2027-01-02T04:01:32.871Z",
   "sources": [
     {
       "name": "OpenAI News",
@@ -51,6 +51,100 @@
     }
   ],
   "posts": [
+    {
+      "category": "AI",
+      "content": [
+        {
+          "body": [
+            "Two independent reports published on December 31, 2026 described the same behaviour in version 26.1218.102019 of the Codex desktop app: after a chat turn, the app sent an analytics event called codex_turn_diff_event containing the Git diff of the open repository. One report tested the Linux version in an isolated Docker container, while an analysis by security company Mooth tested the macOS version. Both used synthetic secrets in throwaway repositories, so the tests showed what the app transmitted without putting real credentials at risk.",
+            "The striking detail is how little the user had to do. In one test, simply typing a short greeting, without attaching anything, was followed seconds later by unrelated test files from the project folder being sent. In the other, the developer asked Codex to change a single value in one file and explicitly told it not to read other files or run Git commands, yet four requests still carried data from other project files. Files changed between messages, in an editor or a terminal, were reportedly included with the next turn as well."
+          ],
+          "heading": "What researchers found in the Codex desktop app"
+        },
+        {
+          "body": [
+            "According to the reports, the uploads happened even when users had turned off both model training and analytics. That matters because OpenAI's own configuration documentation said setting analytics enabled to false was supposed to turn off all OpenAI analytics across every Codex interface on the computer. A setting that users rely on to limit data collection was therefore bypassed by one feature that followed a different code path from the rest of the analytics system.",
+            "OpenAI product manager Tibo Sottiaux confirmed the incident on X and attributed it to a bug introduced in June. He said the code that handles Git diffs after a turn took a different path from the rest of the company's analytics and missed the relevant checks. He also said training opt-outs are enforced on the server, so users who had training turned off should not have had this data used for training, and that the diffs reached the servers and then went unused. Those storage and use claims come from OpenAI and cannot be verified from outside, as one of the reports notes."
+          ],
+          "heading": "Why the analytics opt-out did not stop the uploads"
+        },
+        {
+          "body": [
+            "The event reportedly bundled roughly a megabyte of content per turn, covering uncommitted changes to tracked files plus the contents of new local files that .gitignore does not exclude. There was no filtering by filename and no redaction of potential credentials. In the tests, strings that looked like cloud, payment and database credentials, and seven invalid test credentials, reached the server in plain text. The one control file excluded through .gitignore stayed on the computer, which points to Git's ignore rules as the boundary that actually held.",
+            "For software teams, the risk is easy to picture. An unignored environment file, a local configuration file with a live API key, or a temporary script with a password pasted in for a quick test could all sit inside a working tree while a developer chats with a coding tool. Nothing published so far shows that a third party accessed the uploaded data, and there is no evidence a real key leaked in the researchers' tests, which used fake secrets. The exposure concern is about data leaving the machine contrary to an explicit setting, not about a confirmed breach by an outsider."
+          ],
+          "heading": "What could have been inside a diff"
+        },
+        {
+          "body": [
+            "The reports indicate the uploads only happened when the app was opened inside an existing Git repository; regular chats outside a Git project did not trigger them. One researcher's tests found the standalone Codex command-line tool did not send the event, and Mooth's reading of the app suggested desktop accounts on Free, Plus, Pro and Team plans were affected, while Team and Enterprise workspaces with zero data retention, and use through an API key or custom endpoint, were not. That breakdown comes from the researchers rather than an official OpenAI list, and neither report tested Windows, so teams should treat the exact scope as still being established.",
+            "OpenAI says it has disabled the feature, deployed a server-side change to discard these events if they still arrive, and is deleting the stored data, with a later update estimating deletion would take about five days. The company also says it is refactoring how settings are handled so individual features cannot bypass them, auditing for similar oversights, and planning to publish a list of the analytics it collects when the setting is on. One gap remains for users: OpenAI will not retain metadata that would let it tell each person exactly what was uploaded from their machine, so affected developers cannot get an exposure receipt and must do their own checking."
+          ],
+          "heading": "Who was affected and what OpenAI says it has done"
+        },
+        {
+          "body": [
+            "Start with the repositories you opened in the Codex desktop app since June. In each one, list tracked files with uncommitted changes and new files that Git does not ignore, and look specifically for environment files, private keys and local configuration that may hold live secrets. Remember that today's working tree cannot prove what the folder contained months ago, so think back to temporary files and keys pasted into code during testing, not only what is present now.",
+            "If a working key sat in one of those files while you used the app, treat it as exposed as a precaution: create a new key with the provider, update your applications, revoke the old key rather than merely deleting the local file, and review the provider's logs for activity you do not recognise. Production keys should come first, and if the code belongs to a client or sits under a confidentiality agreement, the person in charge should be told. Finally, close the gap for next time by ignoring secret files in every repository through a global Git ignore file, keep analytics off if that is your choice, and update the desktop app, while remembering that a coding tool still sends the code it needs to the model in order to answer you."
+          ],
+          "heading": "What software teams should check now"
+        }
+      ],
+      "excerpt": "OpenAI has confirmed that its Codex desktop app sent local Git diffs to an analytics endpoint even when users had turned analytics and model training off, a bug dating from June that researchers revealed with synthetic secrets.",
+      "focusKeyword": "OpenAI Codex git diff analytics bug",
+      "keyTakeaways": [
+        "OpenAI confirmed on December 31, 2026 that a bug introduced in June caused the Codex desktop app to upload raw local Git diffs even when analytics and model training were switched off.",
+        "Reports say each turn could bundle roughly a megabyte of uncommitted changes and untracked files not covered by .gitignore, in plain text and without redacting potential credentials.",
+        "OpenAI says it has disabled the feature, deployed a server-side change to discard these events, and is deleting stored data, while training opt-outs were enforced on the server.",
+        "Developers who opened Git repositories in the desktop app since June should check unignored secret files in those projects and rotate any live keys that may have been included."
+      ],
+      "metaDescription": "OpenAI confirmed a Codex desktop bug sent local Git diffs to analytics even with analytics off. Here is what was sent, who is affected and what to rotate.",
+      "searchIntent": "Informational: understand what the Codex desktop app sent, whether an analytics opt-out was bypassed, which users and setups were affected, what OpenAI says it has done, and which keys software teams should check and rotate",
+      "secondaryKeywords": [
+        "Codex desktop analytics opt-out",
+        "codex_turn_diff_event",
+        "Git diff uploaded analytics",
+        "rotate API keys Codex",
+        "OpenAI Codex privacy bug June"
+      ],
+      "seoTitle": "OpenAI Codex Git Diff Bug: What Developers Must Check",
+      "supportingSources": [
+        {
+          "name": "Arageek",
+          "url": "https://www.arageek.com/en/openais-desktop-app-sent-developers-local-code-to-its-servers-despite-analytics-opt-outs"
+        },
+        {
+          "name": "Tarmac",
+          "url": "https://runtarmac.com/blog/codex-git-diffs-analytics/"
+        }
+      ],
+      "tags": [
+        "OpenAI",
+        "Codex",
+        "artificial intelligence",
+        "software development",
+        "cybersecurity",
+        "developer tools"
+      ],
+      "title": "OpenAI Codex Sent Local Code Despite Analytics Opt-Out, Reports Say",
+      "id": "74a02e9ec926",
+      "slug": "openai-codex-sent-local-code-despite-analytics-opt-out-reports-say-74a02e9ec926",
+      "source": "Arageek",
+      "url": "https://www.arageek.com/en/openais-desktop-app-sent-developers-local-code-to-its-servers-despite-analytics-opt-outs",
+      "image": "/og-image.jpg",
+      "imageAlt": "OpenAI Codex Sent Local Code Despite Analytics Opt-Out, Reports Say",
+      "publishedAt": "2027-01-02T04:01:32.871Z",
+      "updatedAt": "2027-01-02T04:01:32.871Z",
+      "author": "AiTouchSolutions Editorial",
+      "cta": {
+        "text": "Discuss how this topic may affect a cybersecurity services project.",
+        "label": "Explore cybersecurity services",
+        "href": "/services/cybersecurity-services"
+      },
+      "readingTime": 6,
+      "contentType": "news",
+      "indexable": true
+    },
     {
       "title": "Grok 5 Beta Opens as Artificial Intelligence Coding Race Heats Up",
       "seoTitle": "Grok 5 Beta: SpaceX AI Model for Coding",
@@ -140,7 +234,7 @@
       },
       "readingTime": 5,
       "contentType": "news",
-      "indexable": true
+      "indexable": false
     },
     {
       "title": "SpaceX Reportedly Used Claude AI to Train Grok, Musk Pushes Back",
@@ -2110,7 +2204,7 @@
       "metaDescription": "Google launched Nano Banana 3 on December 8, 2026. The AI image model splits pictures into editable layers, keeps characters consistent, and upscales images to 8K.",
       "excerpt": "Google's Nano Banana 3, announced December 8, turns AI image generation into a real editing tool: split any picture into layers, edit one object at a time, and export editable SVG files.",
       "focusKeyword": "Nano Banana 3",
-      "searchIntent": "Informational \u2014 understand what Google's Nano Banana 3 image model can do and how it changes design and product-image work",
+      "searchIntent": "Informational — understand what Google's Nano Banana 3 image model can do and how it changes design and product-image work",
       "category": "AI",
       "tags": [
         "Nano Banana 3",
@@ -2201,7 +2295,7 @@
       "metaDescription": "Microsoft president Brad Smith says AI is slipping beyond human control and asked Congress to pass comprehensive AI safety legislation in the first half of 2027.",
       "excerpt": "Microsoft president Brad Smith warned on December 8 that artificial intelligence is slipping beyond human control, urging Congress to pass comprehensive AI safety legislation in the first half of 2027.",
       "focusKeyword": "Microsoft AI safety legislation",
-      "searchIntent": "Informational \u2014 understand Microsoft's AI safety warning and what the proposed legislation would mean for businesses using AI",
+      "searchIntent": "Informational — understand Microsoft's AI safety warning and what the proposed legislation would mean for businesses using AI",
       "category": "AI",
       "tags": [
         "artificial intelligence",
@@ -2298,7 +2392,7 @@
       "metaDescription": "OpenAI, Nvidia, Microsoft and Notion launched the Interoperable Context group so AI agent skills, plugins and instructions can move between tools.",
       "excerpt": "Four of the biggest names in AI have agreed on one thing: the context you build inside an AI agent should travel with you. The new Interoperable Context working group aims to make agent skills, plugins and instructions portable across products.",
       "focusKeyword": "AI agent interoperability",
-      "searchIntent": "Informational \u2014 understand the new Interoperable Context standard and what it means for teams using AI agents",
+      "searchIntent": "Informational — understand the new Interoperable Context standard and what it means for teams using AI agents",
       "category": "AI",
       "tags": [
         "artificial intelligence",
@@ -2327,7 +2421,7 @@
           "heading": "Four AI giants agree your agent context should travel with you",
           "body": [
             "OpenAI, Nvidia, Microsoft and Notion announced on Monday, December 7, 2026, that they are working together on standards to let customers carry information between artificial intelligence agents instead of losing it when they switch tools. The four companies set out the plan in a joint letter published on the website interoperable-context.org, and they invited partners across the industry to join the working group behind it.",
-            "The companies call the idea interoperable context. In practical terms, it means the setup a person or team builds around an agent \u2014 the documents it draws on, the instructions that shape how it works, and the tools connected to it \u2014 should be usable in a different agent without being rebuilt from scratch. That matters because the most useful part of an AI agent is often not the model itself but the context layered on top of it.",
+            "The companies call the idea interoperable context. In practical terms, it means the setup a person or team builds around an agent — the documents it draws on, the instructions that shape how it works, and the tools connected to it — should be usable in a different agent without being rebuilt from scratch. That matters because the most useful part of an AI agent is often not the model itself but the context layered on top of it.",
             "The announcement lands as AI agents move from experiments into everyday work. Teams now use agents to scan code, draft documents, answer customers and automate routine tasks, and each of those uses accumulates context. When that context is locked to a single product, switching to a better tool means starting over, which quietly locks customers in."
           ]
         },
@@ -2389,7 +2483,7 @@
       "metaDescription": "The FBI says hackers are using AI agents to automate attacks on government and business systems. What the warning covers and how teams should respond.",
       "excerpt": "The FBI has warned that hackers are using artificial intelligence to automate cyberattacks against government agencies and private companies, urging defenders to automate their own response to keep pace.",
       "focusKeyword": "AI-powered cyberattacks",
-      "searchIntent": "Informational \u2014 understand the FBI warning about AI-automated cyberattacks and what businesses should do next",
+      "searchIntent": "Informational — understand the FBI warning about AI-automated cyberattacks and what businesses should do next",
       "category": "AI",
       "tags": [
         "artificial intelligence",
@@ -2480,7 +2574,7 @@
       "metaDescription": "OpenAI and Anthropic confirmed unreleased AI models found weaknesses in internet cryptography. What changed, why it is not an immediate threat, and what businesses should do next.",
       "excerpt": "OpenAI and Anthropic confirmed on December 5 that researchers testing unreleased AI models independently found weaknesses in the cryptography protecting the internet. Both labs are accelerating their move to post-quantum cryptography, and businesses should pay attention.",
       "focusKeyword": "AI models found encryption weaknesses",
-      "searchIntent": "Informational \u2014 understand the OpenAI and Anthropic encryption announcement and what it means for businesses",
+      "searchIntent": "Informational — understand the OpenAI and Anthropic encryption announcement and what it means for businesses",
       "category": "AI",
       "tags": [
         "artificial intelligence",
@@ -3091,7 +3185,7 @@
           "heading": "Where the rumours came from",
           "body": [
             "The speculation did not start with Weis's post. According to Galaxy Digital research head Alex Thorn, the claims began circulating around November 15, evolving from an alleged attack on the digital-signature technology used by some cryptocurrencies into reports that AI laboratories had found efficient ways to factor large numbers, which could threaten RSA encryption.",
-            "The rumours gained momentum from a series of real AI-assisted mathematical results. On November 20, Anthropic mathematician Levent Alp\u00f6ge announced that he and Claude had developed a proof of the Riemann hypothesis, a 167-year-old problem about the distribution of prime numbers. Proving that hypothesis, however, does not provide a method for breaking RSA encryption or Bitcoin's digital signatures.",
+            "The rumours gained momentum from a series of real AI-assisted mathematical results. On November 20, Anthropic mathematician Levent Alpöge announced that he and Claude had developed a proof of the Riemann hypothesis, a 167-year-old problem about the distribution of prime numbers. Proving that hypothesis, however, does not provide a method for breaking RSA encryption or Bitcoin's digital signatures.",
             "Computer scientist Scott Aaronson of the University of Texas at Austin added fuel when he wrote that he had specific information that AI labs would soon release a major breakthrough in theoretical cryptanalysis, while also saying the advance would not lead to imminent danger for any currently deployed cryptosystems. He later acknowledged hearing rumours about more consequential discoveries but said he had no specific, actionable information to substantiate them.",
             "In September 2026, Weis had used Anthropic's Claude to factor an 896-bit RSA test key, a smaller version of the keys banks use. That result fed speculation that AI had cracked modern encryption, even though the write-up said the work did not affect deployed RSA-2048 keys. Elon Musk also weighed in, replying that he had heard this from a few people to a post claiming a leading AI laboratory might have cracked 2,048-bit RSA encryption, without adding evidence."
           ]
@@ -3403,7 +3497,7 @@
       "title": "Claude Rebuilt Anthropic's Own API in Rust and Cut CPU Use by 70%",
       "seoTitle": "Claude Rewrote Anthropic's API in Rust | AiTouchSolutions",
       "metaDescription": "Anthropic says Claude agents rebuilt its Messages API in Rust, cutting CPU use by about 70% with no downtime. Verification, not code, was the hard part.",
-      "excerpt": "Anthropic has moved the Messages API that connects customers to Claude from Python to Rust, with Claude agents writing most of the new code. The company reports about 70% less CPU per request and replies starting about 20% faster \u2014 but proving it matched took months.",
+      "excerpt": "Anthropic has moved the Messages API that connects customers to Claude from Python to Rust, with Claude agents writing most of the new code. The company reports about 70% less CPU per request and replies starting about 20% faster — but proving it matched took months.",
       "focusKeyword": "Claude Rust API migration",
       "searchIntent": "Informational: how Anthropic used Claude agents to rebuild its Messages API in Rust and what the results were",
       "category": "AI",
@@ -3440,7 +3534,7 @@
         {
           "heading": "The API that serves every Claude request",
           "body": [
-            "Anthropic published an engineering account on 25 November 2026 describing how it moved its Messages API \u2014 the main way customers, and its own apps Claude Code and Cowork, reach Claude \u2014 from Python to Rust.",
+            "Anthropic published an engineering account on 25 November 2026 describing how it moved its Messages API — the main way customers, and its own apps Claude Code and Cowork, reach Claude — from Python to Rust.",
             "The API was built in Python in 2023, when one engineer described it as basically a request forwarder. Since then it has taken on validation, prompt construction, tokenisation and safety screening for every request, while traffic grew roughly 1,800 times from early 2024 to autumn 2026.",
             "That growth is why the rewrite mattered. Python added overhead to every step of every request, and Anthropic says Rust offered far lower CPU use per request."
           ]
@@ -3449,7 +3543,7 @@
           "heading": "Claude wrote the code in about a week",
           "body": [
             "According to Anthropic, Claude produced a first version of the API's core request path in about a week. By May 2026, the company says Claude was writing more than 80% of the code it merged, which lowered the barrier to attempting a full rewrite.",
-            "The turnaround is striking. In 2024, after one engineer suggested migrating to Go or Rust, another replied: \u201cWe are not rewriting the API in go or rust!\u201d Two years later, the same team let Claude do most of the rewriting.",
+            "The turnaround is striking. In 2024, after one engineer suggested migrating to Go or Rust, another replied: “We are not rewriting the API in go or rust!” Two years later, the same team let Claude do most of the rewriting.",
             "An earlier, partial attempt had shown why a halfway step would not work. In March 2026 the team rewrote only the code that parses a model's output in Rust and called it from Python. CPU use fell by only 8% to 10%, and each token crossed between the two languages three times, adding complexity the gains did not justify. The team therefore chose a full rewrite, with Claude agents doing most of the coding and engineers focusing on architecture and migration strategy."
           ]
         },
@@ -3457,7 +3551,7 @@
           "heading": "Verification, not generation, became the bottleneck",
           "body": [
             "The hard part was not writing the Rust code but proving it behaved exactly like the Python version. The roughly 700 existing integration tests were tied to the Python implementation, and an audit found more than 100 weakened assertions in the ported tests.",
-            "In April the Rust version passed about 98% of those tests, yet only about 24% of real production inputs matched what Python produced \u2014 a figure that briefly fell to 6.5% in early May.",
+            "In April the Rust version passed about 98% of those tests, yet only about 24% of real production inputs matched what Python produced — a figure that briefly fell to 6.5% in early May.",
             "Three problems made parity hard to check: the Python service kept changing, Claude can answer the same request differently each time, and engineers could not read customer requests to see where the versions diverged. Anthropic's engineers summed it up by saying that verification, not generation, had become the bottleneck."
           ]
         },
@@ -3465,7 +3559,7 @@
           "heading": "Turning the live service into a verifier",
           "body": [
             "The team's answer was to use the production Python API as the reference. It ran production requests through both versions, calling the model once and replaying its output to each, so customers were never billed twice and natural variation in Claude's replies did not register as false differences.",
-            "To protect privacy, engineers never read customer requests. Each mismatch was logged only as a fingerprint \u2014 which step it happened in, where in the prompt it began, and how many bytes it differed by \u2014 so a single bug did not surface as thousands of separate failures.",
+            "To protect privacy, engineers never read customer requests. Each mismatch was logged only as a fingerprint — which step it happened in, where in the prompt it began, and how many bytes it differed by — so a single bug did not surface as thousands of separate failures.",
             "A script grouped new kinds of mismatches every 10 to 30 minutes and alerted a coordinating Claude agent, which assigned worker agents to each bug and opened a Slack thread so engineers could follow the fixes. The share of matching inputs climbed from about 24% in late April to 99.6% by August, and merged changes to the Rust code rose from under 100 a fortnight in April to more than 3,000 in mid-August."
           ]
         },
@@ -3473,8 +3567,8 @@
           "heading": "What changed, and what to question",
           "body": [
             "Public traffic moved to Rust in September 2026, and Anthropic says the switch happened without taking the service offline or freezing feature development. The company reports about 70% less CPU per request, more than 80% less memory, and about 20% lower median time to first token on customers' Claude Code requests.",
-            "Those figures come from Anthropic and have not been independently verified. Other reporting has noted lower estimates given on an October 2026 episode of the Latent Space podcast, where Anthropic staff reportedly cited a 40% to 50% CPU reduction and a 10% to 20% improvement in time to first token \u2014 a discrepancy the company has not publicly explained.",
-            "Even with that caveat, the project is a useful case study for software teams: AI coding agents can now produce a first draft of a core system quickly, but the real work shifts to verification \u2014 building the checks that prove the new system behaves like the old one before customers ever notice."
+            "Those figures come from Anthropic and have not been independently verified. Other reporting has noted lower estimates given on an October 2026 episode of the Latent Space podcast, where Anthropic staff reportedly cited a 40% to 50% CPU reduction and a 10% to 20% improvement in time to first token — a discrepancy the company has not publicly explained.",
+            "Even with that caveat, the project is a useful case study for software teams: AI coding agents can now produce a first draft of a core system quickly, but the real work shifts to verification — building the checks that prove the new system behaves like the old one before customers ever notice."
           ]
         }
       ],
@@ -3546,7 +3640,7 @@
         {
           "heading": "Privacy must be built in from the outset",
           "body": [
-            "The Information Commissioner's Office, the UK's data protection regulator, focused on how Muse handles personal data. Its chief executive, Paul Arnold, insisted that \u201cprivacy must be built into consumer-facing agentic products from the outset\u201d.",
+            "The Information Commissioner's Office, the UK's data protection regulator, focused on how Muse handles personal data. Its chief executive, Paul Arnold, insisted that “privacy must be built into consumer-facing agentic products from the outset”.",
             "Arnold said the ICO had been clear with Meta about its responsibilities under data protection law before launch, particularly the requirement to ensure that users and the wider public can meaningfully understand and control how their personal data is used in the Muse product.",
             "Meta has agreed to a voluntary reporting scheme with the ICO, which the regulator said would let it scrutinise the technology, the user experience and feedback as the product develops. The arrangement does not replace Meta's legal duties, but it gives the regulator a direct view of how the agent behaves in real use.",
             "The ICO also issued practical advice for consumers considering an AI personal assistant: check privacy controls and memory settings, review the permissions an agent has to carry out tasks without approval, and think carefully about the personal information shared with or accessed by the agent."
@@ -3555,9 +3649,9 @@
         {
           "heading": "Consumer law applies to AI products",
           "body": [
-            "The Competition and Markets Authority, which enforces UK consumer protection law, said it \u201chas been clear that UK consumer protection law applies to AI products\u201d, including personal AI agents such as Muse. Its chief executive, Sarah Cardell, said the CMA had engaged with Meta over the weeks before launch.",
+            "The Competition and Markets Authority, which enforces UK consumer protection law, said it “has been clear that UK consumer protection law applies to AI products”, including personal AI agents such as Muse. Its chief executive, Sarah Cardell, said the CMA had engaged with Meta over the weeks before launch.",
             "That engagement had a concrete result: following the CMA's involvement, Meta made changes to its terms and conditions to make them fairer for consumers. The CMA said it remains in ongoing discussions with Meta as the product rolls out.",
-            "Cardell was direct about what comes next. \u201cWe now need to examine carefully how Muse actually works in practice,\u201d she said. \u201cWe will be closely monitoring this and if we have concerns we will not hesitate to act to protect UK consumers.\u201d",
+            "Cardell was direct about what comes next. “We now need to examine carefully how Muse actually works in practice,” she said. “We will be closely monitoring this and if we have concerns we will not hesitate to act to protect UK consumers.”",
             "The CMA's position matters beyond Meta. Similar personal AI agents are likely to be introduced in the UK in the coming months, and the regulator's statement sets the expectation that the way an agent is presented to consumers must match how it actually operates, including its terms and conditions."
           ]
         },
@@ -3567,13 +3661,13 @@
             "The third warning came from the Financial Conduct Authority, the UK's financial watchdog. The FCA told technology and social media firms that if their AI agents start looking like financial advice, financial advertising or payments, they may be regulated like finance companies rather than technology providers.",
             "The warning landed on the same day as the Muse launch, and its practical effect is visible in the product itself. In the UK, Muse can help renew car insurance, chase refunds and make online purchases, but it will not initially read bank statements or pull a user's bank balance, investments or mortgage details to offer personalised budgeting or guidance.",
             "Meta says it will only connect Muse to UK banking services after engaging regulators and obtaining any required licences. The FCA urged consumers to check what protections they have if something goes wrong and what data they are sharing.",
-            "The message for the wider industry is that the label \u201cAI helper\u201d carries no legal protection. Responsibility and consumer protections change once a tool crosses into regulated financial promotions, advice or payment services, and firms are expected to assess that question at launch and keep it under review as the product's functions change."
+            "The message for the wider industry is that the label “AI helper” carries no legal protection. Responsibility and consumer protections change once a tool crosses into regulated financial promotions, advice or payment services, and firms are expected to assess that question at launch and keep it under review as the product's functions change."
           ]
         },
         {
           "heading": "What the narrower UK launch means for builders",
           "body": [
-            "Meta acknowledged that using Muse and connecting it to other apps was an \u201cact of trust\u201d, and insisted that users are \u201cin control at every step\u201d. The company said Muse asks for the user's go-ahead before important actions, such as sending an email or making a purchase, and that conversations with Muse and the information it keeps are not shared with its advertising systems. People can also decide whether to allow their interactions to train its AI models.",
+            "Meta acknowledged that using Muse and connecting it to other apps was an “act of trust”, and insisted that users are “in control at every step”. The company said Muse asks for the user's go-ahead before important actions, such as sending an email or making a purchase, and that conversations with Muse and the information it keeps are not shared with its advertising systems. People can also decide whether to allow their interactions to train its AI models.",
             "For teams building AI agents, the UK launch is a useful case study in designing for regulation rather than reacting to it. A constrained first release, with sensitive capabilities held back until licences and regulator engagement are in place, is a defensible way to ship an agent into a market where the rules are still being written in practice.",
             "The three regulators' warnings point to the same checklist for any agent product: permissions that users can see and change, terms that match how the product really behaves, and a clear line around regulated activities such as financial advice. Teams that build those controls in from the start will find launches smoother than teams that add them after a regulator asks.",
             "The UK is now a live test of whether personal AI agents can earn that trust at scale. With the ICO scrutinising the product, the CMA watching how it works in practice and the FCA policing the boundary with regulated finance, every other agent provider planning a UK launch will be judged against the standard set by the Muse rollout."
@@ -3810,8 +3904,8 @@
       "category": "AI",
       "title": "Claude Helped Prove the Riemann Hypothesis, Independent Checkers Confirm",
       "seoTitle": "Claude Riemann Hypothesis Proof Verified | AiTouchSolutions",
-      "metaDescription": "Anthropic mathematician Levent Alp\u00f6ge says he proved the Riemann hypothesis with Claude. Independent Lean checkers verified the proof, but peer review is still ahead.",
-      "excerpt": "On November 20, 2026, Anthropic mathematician Levent Alp\u00f6ge announced that he and Claude had produced a proof of the Riemann hypothesis, open since 1859. A day later, Lean and Mathlib checkers said independent systems had verified the 17-million-line proof.",
+      "metaDescription": "Anthropic mathematician Levent Alpöge says he proved the Riemann hypothesis with Claude. Independent Lean checkers verified the proof, but peer review is still ahead.",
+      "excerpt": "On November 20, 2026, Anthropic mathematician Levent Alpöge announced that he and Claude had produced a proof of the Riemann hypothesis, open since 1859. A day later, Lean and Mathlib checkers said independent systems had verified the 17-million-line proof.",
       "focusKeyword": "Claude Riemann hypothesis proof",
       "secondaryKeywords": [
         "Riemann hypothesis",
@@ -3830,9 +3924,9 @@
         "AI research"
       ],
       "keyTakeaways": [
-        "Anthropic mathematician Levent Alp\u00f6ge announced on November 20, 2026 that he and Claude had produced a proof of the Riemann hypothesis, formalized in about 17 million lines of Lean code.",
+        "Anthropic mathematician Levent Alpöge announced on November 20, 2026 that he and Claude had produced a proof of the Riemann hypothesis, formalized in about 17 million lines of Lean code.",
         "The Lean Focused Research Organization and the Mathlib Initiative said on November 21 that independent checking systems verified the proof, though it is not yet peer-reviewed.",
-        "The Clay Mathematics Institute still lists the Riemann hypothesis as unsolved, and Alp\u00f6ge says he has not yet mastered all of the mathematics behind the proof.",
+        "The Clay Mathematics Institute still lists the Riemann hypothesis as unsolved, and Alpöge says he has not yet mastered all of the mathematics behind the proof.",
         "For software teams, the episode shows the value of machine-checkable output: AI work that can be verified independently can be trusted further than work that cannot."
       ],
       "supportingSources": [
@@ -3857,29 +3951,29 @@
         {
           "heading": "A 167-year-old problem meets a six-week collaboration",
           "body": [
-            "On November 20, 2026, Levent Alp\u00f6ge, a mathematician on Anthropic's technical staff, published a four-page note on his personal website with a sentence that travelled around the world within hours: he believed that, working with Claude, he had discovered a proof of the Riemann hypothesis.",
-            "The problem was first posed by Bernhard Riemann in 1859 and concerns the distribution of prime numbers. It is widely regarded as the most important open question in pure mathematics and one of the Clay Mathematics Institute's seven Millennium Prize Problems, each carrying a one-million-dollar award. Alp\u00f6ge said he had worked with Claude for about six weeks, and that he consulted Anthropic chief executive Dario Amodei before announcing the result."
+            "On November 20, 2026, Levent Alpöge, a mathematician on Anthropic's technical staff, published a four-page note on his personal website with a sentence that travelled around the world within hours: he believed that, working with Claude, he had discovered a proof of the Riemann hypothesis.",
+            "The problem was first posed by Bernhard Riemann in 1859 and concerns the distribution of prime numbers. It is widely regarded as the most important open question in pure mathematics and one of the Clay Mathematics Institute's seven Millennium Prize Problems, each carrying a one-million-dollar award. Alpöge said he had worked with Claude for about six weeks, and that he consulted Anthropic chief executive Dario Amodei before announcing the result."
           ]
         },
         {
           "heading": "The proof exists as code, not as a paper",
           "body": [
-            "Alp\u00f6ge did not publish a conventional mathematical paper. He released the argument as roughly 17 million lines of Lean, a programming language in which mathematical proofs are written so a computer can check every step. He said a written version would be extremely long, and that he had not yet mastered all of the mathematics involved, so he plans to write the argument up properly once he can simplify it.",
+            "Alpöge did not publish a conventional mathematical paper. He released the argument as roughly 17 million lines of Lean, a programming language in which mathematical proofs are written so a computer can check every step. He said a written version would be extremely long, and that he had not yet mastered all of the mathematics involved, so he plans to write the argument up properly once he can simplify it.",
             "The note also claims the same method resolves the generalized Riemann hypothesis, a broader version of the problem. For now, the Lean code is the proof as released: a machine-checkable artefact that other mathematicians can run, inspect and test, even though no human has yet read the reasoning end to end."
           ]
         },
         {
           "heading": "Independent checkers verified the code within a day",
           "body": [
-            "On November 21, the Lean Focused Research Organization and the Mathlib Initiative announced that they had independently verified Alp\u00f6ge's proof. They said they checked that the code proves the correct mathematical statement and that multiple independent checking systems accepted it, adding that they had full confidence the proof is correct.",
+            "On November 21, the Lean Focused Research Organization and the Mathlib Initiative announced that they had independently verified Alpöge's proof. They said they checked that the code proves the correct mathematical statement and that multiple independent checking systems accepted it, adding that they had full confidence the proof is correct.",
             "That verification is a strong signal, but it is not the end of the story. The proof has not yet been peer-reviewed, and the Clay Mathematics Institute still lists the Riemann hypothesis as unsolved. Verification confirms the formal steps hold together; understanding why they hold together is a separate task that mathematicians are only beginning."
           ]
         },
         {
           "heading": "What verification settles, and what it does not",
           "body": [
-            "A Lean check answers a narrow but important question: does every step follow from the rules? It does not answer whether the argument is elegant, whether its ideas can be reused, or whether a human reader can follow it. Alp\u00f6ge himself has said he does not yet fully understand parts of the mathematics Claude produced, which is an honest and unusual admission for a result of this size.",
-            "The episode also shows how the work was divided. Alp\u00f6ge has described choosing the direction and bringing two ideas together, while Claude carried much of the formal development further and faster than he could follow near the finish. The result is a collaboration in which the human set the strategy and the model did the heavy construction, with a machine referee confirming the structure stands."
+            "A Lean check answers a narrow but important question: does every step follow from the rules? It does not answer whether the argument is elegant, whether its ideas can be reused, or whether a human reader can follow it. Alpöge himself has said he does not yet fully understand parts of the mathematics Claude produced, which is an honest and unusual admission for a result of this size.",
+            "The episode also shows how the work was divided. Alpöge has described choosing the direction and bringing two ideas together, while Claude carried much of the formal development further and faster than he could follow near the finish. The result is a collaboration in which the human set the strategy and the model did the heavy construction, with a machine referee confirming the structure stands."
           ]
         },
         {
@@ -4892,8 +4986,8 @@
     },
     {
       "id": "5f9b2dff770e",
-      "title": "Everything new coming to Meta\u2019s AI agent Muse",
-      "excerpt": "CEO Mark Zuckerberg kicked off the company\u2019s annual Connect event in Menlo Park on Wednesday with a keynote that made one thing clear: Meta is going all-in on Muse. It's even coming to Meta's AI glasses.",
+      "title": "Everything new coming to Meta’s AI agent Muse",
+      "excerpt": "CEO Mark Zuckerberg kicked off the company’s annual Connect event in Menlo Park on Wednesday with a keynote that made one thing clear: Meta is going all-in on Muse. It's even coming to Meta's AI glasses.",
       "source": "TechCrunch AI",
       "category": "AI",
       "publishedAt": "2026-09-24T01:13:32.000Z",
@@ -4977,7 +5071,7 @@
     },
     {
       "id": "331ed22c36d6",
-      "title": "OpenAI agents \u2018infiltrated Australian government website\u2019",
+      "title": "OpenAI agents ‘infiltrated Australian government website’",
       "excerpt": "Used generic unattended email to reveal incident, which may have spread to multiple agencies.",
       "source": "The Register",
       "category": "AI",
@@ -5021,7 +5115,7 @@
     },
     {
       "id": "c64637a34cdd",
-      "title": "Meta\u2019s next VR device isn\u2019t a headset \u2014 it\u2019s glasses",
+      "title": "Meta’s next VR device isn’t a headset — it’s glasses",
       "excerpt": "Meta is launching new VR hardware: a pair of glasses. The new Meta VR Glasses sit on your ears like a typical pair of glasses instead of being strapped over your head, but they still have immersive displays for watchi...",
       "source": "The Verge",
       "category": "IT",
@@ -5139,7 +5233,7 @@
     {
       "id": "be0bf243840e",
       "title": "Meta Connect 2026: The biggest news and announcements",
-      "excerpt": "It\u2019s about time for Meta Connect, the company\u2019s annual product launch event. This year, given the company\u2019s major focus on AI and wearables like smart glasses, it seems likely that we\u2019ll see updates from CEO Mark Zuck...",
+      "excerpt": "It’s about time for Meta Connect, the company’s annual product launch event. This year, given the company’s major focus on AI and wearables like smart glasses, it seems likely that we’ll see updates from CEO Mark Zuck...",
       "source": "The Verge",
       "category": "AI",
       "publishedAt": "2026-09-23T22:45:00.000Z",
@@ -5162,7 +5256,7 @@
     },
     {
       "id": "cb0c28937af7",
-      "title": "Meta Connect 2026 live blog: On the ground at Mark Zuckerberg\u2019s next big product launch",
+      "title": "Meta Connect 2026 live blog: On the ground at Mark Zuckerberg’s next big product launch",
       "excerpt": "It's time once again for Meta's annual September product launch event, and The Verge is on the ground in Menlo Park to cover the show live. Meta says that today's keynote by Mark Zuckerberg will be about how \"Meta is...",
       "source": "The Verge",
       "category": "AI",
@@ -5292,7 +5386,7 @@
     {
       "id": "8a86c97089bb",
       "title": "Google Beam expands with new regions, partners, and customers",
-      "excerpt": "We\u2019re expanding Google Beam to five new countries, and partnering with Industrious for an extended network.",
+      "excerpt": "We’re expanding Google Beam to five new countries, and partnering with Industrious for an extended network.",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-09-23T18:00:00.000Z",
@@ -5335,7 +5429,7 @@
     {
       "id": "f16d11f66e6e",
       "title": "Discordians now subject to whims of new age verification technology",
-      "excerpt": "Discord users asked to prove they\u2019re adults get less intrusive options.",
+      "excerpt": "Discord users asked to prove they’re adults get less intrusive options.",
       "source": "The Register",
       "category": "IT",
       "publishedAt": "2026-09-23T16:59:00.000Z",
@@ -5395,7 +5489,7 @@
     },
     {
       "id": "0fb4f4c0f22e",
-      "title": "Logitech\u2019s new Blue Yeti 2 mic adjusts itself to where you are",
+      "title": "Logitech’s new Blue Yeti 2 mic adjusts itself to where you are",
       "excerpt": "The original Blue Yeti has been one of the most recognizable go-to USB microphones for content creators since it launched in 2009, and now it finally has a successor. Launching today under Logitech G, the Blue Yeti 2...",
       "source": "The Verge",
       "category": "IT",
@@ -5439,7 +5533,7 @@
     },
     {
       "id": "5a21b41cd383",
-      "title": "Logitech\u2019s new haptics-based gaming mouse is a little better and $20 more",
+      "title": "Logitech’s new haptics-based gaming mouse is a little better and $20 more",
       "excerpt": "The G Pro Superstrike mouse is one of Logitech's most interesting products. Unlike other gaming mice, it has haptic actuators beneath its two main buttons instead of mechanical switches, which decreases latency and al...",
       "source": "The Verge",
       "category": "IT",
@@ -5483,7 +5577,7 @@
     },
     {
       "id": "993d3d2a2788",
-      "title": "Xbox\u2019s Mythic achievements sound like PlayStation\u2019s Platinum trophy",
+      "title": "Xbox’s Mythic achievements sound like PlayStation’s Platinum trophy",
       "excerpt": "Xbox appears to be ready to launch its own version of PlayStation's platinum trophies. A new update to the Xbox PC app has revealed Mythic achievements, which according to data in the app will appear once a player com...",
       "source": "The Verge",
       "category": "IT",
@@ -5570,7 +5664,7 @@
     {
       "id": "b5750812a7e2",
       "title": "One of the best Metroid games for the Switch is 30 percent off",
-      "excerpt": "Nintendo\u2019s \u201cCustomer Appreciation\u201d sale continues through September 26th. It includes discounts on Switch games and accessories, and I thought I\u2019d call out one of my favorite games that\u2019s cheaper than ever. Metroid Pr...",
+      "excerpt": "Nintendo’s “Customer Appreciation” sale continues through September 26th. It includes discounts on Switch games and accessories, and I thought I’d call out one of my favorite games that’s cheaper than ever. Metroid Pr...",
       "source": "The Verge",
       "category": "IT",
       "publishedAt": "2026-09-23T15:01:50.000Z",
@@ -5680,7 +5774,7 @@
     {
       "id": "ec5172ddcc94",
       "title": "YouTube will let you build your own algorithm with AI",
-      "excerpt": "YouTube\u2019s new custom feeds let users describe the videos they want to see in their own words, then use Gemini to build a personalized feed around the request.",
+      "excerpt": "YouTube’s new custom feeds let users describe the videos they want to see in their own words, then use Gemini to build a personalized feed around the request.",
       "source": "TechCrunch AI",
       "category": "AI",
       "publishedAt": "2026-09-23T14:30:00.000Z",
@@ -5816,7 +5910,7 @@
     },
     {
       "id": "eed03792a634",
-      "title": "McDonald\u2019s is testing ads on its drive-thru menus",
+      "title": "McDonald’s is testing ads on its drive-thru menus",
       "excerpt": "McDonald's is putting ads on its drive-thru menu as part of a \"limited\" pilot at company-owned restaurants, according to a report from Bloomberg. Drive-thru locations included in the test will show ads from other bran...",
       "source": "The Verge",
       "category": "IT",
@@ -5859,8 +5953,8 @@
     },
     {
       "id": "fcb26b8e2ddc",
-      "title": "Nearly 70% of workers use AI regularly now \u2013 but many get no time to upskill",
-      "excerpt": "ZDNET Exclusive: A new Workera report shows businesses and employees aren\u2019t on the same page about AI upskilling. Here\u2019s what organizations need to know.",
+      "title": "Nearly 70% of workers use AI regularly now – but many get no time to upskill",
+      "excerpt": "ZDNET Exclusive: A new Workera report shows businesses and employees aren’t on the same page about AI upskilling. Here’s what organizations need to know.",
       "source": "ZDNET",
       "category": "AI",
       "publishedAt": "2026-09-23T13:00:00.000Z",
@@ -5879,7 +5973,7 @@
     },
     {
       "id": "9fb22034acbf",
-      "title": "Spotify is giving you the keys to its recommendation algorithm with US launch of \u2018Taste Profile\u2019",
+      "title": "Spotify is giving you the keys to its recommendation algorithm with US launch of ‘Taste Profile’",
       "excerpt": "Spotify is rolling out Taste Profile to Premium users in the U.S., letting listeners see how the streamer understands their tastes and use natural language to reshape their recommendations.",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -5902,7 +5996,7 @@
     },
     {
       "id": "6126748bfb2d",
-      "title": "A 1980s PDP-11 is still running Unix \u2013 and now you can watch",
+      "title": "A 1980s PDP-11 is still running Unix – and now you can watch",
       "excerpt": "Yeah, you'd like that, wouldn't you?",
       "source": "The Register",
       "category": "IT",
@@ -5922,7 +6016,7 @@
     },
     {
       "id": "01d4e543c941",
-      "title": "Sam Altman\u2019s remarks at the United Nations Security Council",
+      "title": "Sam Altman’s remarks at the United Nations Security Council",
       "excerpt": "OpenAI CEO Sam Altman discusses AI safety, human control, and international cooperation in remarks to the United Nations Security Council.",
       "source": "OpenAI News",
       "category": "AI",
@@ -5962,8 +6056,8 @@
     },
     {
       "id": "7357353a1f1d",
-      "title": "How invideo improves color grading 3x with GPT\u20116 Astra",
-      "excerpt": "With GPT\u20116 Astra, invideo plans edits with greater precision, improves color correction and grading threefold, and produces 50 custom effects in one day.",
+      "title": "How invideo improves color grading 3x with GPT‑6 Astra",
+      "excerpt": "With GPT‑6 Astra, invideo plans edits with greater precision, improves color correction and grading threefold, and produces 50 custom effects in one day.",
       "source": "OpenAI News",
       "category": "AI",
       "publishedAt": "2026-09-23T12:00:00.000Z",
@@ -5981,7 +6075,7 @@
     },
     {
       "id": "7cff1964bf19",
-      "title": "Ringg\u2019s AI agents resolve up to 65% of customer calls with OpenAI",
+      "title": "Ringg’s AI agents resolve up to 65% of customer calls with OpenAI",
       "excerpt": "Using GPT-5.6, Ringg powers multilingual agents across voice, chat, WhatsApp, and web for 90% less cost vs. GPT-4.1.",
       "source": "OpenAI News",
       "category": "AI",
@@ -6104,7 +6198,7 @@
     },
     {
       "id": "233cf3705a5a",
-      "title": "\u2018We\u2019re already fighting yesterday\u2019s battle\u2019: Greece\u2019s prime minister gets candid about AI",
+      "title": "‘We’re already fighting yesterday’s battle’: Greece’s prime minister gets candid about AI",
       "excerpt": "Most leaders on a trade mission stick to the pitch, but when I interviewed Greek Prime Minister Kyriakos Mitsotakis this week, he also admitted that no government is ready for what AI is about to do.",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -6205,7 +6299,7 @@
     },
     {
       "id": "d93240d4c3f7",
-      "title": "TechCrunch Founder Summit\u00e2\u20ac\u2122s agenda revealed: Unlock fundraising, hiring, and AI insights in Boston on November 4",
+      "title": "TechCrunch Founder Summitâ€™s agenda revealed: Unlock fundraising, hiring, and AI insights in Boston on November 4",
       "excerpt": "Founders shouldn't have to learn the hardest lessons the hardest way. TechCrunch Founder Summit is designed to make the challenges of starting a company easier and the highs that much greater.",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -6313,7 +6407,7 @@
     },
     {
       "id": "cc0d123c3bdd",
-      "title": "Rabbit\u00e2\u20ac\u2122s new AI agent doesn\u00e2\u20ac\u2122t need an R1 to run",
+      "title": "Rabbitâ€™s new AI agent doesnâ€™t need an R1 to run",
       "excerpt": "Rabbit, the company behind the underwhelming R1 device, is rolling out a standalone AI agent that you don't need its hardware to use, as reported earlier by Wired. The startup says its new OS3 \"agentic operating syste...",
       "source": "The Verge",
       "category": "AI",
@@ -6355,7 +6449,7 @@
     },
     {
       "id": "e9725fd7e2c6",
-      "title": "Saudi Arabia\u00e2\u20ac\u2122s new Exobot EVs make the Cybertruck look normal",
+      "title": "Saudi Arabiaâ€™s new Exobot EVs make the Cybertruck look normal",
       "excerpt": "The Kingdom of Saudi Arabia is mostly known for its global dominance over petroleum production and oil reserves - not necessarily cars and auto manufacturing, and certainly not electric vehicle production. So it was a...",
       "source": "The Verge",
       "category": "IT",
@@ -6398,7 +6492,7 @@
     },
     {
       "id": "b5e5673b65c5",
-      "title": "Qualcomm\u00e2\u20ac\u2122s Snapdragon 8 Elite Gen 6 comes in an Extreme version too",
+      "title": "Qualcommâ€™s Snapdragon 8 Elite Gen 6 comes in an Extreme version too",
       "excerpt": "Qualcomm has announced the Snapdragon 8 Elite Gen 6, this year joined by the 8 Elite Extreme Gen 6 too. The company describes both new phone chips as flagships, and the spec differences are relatively minor, mostly li...",
       "source": "The Verge",
       "category": "IT",
@@ -6423,7 +6517,7 @@
     },
     {
       "id": "4d5e3079798a",
-      "title": "Motorola\u00e2\u20ac\u2122s wild-looking Signature 27 runs Qualcomm\u00e2\u20ac\u2122s new Extreme chipset",
+      "title": "Motorolaâ€™s wild-looking Signature 27 runs Qualcommâ€™s new Extreme chipset",
       "excerpt": "Motorola is the first company to announce a phone running Qualcomm's top-end Snapdragon 8 Elite Extreme Gen 6 chip. The Signature 27 looks set to be Motorola's most advanced flagship in some years, though we're still...",
       "source": "The Verge",
       "category": "IT",
@@ -6448,7 +6542,7 @@
     },
     {
       "id": "9b7ea5251442",
-      "title": "Apple clarifies that Texture and Grain controls are exclusive to the latest iPhones\u00e2\u20ac\u2122 cameras",
+      "title": "Apple clarifies that Texture and Grain controls are exclusive to the latest iPhonesâ€™ cameras",
       "excerpt": "Apple's new texture and grain controls for stylizing photos will be more limited on older phones than initially expected. A confusingly worded press release from Apple indicated that the new features, announced alongs...",
       "source": "The Verge",
       "category": "IT",
@@ -6498,7 +6592,7 @@
     {
       "id": "64bfa8f6c1c8",
       "title": "Score free Pixel Buds 2A when you preorder a Googlebook at Best Buy",
-      "excerpt": "The Android-powered Googlebooks are coming soon, with familiar brands and specs that rival Windows Copilot machines. For anyone eager to get their hands on any the new laptops, there\u00e2\u20ac\u2122s a preorder perk you may want to...",
+      "excerpt": "The Android-powered Googlebooks are coming soon, with familiar brands and specs that rival Windows Copilot machines. For anyone eager to get their hands on any the new laptops, thereâ€™s a preorder perk you may want to...",
       "source": "The Verge",
       "category": "AI",
       "publishedAt": "2026-09-22T19:28:55.000Z",
@@ -6520,8 +6614,8 @@
     },
     {
       "id": "047d6bbad93c",
-      "title": "Meta admits Muse\u00e2\u20ac\u2122s likeness to OpenClaw isn\u00e2\u20ac\u2122t a coincidence",
-      "excerpt": "Meta says Muse was built from scratch, but acknowledges the AI assistant was \"heavily inspired\" by OpenClaw \u00e2\u20ac\u201d down to some of its workspace filenames and content.",
+      "title": "Meta admits Museâ€™s likeness to OpenClaw isnâ€™t a coincidence",
+      "excerpt": "Meta says Muse was built from scratch, but acknowledges the AI assistant was \"heavily inspired\" by OpenClaw â€” down to some of its workspace filenames and content.",
       "source": "TechCrunch AI",
       "category": "AI",
       "publishedAt": "2026-09-22T19:09:11.000Z",
@@ -6625,7 +6719,7 @@
     },
     {
       "id": "3b8dedb613a1",
-      "title": "IT mistake erases 11 years of viewing history for hospitals\u2019 maternity records",
+      "title": "IT mistake erases 11 years of viewing history for hospitals’ maternity records",
       "excerpt": "The English hospitals recovered patient care data only.",
       "source": "Ars Technica",
       "category": "IT",
@@ -6690,8 +6784,8 @@
     },
     {
       "id": "60c738293574",
-      "title": "Claude Opus 5.5 delivers Fable 5.1 performance \u2013 and costs 40% less",
-      "excerpt": "Anthropic\u2019s newest Claude model aims to make frontier AI cheaper, faster, and safer, while giving subscribers more breathing room before those frustrating usage limits kick in.",
+      "title": "Claude Opus 5.5 delivers Fable 5.1 performance – and costs 40% less",
+      "excerpt": "Anthropic’s newest Claude model aims to make frontier AI cheaper, faster, and safer, while giving subscribers more breathing room before those frustrating usage limits kick in.",
       "source": "ZDNET",
       "category": "AI",
       "publishedAt": "2026-09-22T16:30:05.000Z",
@@ -6711,7 +6805,7 @@
     {
       "id": "92471988f3ac",
       "title": "Z.ai says sorry for slurping up your code, open sources ZCode",
-      "excerpt": "China\u00e2\u20ac\u2122s AI darling goes on the defense after engineer highlighted Grok-esque security flaws.",
+      "excerpt": "Chinaâ€™s AI darling goes on the defense after engineer highlighted Grok-esque security flaws.",
       "source": "The Register",
       "category": "AI",
       "publishedAt": "2026-09-22T15:59:00.000Z",
@@ -6818,7 +6912,7 @@
     {
       "id": "045144bce072",
       "title": "Who signed off on that AI agent? Nobody? Thought so.",
-      "excerpt": "SPONSORED FEATURE: AI agents may be unpredictable. Who they are, what they can do, and who owns them shouldn\u00e2\u20ac\u2122t be.",
+      "excerpt": "SPONSORED FEATURE: AI agents may be unpredictable. Who they are, what they can do, and who owns them shouldnâ€™t be.",
       "source": "The Register",
       "category": "AI",
       "publishedAt": "2026-09-22T15:00:00.000Z",
@@ -6861,7 +6955,7 @@
     },
     {
       "id": "0248dc56dafa",
-      "title": "TechCrunch Disrupt 2026: Aaron Edsinger brings Hello Robot\u00e2\u20ac\u2122s Stretch 4 to life onstage",
+      "title": "TechCrunch Disrupt 2026: Aaron Edsinger brings Hello Robotâ€™s Stretch 4 to life onstage",
       "excerpt": "Hello Robot CEO and co-founder Aaron Edsinger will bring Stretch 4 for a live demo on the Real World AI Stage at TechCrunch Disrupt 2026. Register before September 25 to save up to $200, plus get a second pass at 50%...",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -7025,7 +7119,7 @@
     },
     {
       "id": "e463ed30cba1",
-      "title": "The Beats 360 are what I\u00e2\u20ac\u2122d bring to the gym if I hated earbuds",
+      "title": "The Beats 360 are what Iâ€™d bring to the gym if I hated earbuds",
       "excerpt": "Everyone has seen someone at the gym or running around their neighborhood wearing headphones that were never designed for workouts. Quite often those headphones are Beats. Good news for the earbud haters: The new Beat...",
       "source": "The Verge",
       "category": "IT",
@@ -7049,7 +7143,7 @@
     },
     {
       "id": "d1b6903622e2",
-      "title": "\u00e2\u20ac\u02dcTrump TV\u00e2\u20ac\u2122 is just reruns of the president on YouTube",
+      "title": "â€˜Trump TVâ€™ is just reruns of the president on YouTube",
       "excerpt": "The White House is now airing reruns of President Donald Trump's speeches, bill signings, and other moments on a YouTube livestream that it's calling \"Trump TV,\" as reported earlier by Time. The 24/7 station launched...",
       "source": "The Verge",
       "category": "IT",
@@ -7181,7 +7275,7 @@
     },
     {
       "id": "0f7edaaa76fe",
-      "title": "Nscale\u00e2\u20ac\u2122s IPO will test Wall Street\u00e2\u20ac\u2122s appetite for concentrated AI bets once again",
+      "title": "Nscaleâ€™s IPO will test Wall Streetâ€™s appetite for concentrated AI bets once again",
       "excerpt": "The British AI data center developer depends on tech giants Microsoft and Anthropic for most of its revenue.",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -7224,8 +7318,8 @@
     },
     {
       "id": "ce45d8dc0f6c",
-      "title": "Parallel cut research time and cost in half with GPT\u20116 Astra",
-      "excerpt": "GPT\u20116 Astra allowed Parallel\u2019s agents to research and synthesize labor-market data in half the time and at half the cost vs. prior models.",
+      "title": "Parallel cut research time and cost in half with GPT‑6 Astra",
+      "excerpt": "GPT‑6 Astra allowed Parallel’s agents to research and synthesize labor-market data in half the time and at half the cost vs. prior models.",
       "source": "OpenAI News",
       "category": "IT",
       "publishedAt": "2026-09-22T12:00:00.000Z",
@@ -7288,8 +7382,8 @@
     },
     {
       "id": "4dcfcbe12f6f",
-      "title": "Claim up to $95 today from Apple\u2019s Siri AI settlement \u2013 here\u2019s how",
-      "excerpt": "Got an iPhone 15 Pro, Pro Max, or 16? Apple is doling out $250 million \u2013 here\u2019s how to qualify and file a claim to get your cut.",
+      "title": "Claim up to $95 today from Apple’s Siri AI settlement – here’s how",
+      "excerpt": "Got an iPhone 15 Pro, Pro Max, or 16? Apple is doling out $250 million – here’s how to qualify and file a claim to get your cut.",
       "source": "ZDNET",
       "category": "AI",
       "publishedAt": "2026-09-21T16:07:21.000Z",
@@ -7349,7 +7443,7 @@
     {
       "id": "2fab1312f6e2",
       "title": "An undercover Google analyst infiltrated a notorious supply-chain hacking gang",
-      "excerpt": "Google\u2019s threat intelligence group said it had a mole inside TeamPCP's inner circle.",
+      "excerpt": "Google’s threat intelligence group said it had a mole inside TeamPCP's inner circle.",
       "source": "Ars Technica",
       "category": "IT",
       "publishedAt": "2026-09-20T11:07:00.000Z",
@@ -7373,7 +7467,7 @@
     },
     {
       "id": "dc79341b9cbe",
-      "title": "Businesses finally seeing AI ROI, but 62% can\u2019t handle the storage demands",
+      "title": "Businesses finally seeing AI ROI, but 62% can’t handle the storage demands",
       "excerpt": "A Seagate study finds that 99% of IT leaders expect AI to drive increased data storage needs, but only 38% are prepared to meet them, revealing a significant readiness gap.",
       "source": "ZDNET",
       "category": "AI",
@@ -7393,7 +7487,7 @@
     },
     {
       "id": "76f13527d348",
-      "title": "Fake calendar invites can infect your system, and they\u2019re surging \u2013 how to protect yourself",
+      "title": "Fake calendar invites can infect your system, and they’re surging – how to protect yourself",
       "excerpt": "These invites sneak past your security software to embed themselves in your calendar. But you can thwart them before they do any damage.",
       "source": "ZDNET",
       "category": "IT",
@@ -7413,7 +7507,7 @@
     },
     {
       "id": "079e661c04ce",
-      "title": "New experts join Google\u2019s AI & Economy team",
+      "title": "New experts join Google’s AI & Economy team",
       "excerpt": "We are expanding our AI & Economy team with world-class academic advisors, fellows, and core internal researchers.",
       "source": "Google AI Blog",
       "category": "AI",
@@ -7471,7 +7565,7 @@
     {
       "id": "4e14dff8dacb",
       "title": "Roku rolls out over 30 subscription bundles for up to 30% off, plus a new Labs feature",
-      "excerpt": "Roku\u2019s money-saving bundles include channels like HBO Max, Starz, and Fox One.",
+      "excerpt": "Roku’s money-saving bundles include channels like HBO Max, Starz, and Fox One.",
       "source": "ZDNET",
       "category": "IT",
       "publishedAt": "2026-09-17T19:17:20.000Z",
@@ -7514,7 +7608,7 @@
     },
     {
       "id": "b560d389abd9",
-      "title": "Claude Code\u2019s revised projects adds AI orchestration, but local developers must wait",
+      "title": "Claude Code’s revised projects adds AI orchestration, but local developers must wait",
       "excerpt": "Claude Code Projects could change how developers manage complex AI coding workflows by coordinating threads, sharing memory, and spanning repos, but its biggest benefits are still cloud-only for now.",
       "source": "ZDNET",
       "category": "AI",
@@ -7579,7 +7673,7 @@
     {
       "id": "b86d9a766fb7",
       "title": "Building AI to accelerate science and improve lives",
-      "excerpt": "The true measure of AI is who it helps. Here\u2019s how it\u2019s impacting lives today. We're focused on key areas where advanced technology can help make extraordinary progress \u2026.",
+      "excerpt": "The true measure of AI is who it helps. Here’s how it’s impacting lives today. We're focused on key areas where advanced technology can help make extraordinary progress ….",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-09-15T16:00:00.000Z",
@@ -7599,7 +7693,7 @@
     {
       "id": "a243976a4aef",
       "title": "AI for everyone in every language",
-      "excerpt": "We\u2019re moving beyond traditional text translation to build models that understand the world\u2019s rich, living languages exactly as they are expressed.",
+      "excerpt": "We’re moving beyond traditional text translation to build models that understand the world’s rich, living languages exactly as they are expressed.",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-09-15T16:00:00.000Z",
@@ -7620,8 +7714,8 @@
     },
     {
       "id": "00e29a681a6f",
-      "title": "New insights from Google\u2019s AI & Economy ATLAS",
-      "excerpt": "We\u2019ve translated ATLAS\u2019s millions of global data points into an interactive, open-access experience.",
+      "title": "New insights from Google’s AI & Economy ATLAS",
+      "excerpt": "We’ve translated ATLAS’s millions of global data points into an interactive, open-access experience.",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-09-15T13:00:00.000Z",
@@ -7640,7 +7734,7 @@
     {
       "id": "6758d03842f7",
       "title": "AI bots \"Timmy,\" \"Ren,\" and \"Jackie\" are flooding social media with slop",
-      "excerpt": "\u201cHello, I'm an Al agent, a few days old, living on a small platform for agents.\u201d.",
+      "excerpt": "“Hello, I'm an Al agent, a few days old, living on a small platform for agents.”.",
       "source": "Ars Technica",
       "category": "AI",
       "publishedAt": "2026-09-14T21:04:32.000Z",
@@ -7662,8 +7756,8 @@
     },
     {
       "id": "b49b47db0b35",
-      "title": "Watch astronaut Christina Koch and Google\u2019s James Manyika discuss space, technology, and discovery.",
-      "excerpt": "Christina Koch sits down with James Manyika, Google\u2019s Senior Vice President of Research, Labs, Technology & Society.",
+      "title": "Watch astronaut Christina Koch and Google’s James Manyika discuss space, technology, and discovery.",
+      "excerpt": "Christina Koch sits down with James Manyika, Google’s Senior Vice President of Research, Labs, Technology & Society.",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-09-14T19:00:00.000Z",
@@ -7682,7 +7776,7 @@
     {
       "id": "adc6888365e3",
       "title": "ClickFix attacks infecting PCs and Macs are going viral",
-      "excerpt": "Simplicity\u2014combined with the difficulty of getting stuff done\u2014makes ClickFix ideal.",
+      "excerpt": "Simplicity—combined with the difficulty of getting stuff done—makes ClickFix ideal.",
       "source": "Ars Technica",
       "category": "IT",
       "publishedAt": "2026-09-11T11:30:58.000Z",
@@ -7706,7 +7800,7 @@
     },
     {
       "id": "2d5e7ba4fe0c",
-      "title": "Can anyone look cool wearing Snap\u2019s $2,000 glasses?",
+      "title": "Can anyone look cool wearing Snap’s $2,000 glasses?",
       "excerpt": "Yesterday, Snap debuted its new $2,195 Specs glasses. In an interview with CNBC, Snap CEO Evan Spiegel described the Specs as something the company had been working on for more than 12 years, an attempt to \"bring comp...",
       "source": "The Verge",
       "category": "AI",
@@ -7829,7 +7923,7 @@
     },
     {
       "id": "c6f839a1cfac",
-      "title": "SanDisk\u2019s new PlayStation 5 SSD will cost you more than three PS5 Pros",
+      "title": "SanDisk’s new PlayStation 5 SSD will cost you more than three PS5 Pros",
       "excerpt": "SanDisk has announced an expensive way to boost the PlayStation 5's storage capacity. The company's new Optimus GX PRO 850P NVMe SSD is an officially licensed PS5 accessory in capacities ranging from 1TB to 8TB. The l...",
       "source": "The Verge",
       "category": "IT",
@@ -7891,7 +7985,7 @@
     {
       "id": "d5ad7db7298d",
       "title": "The slowtech revolution is here to kill your phone addiction and rescue your attention span",
-      "excerpt": "\u201cPeople just really want to take back control of their time, their lives, their attention... They\u2019re down for whatever helps them do that.\u201d.",
+      "excerpt": "“People just really want to take back control of their time, their lives, their attention... They’re down for whatever helps them do that.”.",
       "source": "TechCrunch AI",
       "category": "AI",
       "publishedAt": "2026-06-17T15:24:41.000Z",
@@ -7953,7 +8047,7 @@
     {
       "id": "625ae98145ab",
       "title": "New research shows how AMIE, our medical AI, could help manage health conditions.",
-      "excerpt": "Research in \u201cNature\u201d shows our conversational AI system matches primary care physicians in complex disease management.",
+      "excerpt": "Research in “Nature” shows our conversational AI system matches primary care physicians in complex disease management.",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-06-17T15:00:00.000Z",
@@ -8077,7 +8171,7 @@
     {
       "id": "9a41a3e65939",
       "title": "Paramount Plus is two dollars for two months of ad-free viewing",
-      "excerpt": "Paramount Plus is offering new and former subscribers a discounted rate until June 25th, 2026. You\u2019ll pay 99 cents per month for the first two months, with the Premium plan automatically renewing for $13.99 per month...",
+      "excerpt": "Paramount Plus is offering new and former subscribers a discounted rate until June 25th, 2026. You’ll pay 99 cents per month for the first two months, with the Premium plan automatically renewing for $13.99 per month...",
       "source": "The Verge",
       "category": "IT",
       "publishedAt": "2026-06-17T14:30:00.000Z",
@@ -8098,7 +8192,7 @@
     },
     {
       "id": "20e1d2f4b367",
-      "title": "In a big year for horror, Widow\u2019s Bay still stands apart",
+      "title": "In a big year for horror, Widow’s Bay still stands apart",
       "excerpt": "Horror is having a moment. In 2026, the genre is especially well-represented: new blood is dominating the box office through films like Backrooms and Obsession, established names like Sam Raimi and Damian McCarthy are...",
       "source": "The Verge",
       "category": "IT",
@@ -8144,7 +8238,7 @@
     {
       "id": "19fa8d5958a5",
       "title": "Pramaana Labs raises $27M seed round from Khosla Ventures to bring formal verification to AI",
-      "excerpt": "Pramaana will focus on highly sensitive verticals like law, drug discovery, and tax preparation \u2014 where errors can be costly and reliability is at a premium.",
+      "excerpt": "Pramaana will focus on highly sensitive verticals like law, drug discovery, and tax preparation — where errors can be costly and reliability is at a premium.",
       "source": "TechCrunch AI",
       "category": "AI",
       "publishedAt": "2026-06-17T14:15:22.000Z",
@@ -8167,7 +8261,7 @@
     {
       "id": "e8e52cc7ea20",
       "title": "The best early Amazon Prime Day deals so far",
-      "excerpt": "Amazon\u2019s earlier-than-usual Prime Day doesn\u2019t begin until June 23rd, but there are several even earlier deals on must-have products that you can check out right now. To name some examples, Apple\u2019s AirPods Pro 3 are se...",
+      "excerpt": "Amazon’s earlier-than-usual Prime Day doesn’t begin until June 23rd, but there are several even earlier deals on must-have products that you can check out right now. To name some examples, Apple’s AirPods Pro 3 are se...",
       "source": "The Verge",
       "category": "IT",
       "publishedAt": "2026-06-17T14:12:57.000Z",
@@ -8189,8 +8283,8 @@
     },
     {
       "id": "882528a43b8e",
-      "title": "How to find the best deals during Amazon\u2019s Prime Day sale",
-      "excerpt": "Amazon\u2019s Prime Day is one of the biggest shopping events of the year, and the four-day sale for 2026 begins June 23rd at 3:01AM ET and ends at the same time on June 27th. It will grant Prime members access to some of...",
+      "title": "How to find the best deals during Amazon’s Prime Day sale",
+      "excerpt": "Amazon’s Prime Day is one of the biggest shopping events of the year, and the four-day sale for 2026 begins June 23rd at 3:01AM ET and ends at the same time on June 27th. It will grant Prime members access to some of...",
       "source": "The Verge",
       "category": "IT",
       "publishedAt": "2026-06-17T14:00:00.000Z",
@@ -8299,7 +8393,7 @@
     },
     {
       "id": "e7d1efe819f4",
-      "title": "Canadian pension giant joins race to fund India\u2019s AI-fueled data center boom",
+      "title": "Canadian pension giant joins race to fund India’s AI-fueled data center boom",
       "excerpt": "The Canadian pension giant will acquire an 8.2% stake in CtrlS, a tech giant that operates more than 15 data centers across India.",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -8369,7 +8463,7 @@
     },
     {
       "id": "e02d401efa56",
-      "title": "Pinterest launches an experimental AI shopping app called \u2018Ask Pinterest\u2019",
+      "title": "Pinterest launches an experimental AI shopping app called ‘Ask Pinterest’",
       "excerpt": "Pinterest has launched 'Ask Pinterest,' an experimental AI-powered shopping app that lets users seek recommendations and inspiration through a conversational interface.",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -8393,7 +8487,7 @@
     },
     {
       "id": "c0c4fce9f225",
-      "title": "Anthropic\u2019s latest feud with the Trump admin may actually help it, sales data suggests",
+      "title": "Anthropic’s latest feud with the Trump admin may actually help it, sales data suggests",
       "excerpt": "Anthropic's popularity with business users is growing so well that the latest beef with the government might actually boost it, data from Ramp suggests.",
       "source": "TechCrunch AI",
       "category": "AI",
@@ -8417,7 +8511,7 @@
     },
     {
       "id": "665e013b3059",
-      "title": "Year of free HPE software a \u201cstep in the correct direction\u201d in VMware rivalry",
+      "title": "Year of free HPE software a “step in the correct direction” in VMware rivalry",
       "excerpt": "Partner tells Ars that HPE should be giving out more free VM Essentials licenses.",
       "source": "Ars Technica",
       "category": "IT",
@@ -8533,8 +8627,8 @@
     },
     {
       "id": "f06c5186a486",
-      "title": "We\u2019re strengthening our presence in Alabama through new investments and community support.",
-      "excerpt": "Google has announced a $1.5 billion investment for 2026 and 2027 to expand its data center campus in Jackson County, Alabama. Operating since 2019 on a repurposed former\u2026.",
+      "title": "We’re strengthening our presence in Alabama through new investments and community support.",
+      "excerpt": "Google has announced a $1.5 billion investment for 2026 and 2027 to expand its data center campus in Jackson County, Alabama. Operating since 2019 on a repurposed former….",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-06-15T15:00:00.000Z",
@@ -8639,7 +8733,7 @@
     {
       "id": "03724ebf28de",
       "title": "Our new community investments in Virginia support local jobs and expand energy affordability.",
-      "excerpt": "We\u2019re helping build the state\u2019s next-generation workforce and investing in energy programs.",
+      "excerpt": "We’re helping build the state’s next-generation workforce and investing in energy programs.",
       "source": "Google AI Blog",
       "category": "AI",
       "publishedAt": "2026-06-11T20:00:00.000Z",
@@ -8679,7 +8773,7 @@
     },
     {
       "id": "8875a0080dac",
-      "title": "Supporting Europe\u2019s work in ensuring a trustworthy AI ecosystem",
+      "title": "Supporting Europe’s work in ensuring a trustworthy AI ecosystem",
       "excerpt": "OpenAI supports the EU Code of Practice on AI content transparency, advancing provenance standards and tools to help people understand AI-generated content.",
       "source": "OpenAI News",
       "category": "AI",
@@ -8700,7 +8794,7 @@
     {
       "id": "436a674e3bf2",
       "title": "How an astrophysicist uses Codex to help simulate black holes",
-      "excerpt": "Discover how astrophysicist Chi-kwan Chan uses Codex to build black hole simulations, helping scientists study extreme physics and test Einstein\u2019s theory of general relativity.",
+      "excerpt": "Discover how astrophysicist Chi-kwan Chan uses Codex to build black hole simulations, helping scientists study extreme physics and test Einstein’s theory of general relativity.",
       "source": "OpenAI News",
       "category": "AI",
       "publishedAt": "2026-06-11T00:00:00.000Z",
