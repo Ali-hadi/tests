@@ -188,16 +188,24 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
     });
     return res.status(200).json({ result: text, model, mode: "ai" });
   } catch (error) {
+    // Provider failures return 503 JSON, not 502: Cloudflare replaces an
+    // origin 502 with its own plain-text error page, which hid the real
+    // provider status from both users and health checks. providerStatus
+    // is the upstream HTTP status only (no key or provider message).
     if (error instanceof GeminiError) {
+      console.error(`AI provider error ${error.status}: ${error.message}`);
       if (error.status === 503 && !isAiConfigured()) {
         return res.status(503).json({ error: "AI is not configured yet." });
       }
-      return res
-        .status(502)
-        .json({ error: "AI is temporarily unavailable. Please try again shortly." });
+      return res.status(503).json({
+        error: "AI is temporarily unavailable. Please try again shortly.",
+        providerStatus: error.status,
+      });
     }
-    return res
-      .status(502)
-      .json({ error: "AI is temporarily unavailable. Please try again shortly." });
+    console.error("AI endpoint unexpected error:", error);
+    return res.status(503).json({
+      error: "AI is temporarily unavailable. Please try again shortly.",
+      providerStatus: 0,
+    });
   }
 }

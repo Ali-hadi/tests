@@ -110,18 +110,32 @@ export default async function handler(req: ApiRequest, res: ApiResponse) {
         ],
       }),
     });
-    if (!upstream.ok)
-      return res.status(502).json({ error: "AI assistant is temporarily unavailable." });
+    // 503 JSON, not 502: Cloudflare replaces an origin 502 with its own
+    // plain-text error page, hiding the upstream status.
+    if (!upstream.ok) {
+      console.error(`Jarvis upstream error ${upstream.status}`);
+      return res.status(503).json({
+        error: "AI assistant is temporarily unavailable.",
+        providerStatus: upstream.status,
+      });
+    }
     const result = (await upstream.json()) as {
       choices?: Array<{ message?: { content?: unknown } }>;
     };
     const content = result.choices?.[0]?.message?.content;
     if (typeof content !== "string" || !content.trim()) {
-      return res.status(502).json({ error: "AI assistant is temporarily unavailable." });
+      return res.status(503).json({
+        error: "AI assistant is temporarily unavailable.",
+        providerStatus: 0,
+      });
     }
     return res.status(200).json({ answer: content.trim(), mode: "ai" });
-  } catch {
-    return res.status(502).json({ error: "AI assistant is temporarily unavailable." });
+  } catch (error) {
+    console.error("Jarvis endpoint unexpected error:", error);
+    return res.status(503).json({
+      error: "AI assistant is temporarily unavailable.",
+      providerStatus: 0,
+    });
   } finally {
     clearTimeout(timeout);
   }
